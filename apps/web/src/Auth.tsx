@@ -37,10 +37,10 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
          const cached=JSON.parse(localStorage.getItem(CACHE)??'null') as Identity|null;
          if(live&&cached&&typeof cached.id==='string'&&pattern.test(cached.username)){accept(cached);return;}
        }
-       const {data,error}=await c.auth.getUser();
+       const {data,error}=await Promise.race([c.auth.getUser(),new Promise<never>((_,reject)=>window.setTimeout(()=>reject(new Error('AUTH_TIMEOUT')),12000))]);
        if(!live)return;
        const u=!error&&data.user?identity(data.user):null;
-       if(u)accept(u);else lock();
+       if(u)accept(u);else if(error&&error.status!==401&&error.status!==403&&error.code!=='session_not_found'&&error.name!=='AuthSessionMissingError'){setNote('Không kiểm tra được phiên. Hãy thử đăng nhập lại hoặc tải lại trang.');}else lock();
      }catch{if(live)setNote('Không kiểm tra được phiên đăng nhập.');}finally{if(live)setChecking(false);}
    };
    void init();

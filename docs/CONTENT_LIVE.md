@@ -1,0 +1,3 @@
+# Initial content live — v0.2.5
+
+Initial private content loaded: six courses, twelve days, 300 MCQ, 1200 options, 10 essay items and 73 PDF pages. All 50 storage assets (2,695,541 bytes) verified by download and SHA-256. Content versions published only after complete verification. Temporary transfer rows and capabilities removed, transfer function disabled, public learner permissions unchanged. Account data was not reset. Temporary network extension and inactive transfer schema remain for audit, with untrusted roles denied access. Browser refresh hardening: network-first navigation with offline fallback, limited previous app shell cache, bounded catalog/auth requests, informative empty-course button.
