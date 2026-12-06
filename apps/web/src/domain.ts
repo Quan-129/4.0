@@ -13,3 +13,19 @@ export function choose(a:Attempt,q:Question,option:string,questions:Question[]):
 export function isDone(m:Manifest,p:Progress){return m.kind==='essay'?p.essayDone:(p.reading.notes?.seen.length??0)>=m.pageCount&&p.attempts.some(a=>a.completed);}
 export function locate(m:Manifest,s:Section,page:number){const a=m.assets.find(a=>a.kind==='pdf_chunk'&&a.section===s&&page>=a.pageFrom!&&page<=a.pageTo!);if(!a)throw Error('Không tìm thấy trang PDF');return a;}
 export function newAttempt(m:Manifest):Attempt{return {id:crypto.randomUUID(),versionId:m.versionId,answers:{},index:0,completed:false,createdAt:Date.now()};}
+
+/** Coverage counts unique answered questions, not attempts or correct answers.
+ * Essay progress retains the existing self-reported whole-set completion flag. */
+export function questionCoverage(m:Manifest,p:Progress):{answered:number,total:number}{
+ const total=Math.max(0,m.questionCount);
+ if(m.kind==='essay')return {answered:p.essayDone?total:0,total};
+ const seen=new Set<string>();
+ for(const attempt of p.attempts){
+  if(attempt.versionId!==m.versionId)continue;
+  for(const [id,option] of Object.entries(attempt.answers))if(['A','B','C','D'].includes(option))seen.add(id);
+ }
+ return {answered:Math.min(total,seen.size),total};
+}
+export function courseCoverage(c:Course,all:Record<string,Progress>){
+ return c.days.reduce((sum,m)=>{const v=questionCoverage(m,all[m.versionId]??emptyProgress());return {answered:sum.answered+v.answered,total:sum.total+v.total};},{answered:0,total:0});
+}
