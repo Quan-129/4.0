@@ -59,12 +59,17 @@ export function roundRoot(a:Attempt,attempts:Attempt[]):{root:Attempt,round:numb
 /** Lifetime study points, derived from unique correctly answered MCQ IDs.
  * Server snapshots supply authoritative is_correct; offline answers are provisional.
  * Retakes and retry rounds cannot increase points for an already-correct question.
- * Self-marked essay completion is not an automatically graded answer. */
-export function gachaPoints(all:Record<string,Progress>):number{
+ * Completed self-marked essay sets earn one point per question in the manifest.
+ * Unchecking essay completion revokes those points; no duplicate reward for rechecking. */
+export function gachaPoints(all:Record<string,Progress>,catalog:Course[]=[]):number{
  const earned=new Set<string>();
  for(const [version,p] of Object.entries(all))for(const a of p.attempts){
   if(a.versionId!==version)continue;
   for(const [id,option] of Object.entries(a.answers))if(['A','B','C','D'].includes(option)&&a.correctness?.[id]===true)earned.add(id);
  }
- return earned.size;
+ const essayDays=new Map<string,number>();
+ for(const c of catalog)for(const m of c.days){
+  if(m.kind==='essay'&&all[m.versionId]?.essayDone===true&&Number.isSafeInteger(m.questionCount)&&m.questionCount>0)essayDays.set(m.versionId,m.questionCount);
+ }
+ return earned.size+[...essayDays.values()].reduce((sum,n)=>sum+n,0);
 }
