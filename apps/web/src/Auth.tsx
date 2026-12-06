@@ -1,8 +1,99 @@
-import {useEffect,useState,useRef,type ReactNode} from 'react';
-import {cloud} from './cloud';import {useAccount,clearAccount,pendingCount,syncNow} from './db';
-export type Identity={id:string,email:string};
-export default function Auth({children}:{children:(user:Identity|null,logout:()=>Promise<void>)=>ReactNode}){const [user,setUser]=useState<Identity|null>(null);const [checking,setChecking]=useState(!!cloud);const [mode,setMode]=useState<'login'|'signup'|'reset'|'recover'>('login');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [note,setNote]=useState('');const [busy,setBusy]=useState(false);const recovering=useRef(false);
- useEffect(()=>{if(!cloud)return;const c=cloud;let live=true;const accept=(id:string,email:string)=>{if(!live||recovering.current)return;useAccount(id);setUser({id,email});localStorage.setItem('mt40-verified',JSON.stringify({id,email}));setChecking(false);};const init=async()=>{try{if(!navigator.onLine){const last=JSON.parse(localStorage.getItem('mt40-verified')??'null') as Identity|null;if(last){accept(last.id,last.email);return;}}const {data,error}=await c.auth.getUser();if(!error&&data.user)accept(data.user.id,data.user.email??'');}catch{setNote('Không kiểm tra được phiên.')}finally{if(live)setChecking(false);}};void init();const {data:{subscription}}=c.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovering.current=true;setUser(null);setMode('recover');setChecking(false);return;}if(event==='SIGNED_OUT'){setUser(null);useAccount('locked');localStorage.removeItem('mt40-verified');return;}if(event==='SIGNED_IN'&&session?.user){void Promise.resolve().then(async()=>{const {data,error}=await c.auth.getUser();if(!error&&data.user&&!recovering.current)accept(data.user.id,data.user.email??'');});}});return()=>{live=false;subscription.unsubscribe();};},[]);
- async function submit(e:React.FormEvent){e.preventDefault();if(!cloud)return;setBusy(true);setNote('');try{if(mode==='signup'){const r=await cloud.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(r.error)throw r.error;setNote('Kiểm tra email để xác minh tài khoản.');}else if(mode==='reset'){const r=await cloud.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(r.error)throw r.error;setNote('Nếu tài khoản tồn tại, email đặt lại mật khẩu sẽ được gửi.');}else if(mode==='recover'){const r=await cloud.auth.updateUser({password});if(r.error)throw r.error;await cloud.auth.signOut({scope:'local'});recovering.current=false;setMode('login');setNote('Đã đổi mật khẩu. Đăng nhập lại.');}else{const r=await cloud.auth.signInWithPassword({email,password});if(r.error)throw r.error;const u=r.data.user;useAccount(u.id);localStorage.setItem('mt40-verified',JSON.stringify({id:u.id,email:u.email??email}));setUser({id:u.id,email:u.email??email});}}catch{setNote('Không thực hiện được. Kiểm tra kết nối và thông tin tài khoản.');}finally{setBusy(false);}}
- async function logout(){if(!user||!cloud)return;const uid=user.id;try{if(navigator.onLine)await syncNow();}catch{}if(await pendingCount(uid)>0&&!confirm('Còn dữ liệu chưa đồng bộ. Đăng xuất sẽ xóa dữ liệu học local chưa gửi. Tiếp tục?'))return;if(!confirm('Đăng xuất và xóa học liệu đã tải trên thiết bị?'))return;try{const result=await cloud.auth.signOut({scope:'local'});if(result.error)throw result.error;await clearAccount(uid);localStorage.removeItem('mt40-verified');useAccount('locked');setUser(null);}catch{setNote('Không đăng xuất an toàn được. Thử lại khi có mạng.');}}
- if(!cloud)return children(null,async()=>{});if(checking)return <main><p role="status">Đang kiểm tra tài khoản…</p></main>;if(user&&mode!=='recover')return children(user,logout);return <main className="auth-page"><div className="panel auth-panel"><div className="eyebrow">MỤC TIÊU 4.0</div><h1>{mode==='signup'?'Đăng ký':mode==='reset'?'Quên mật khẩu':mode==='recover'?'Mật khẩu mới':'Đăng nhập'}</h1><p className="muted">Đăng nhập lần đầu khi có mạng để lưu tiến độ và tải học liệu riêng tư.</p><form onSubmit={submit}>{mode!=='recover'&&<label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>}{mode!=='reset'&&<label>Mật khẩu<input type="password" autoComplete={mode==='login'?'current-password':'new-password'} required minLength={mode==='login'?1:8} value={password} onChange={e=>setPassword(e.target.value)}/></label>}<button className="primary" disabled={busy} type="submit">{busy?'Đang xử lý…':'Tiếp tục'}</button></form>{note&&<p role="status">{note}</p>}<div className="actions"><button onClick={()=>{recovering.current=false;setMode(mode==='login'?'signup':'login');setPassword('');}}>{mode==='login'?'Tạo tài khoản':'Về đăng nhập'}</button>{mode==='login'&&<button onClick={()=>setMode('reset')}>Quên mật khẩu</button>}</div></div></main>;}
+import {useEffect,useState,type ReactNode,type FormEvent} from 'react';
+import type {User} from '@supabase/supabase-js';
+import {cloud} from './cloud';
+import {useAccount,clearAccount,pendingCount,syncNow} from './db';
+export type Identity={id:string,username:string};
+const CACHE='mt40-identity-v2';
+const pattern=/^[a-z0-9_]{3,32}$/;
+const canonical=(s:string)=>s.trim().toLowerCase();
+const alias=(s:string)=>s+'@lms.example.com';
+function identity(u:User):Identity|null{
+  const un=u.app_metadata?.lms_username;
+  return typeof un==='string'&&pattern.test(un)&&u.email===alias(un)?{id:u.id,username:un}:null;
+}
+const messages:Record<string,string>={USERNAME_TAKEN:'Tên đăng nhập đã tồn tại. Hãy chọn tên khác.',RATE_LIMIT:'Đã đạt giới hạn đăng ký. Hãy thử lại sau.',INVALID_INPUT:'Tên đăng nhập hoặc mật khẩu không hợp lệ.',SIGNUP_FAILED:'Chưa tạo được tài khoản. Hãy thử lại.',SERVICE_UNAVAILABLE:'Dịch vụ đăng ký đang bận. Hãy thử lại.'};
+export default function Auth({children}:{children:(user:Identity|null,logout:()=>Promise<void>)=>ReactNode}){
+ const [user,setUser]=useState<Identity|null>(null);
+ const [checking,setChecking]=useState(!!cloud);
+ const [mode,setMode]=useState<'login'|'signup'>('login');
+ const [username,setUsername]=useState('');
+ const [password,setPassword]=useState('');
+ const [confirmPassword,setConfirmPassword]=useState('');
+ const [note,setNote]=useState('');
+ const [busy,setBusy]=useState(false);
+ function accept(u:Identity){useAccount(u.id);setUser(u);try{localStorage.setItem(CACHE,JSON.stringify(u));}catch{}setChecking(false);}
+ function lock(){setUser(null);useAccount('locked');try{localStorage.removeItem(CACHE);localStorage.removeItem('mt40-verified');}catch{}}
+ useEffect(()=>{
+   if(!cloud)return;
+   const c=cloud;let live=true;
+   const init=async()=>{
+     try{
+       localStorage.removeItem('mt40-verified');
+       if(!navigator.onLine){
+         const cached=JSON.parse(localStorage.getItem(CACHE)??'null') as Identity|null;
+         if(live&&cached&&typeof cached.id==='string'&&pattern.test(cached.username)){accept(cached);return;}
+       }
+       const {data,error}=await c.auth.getUser();
+       if(!live)return;
+       const u=!error&&data.user?identity(data.user):null;
+       if(u)accept(u);else lock();
+     }catch{if(live)setNote('Không kiểm tra được phiên đăng nhập.');}finally{if(live)setChecking(false);}
+   };
+   void init();
+   const {data:{subscription}}=c.auth.onAuthStateChange((event,session)=>{
+     if(!live)return;
+     if(event==='SIGNED_OUT'){lock();return;}
+     if(event==='SIGNED_IN'&&session?.user){
+       window.setTimeout(async()=>{
+         if(!live)return;
+         const {data,error}=await c.auth.getUser();
+         if(!live)return;
+         const u=!error&&data.user?identity(data.user):null;
+         if(u)accept(u);
+       },0);
+     }
+   });
+   return()=>{live=false;subscription.unsubscribe();};
+ },[]);
+ async function submit(e:FormEvent){
+   e.preventDefault();if(!cloud||busy)return;setNote('');
+   const un=canonical(username);
+   if(!pattern.test(un)){setNote('Tên đăng nhập gồm 3–32 ký tự: chữ cái không dấu, số hoặc dấu gạch dưới.');return;}
+   if(mode==='signup'&&(password.length<8||new TextEncoder().encode(password).length>72)){setNote('Mật khẩu cần ít nhất 8 ký tự và không quá 72 byte.');return;}
+   if(mode==='signup'&&password!==confirmPassword){setNote('Hai mật khẩu không khớp.');return;}
+   setBusy(true);let created=false;
+   try{
+     if(mode==='signup'){
+       const res=await fetch(import.meta.env.VITE_SUPABASE_URL+'/functions/v1/lms-signup',{method:'POST',headers:{'Content-Type':'application/json','apikey':import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({username:un,password}),signal:AbortSignal.timeout(20000)});
+       const json=await res.json().catch(()=>({}));
+       if(!res.ok||json.ok!==true){setNote(messages[json.code]??'Không kết nối được dịch vụ đăng ký.');return;}
+       created=true;
+     }
+     const r=await cloud.auth.signInWithPassword({email:alias(un),password});
+     if(r.error||!r.data.user){
+       setNote(created?'Đã tạo tài khoản. Hãy đăng nhập lại bằng tên vừa tạo.':'Tên đăng nhập hoặc mật khẩu không đúng.');
+       if(created)setMode('login');return;
+     }
+     const u=identity(r.data.user);
+     if(!u){await cloud.auth.signOut({scope:'local'});setNote('Tài khoản không thuộc hệ thống đăng nhập mới.');return;}
+     accept(u);setPassword('');setConfirmPassword('');
+   }catch{if(created)setMode('login');setNote(created?'Đã tạo tài khoản; hãy thử đăng nhập lại.':'Không kết nối được. Hãy thử lại khi có mạng.');}finally{setBusy(false);}
+ }
+ async function logout(){
+   if(!user||!cloud)return;const uid=user.id;
+   try{if(navigator.onLine)await syncNow();}catch{}
+   if(await pendingCount(uid)>0&&!confirm('Còn dữ liệu chưa đồng bộ. Đăng xuất sẽ xóa dữ liệu học local chưa gửi. Tiếp tục?'))return;
+   if(!confirm('Đăng xuất và xóa học liệu đã tải trên thiết bị?'))return;
+   try{const r=await cloud.auth.signOut({scope:'local'});if(r.error)throw r.error;await clearAccount(uid);lock();}catch{setNote('Không đăng xuất an toàn được. Thử lại khi có mạng.');}
+ }
+ if(!cloud)return children(null,async()=>{});
+ if(checking)return <main><p role="status">Đang kiểm tra tài khoản…</p></main>;
+ if(user)return children(user,logout);
+ return <main className="auth-page"><div className="panel auth-panel"><div className="eyebrow">MỤC TIÊU 4.0</div><h1>{mode==='signup'?'Tạo tài khoản':'Đăng nhập'}</h1><p className="muted">{mode==='signup'?'Chọn tên đăng nhập duy nhất và mật khẩu. Không cần email.':'Đăng nhập để tiếp tục học và đồng bộ tiến độ.'}</p><form onSubmit={submit}>
+ <label>Tên đăng nhập<input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={32} value={username} onChange={e=>setUsername(e.target.value)}/></label>
+ <label>Mật khẩu<input type="password" autoComplete={mode==='login'?'current-password':'new-password'} required minLength={mode==='login'?1:8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
+ {mode==='signup'&&<label>Nhập lại mật khẩu<input type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>}
+ <button className="primary" disabled={busy} type="submit">{busy?'Đang xử lý…':mode==='signup'?'Tạo tài khoản và vào học':'Đăng nhập'}</button></form>
+ {note&&<p role="status">{note}</p>}<div className="actions"><button disabled={busy} onClick={()=>{setMode(mode==='login'?'signup':'login');setPassword('');setConfirmPassword('');setNote('');}}>{mode==='login'?'Tạo tài khoản':'Về đăng nhập'}</button></div>
+ {mode==='signup'&&<p className="muted">Hãy lưu mật khẩu an toàn. Hệ thống không có chức năng khôi phục bằng email.</p>}</div></main>;
+}

@@ -1,0 +1,3 @@
+# Username authentication v0.2.3
+
+Registration uses lms-signup (public endpoint, global 30 requests/hour, validated input) and Supabase Admin createUser with email_confirm=true and a reserved synthetic address. Passwords are handled by Supabase Auth. No actual user email is collected or sent. Username is normalized to lowercase and unique, 3–32 ASCII letters/digits/underscores. Account UUID remains the learning data key. No email recovery; admin-assisted recovery is not implemented. Existing email-only accounts are not compatible with the new UI. No service credentials in source. Function must be deployed with verify_jwt=false as registration precedes authentication. Existing migration is already applied; do not reapply blindly.
