@@ -20,3 +20,5 @@ html,body,#root{height:100%;width:100%;overflow:hidden}#root{height:100dvh;displ
 @media(max-width:700px){.reader-tools{flex-wrap:wrap;justify-content:center;gap:4px}.reader-tools button{min-height:40px}.reader-focus .reader-tools{padding:5px;gap:4px;justify-content:space-between}.reader-focus .reader-pager{padding:6px;gap:8px;justify-content:space-between}.reader-focus .reader-pager button{min-width:0}.reader-tools .read-mode-button{padding-inline:10px}}
 
 .native-pdf{max-width:620px;margin:12px auto;text-align:left}.native-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:9px;text-decoration:none;color:var(--text)}.native-link.primary{color:var(--on-accent)}.reader-tools{flex-wrap:wrap}.quiz-footer>button{min-height:36px;white-space:normal}
+
+.quiz-round-status{flex:none;gap:5px}.quiz-round-status small{font-size:12px}.quiz-footer .actions button{white-space:normal}

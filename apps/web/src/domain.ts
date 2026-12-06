@@ -4,14 +4,14 @@ export type Asset={id:string,path:string,kind:'pdf_chunk'|'quiz_bundle',bytes:nu
 export type Manifest={schemaVersion:1,versionId:string,courseCode:string,dayNo:number,revision:number,kind:'standard'|'essay',sourceSha256:string,pageCount:number,questionCount:number,sections:Partial<Record<Section,{pageFrom:number,pageTo:number}>>,assets:Asset[]};
 export type Course={code:string,title:string,kind:'standard'|'essay',days:Manifest[]};
 export type Question={id:string,sourceId:string,ordinal:number,stem:string,options:{id:string,text:string}[],correctOptionId:string,explanation:string,example:string,keyword?:string|null};
-export type Attempt={id:string,versionId:string,answers:Record<string,string>,index:number,completed:boolean,abandoned?:boolean,createdAt:number};
+export type Attempt={id:string,versionId:string,answers:Record<string,string>,index:number,completed:boolean,abandoned?:boolean,retryOf?:string,correctness?:Record<string,boolean>,createdAt:number};
 export type Reading={last:number,seen:number[]};
 export type Progress={reading:Partial<Record<Section,Reading>>,essayDone:boolean,attempts:Attempt[]};
 export const emptyProgress=():Progress=>({reading:{},essayDone:false,attempts:[]});
 export function recordPage(p:Progress,s:Section,page:number):Progress{const old=p.reading[s];if(old?.last===page&&old.seen.includes(page))return p;return {...p,reading:{...p.reading,[s]:{last:page,seen:[...new Set([...(old?.seen??[]),page])].sort((a,b)=>a-b)}}};}
 export function grade(a:Attempt,questions:Question[]){return questions.reduce((r,q)=>{const v=a.answers[q.id];if(v===undefined)r.unanswered++;else if(v===q.correctOptionId)r.correct++;else r.wrong++;return r;},{correct:0,wrong:0,unanswered:0});}
-export function choose(a:Attempt,q:Question,option:string,questions:Question[]):Attempt{if(a.completed||a.abandoned||a.answers[q.id]!==undefined||!q.options.some(o=>o.id===option)||!questions.some(x=>x.id===q.id))return a;const next={...a,answers:{...a.answers,[q.id]:option}};return {...next,completed:grade(next,questions).unanswered===0};}
-export function isDone(m:Manifest,p:Progress){return m.kind==='essay'?p.essayDone:(p.reading.notes?.seen.length??0)>=m.pageCount&&p.attempts.some(a=>a.completed);}
+export function choose(a:Attempt,q:Question,option:string,questions:Question[]):Attempt{if(a.completed||a.abandoned||a.answers[q.id]!==undefined||!q.options.some(o=>o.id===option)||!questions.some(x=>x.id===q.id))return a;const next={...a,answers:{...a.answers,[q.id]:option},correctness:{...a.correctness,[q.id]:option===q.correctOptionId}};return {...next,completed:grade(next,questions).unanswered===0};}
+export function isDone(m:Manifest,p:Progress){return m.kind==='essay'?p.essayDone:(p.reading.notes?.seen.length??0)>=m.pageCount&&p.attempts.some(a=>a.completed&&Object.keys(a.answers).length>0&&Object.keys(a.answers).every(id=>a.correctness?.[id]===true));}
 export function locate(m:Manifest,s:Section,page:number){const a=m.assets.find(a=>a.kind==='pdf_chunk'&&a.section===s&&page>=a.pageFrom!&&page<=a.pageTo!);if(!a)throw Error('Không tìm thấy trang PDF');return a;}
 export function newAttempt(m:Manifest):Attempt{return {id:newUuid(),versionId:m.versionId,answers:{},index:0,completed:false,createdAt:Date.now()};}
 
@@ -33,6 +33,25 @@ export function courseCoverage(c:Course,all:Record<string,Progress>){
 
 export function recoverAttempt(m:Manifest,old:Attempt,questions:Question[]):Attempt{
  const fresh=newAttempt(m);if(old.versionId!==m.versionId)return fresh;
- for(const q of questions){const opt=old.answers[q.id];if(q.options.some(o=>o.id===opt))fresh.answers[q.id]=opt;}
+ for(const q of questions){const opt=old.answers[q.id];if(q.options.some(o=>o.id===opt)){fresh.answers[q.id]=opt;(fresh.correctness??={})[q.id]=opt===q.correctOptionId;}}
  const first=questions.findIndex(q=>fresh.answers[q.id]===undefined);fresh.index=first<0?Math.max(0,questions.length-1):first;fresh.completed=first<0&&questions.length>0;return fresh;
+}
+
+/** Retry attempts contain ONLY the questions answered incorrectly in their parent. */
+export function roundQuestions(a:Attempt,attempts:Attempt[],questions:Question[]):Question[]{
+ if(!a.retryOf)return questions;
+ const parent=attempts.find(v=>v.id===a.retryOf&&v.versionId===a.versionId&&v.completed);
+ if(!parent)return [];
+ return questions.filter(q=>parent.answers[q.id]!==undefined&&parent.answers[q.id]!==q.correctOptionId);
+}
+export function retryAttempt(m:Manifest,parent:Attempt,attempts:Attempt[],questions:Question[]):Attempt|null{
+ const round=roundQuestions(parent,attempts,questions);
+ const g=grade(parent,round);
+ if(parent.versionId!==m.versionId||!parent.completed||parent.abandoned||!g.wrong||g.unanswered)return null;
+ return {...newAttempt(m),retryOf:parent.id};
+}
+export function roundRoot(a:Attempt,attempts:Attempt[]):{root:Attempt,round:number}{
+ let root=a,round=1;const seen=new Set([a.id]);
+ while(root.retryOf){const p=attempts.find(v=>v.id===root.retryOf&&v.versionId===a.versionId);if(!p||seen.has(p.id))break;seen.add(p.id);root=p;round++;}
+ return {root,round};
 }
