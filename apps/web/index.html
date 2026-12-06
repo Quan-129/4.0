@@ -1,1 +1,28 @@
-<!doctype html><html lang="vi" data-theme="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#101014"/><link rel="manifest" href="/manifest.webmanifest"/><title>MỤC TIÊU 4.0 — Học tập</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="vi" data-theme="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#101014"/><link rel="manifest" href="/manifest.webmanifest"/><title>MỤC TIÊU 4.0 — Học tập</title><script>
+(function(){
+  var retryKey='mt40_reload';
+  function notice(){
+    function show(){
+      if(document.getElementById('mt40-load-recovery'))return;
+      var panel=document.createElement('div');panel.id='mt40-load-recovery';panel.setAttribute('role','alert');
+      panel.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:24px;background:#101014;color:#f5f5f7;font:16px/1.6 system-ui;text-align:center';
+      var msg=document.createElement('p');msg.textContent='Không tải được phiên bản website. Hãy kết nối mạng và tải lại. Tiến độ đã lưu vẫn được giữ.';
+      var btn=document.createElement('button');btn.textContent='Tải lại website';btn.style.cssText='padding:12px 20px;background:#a78bfa;color:#171322;border:0;border-radius:9px;font:inherit;font-weight:bold';btn.onclick=function(){var u=new URL(location.href);u.searchParams.set(retryKey,String(Date.now()));location.replace(u.href);};
+      panel.appendChild(msg);panel.appendChild(btn);document.body.appendChild(panel);
+    }
+    if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true});
+  }
+  function recover(){
+    var u=new URL(location.href);var last=Number(u.searchParams.get(retryKey)||0);
+    if(navigator.onLine&&(!last||Date.now()-last>120000)){
+      u.searchParams.set(retryKey,String(Date.now()));location.replace(u.href);return;
+    }
+    notice();
+  }
+  window.addEventListener('error',function(e){
+    var el=e.target;
+    if(el&&el.tagName==='SCRIPT'&&el.src&&new URL(el.src,location.href).origin===location.origin&&new URL(el.src,location.href).pathname.indexOf('/assets/')===0)recover();
+  },true);
+  window.addEventListener('vite:preloadError',function(e){if(navigator.onLine){e.preventDefault();recover();}});
+})();
+</script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
