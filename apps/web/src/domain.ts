@@ -55,3 +55,16 @@ export function roundRoot(a:Attempt,attempts:Attempt[]):{root:Attempt,round:numb
  while(root.retryOf){const p=attempts.find(v=>v.id===root.retryOf&&v.versionId===a.versionId);if(!p||seen.has(p.id))break;seen.add(p.id);root=p;round++;}
  return {root,round};
 }
+
+/** Lifetime study points, derived from unique correctly answered MCQ IDs.
+ * Server snapshots supply authoritative is_correct; offline answers are provisional.
+ * Retakes and retry rounds cannot increase points for an already-correct question.
+ * Self-marked essay completion is not an automatically graded answer. */
+export function gachaPoints(all:Record<string,Progress>):number{
+ const earned=new Set<string>();
+ for(const [version,p] of Object.entries(all))for(const a of p.attempts){
+  if(a.versionId!==version)continue;
+  for(const [id,option] of Object.entries(a.answers))if(['A','B','C','D'].includes(option)&&a.correctness?.[id]===true)earned.add(id);
+ }
+ return earned.size;
+}

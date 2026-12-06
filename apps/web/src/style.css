@@ -31,3 +31,6 @@ html,body,#root{height:100%;width:100%;overflow:hidden}#root{height:100dvh;displ
 .course.course-complete progress{accent-color:var(--good)}
 .course.course-complete progress::-webkit-progress-value{background-color:var(--good);border-radius:999px}
 .course.course-complete progress::-moz-progress-bar{background-color:var(--good);border-radius:999px}
+
+/* Gacha study rewards: no extra page or scrolling required. */
+:root{--gacha:#f5c768}html[data-theme=light]{--gacha:#854d0e}.screen-home .overview{grid-template-columns:repeat(4,minmax(0,1fr))}.gacha-overview strong,.gacha-inline,.gacha-symbol,.gacha-account strong{color:var(--gacha)}.gacha-overview strong{font-variant-numeric:tabular-nums}.gacha-account{display:flex;align-items:center;gap:12px;border:1px solid var(--border);background:var(--raised);padding:12px;border-radius:10px;margin:12px 0}.gacha-symbol{font-size:28px}.gacha-inline{font-weight:700}.gacha-overview small{white-space:normal}@media(max-width:700px){.screen-home .overview{gap:4px}.screen-home .overview strong{font-size:clamp(14px,4vw,18px)}.screen-home .overview small{font-size:11px;line-height:1.2}.gacha-overview strong span{font-size:12px}}
