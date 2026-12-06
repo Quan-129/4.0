@@ -4,7 +4,7 @@ import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import {getAsset} from './db';
 import {locate,type Manifest,type Section} from './domain';
 let pdfLibrary:Promise<typeof import('pdfjs-dist')>|undefined;
-function loadPdf(){return pdfLibrary??(pdfLibrary=import('pdfjs-dist/legacy/build/pdf.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=worker;return lib;}).catch(e=>{pdfLibrary=undefined;throw e;}));}
+function loadPdf(){return pdfLibrary??(pdfLibrary=import('pdfjs-dist/legacy/build/pdf.mjs').then(lib=>{if(!lib||typeof lib.getDocument!=='function'||!lib.GlobalWorkerOptions)throw Error('Không tải được thư viện PDF. Chuyển sang trình đọc dự phòng.');lib.GlobalWorkerOptions.workerSrc=worker;return lib;}).catch(e=>{pdfLibrary=undefined;throw e;}));}
 type Loaded={key:string,doc:PDFDocumentProxy};
 export default function Reader({manifest,section,page,onPage,onSeen}:{manifest:Manifest,section:Section,page:number,onPage:(n:number)=>void,onSeen:(n:number)=>void}){
  const range=manifest.sections[section]!;

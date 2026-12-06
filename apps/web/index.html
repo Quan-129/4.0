@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi" data-theme="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#101014"/><link rel="manifest" href="/manifest.webmanifest"/><title>MỤC TIÊU 4.0 — Học tập</title><script>
+<!doctype html><html lang="vi" data-theme="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#101014"/><link rel="manifest" href="/manifest.webmanifest"/><link rel="icon" type="image/png" href="/icons/icon-192.png"/><title>MỤC TIÊU 4.0 — Học tập</title><script>
 (function(){
   var retryKey='mt40_reload';
   function notice(){
@@ -7,7 +7,7 @@
       var panel=document.createElement('div');panel.id='mt40-load-recovery';panel.setAttribute('role','alert');
       panel.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:24px;background:#101014;color:#f5f5f7;font:16px/1.6 system-ui;text-align:center';
       var msg=document.createElement('p');msg.textContent='Không tải được phiên bản website. Hãy kết nối mạng và tải lại. Tiến độ đã lưu vẫn được giữ.';
-      var btn=document.createElement('button');btn.textContent='Tải lại website';btn.style.cssText='padding:12px 20px;background:#a78bfa;color:#171322;border:0;border-radius:9px;font:inherit;font-weight:bold';btn.onclick=function(){var u=new URL(location.href);u.searchParams.set(retryKey,String(Date.now()));location.replace(u.href);};
+      var btn=document.createElement('button');btn.textContent='Tải lại website';btn.style.cssText='padding:12px 20px;background:#a78bfa;color:#171322;border:0;border-radius:9px;font:inherit;font-weight:bold';btn.onclick=function(){if(!navigator.onLine){msg.textContent='Cần kết nối mạng để tải lại mã website. Dữ liệu học vẫn được giữ.';return;}btn.disabled=true;msg.textContent='Đang làm mới mã website (không xóa dữ liệu học)…';var work=Promise.resolve();if(navigator.serviceWorker)work=work.then(function(){return navigator.serviceWorker.getRegistrations();}).then(function(rs){return Promise.all(rs.filter(function(r){return r.scope===location.origin+'/';}).map(function(r){return r.unregister();}));});work.catch(function(){}).then(function(){if(!window.caches)return;return caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf('mt40-shell-')===0;}).map(function(k){return caches.delete(k);}));});}).catch(function(){}).then(function(){var u=new URL(location.href);u.searchParams.set(retryKey,String(Date.now()));location.replace(u.href);});};
       panel.appendChild(msg);panel.appendChild(btn);document.body.appendChild(panel);
     }
     if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true});
@@ -21,8 +21,9 @@
   }
   window.addEventListener('error',function(e){
     var el=e.target;
-    if(el&&el.tagName==='SCRIPT'&&el.src&&new URL(el.src,location.href).origin===location.origin&&new URL(el.src,location.href).pathname.indexOf('/assets/')===0)recover();
+    if(el&&el.tagName==='SCRIPT'&&el.src&&el.type==='module'&&new URL(el.src,location.href).origin===location.origin&&new URL(el.src,location.href).pathname.indexOf('/assets/')===0)recover();
   },true);
-  window.addEventListener('vite:preloadError',function(e){if(navigator.onLine){e.preventDefault();recover();}});
+  // Dynamic imports reject normally. The PDF reader handles its own failures without reloading the whole app.
+  window.addEventListener('vite:preloadError',function(e){console.warn('LMS module load failed:',e.payload);});
 })();
 </script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

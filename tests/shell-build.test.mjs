@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import {r
 test('cloud build has all HTML entry assets and a safe service worker',async()=>{
  const root='apps/web/dist';const html=await readFile(root+'/index.html','utf8');const matches=[...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)];assert.ok(matches.length>0);
  for(const m of matches)await access(root+m[1]);
- assert.ok(html.includes('vite:preloadError'));
+ assert.ok(html.includes('vite:preloadError'));assert.ok(!html.includes('e.preventDefault();recover()'));assert.ok(html.includes('mt40-shell-'));assert.ok(html.includes('/icons/icon-192.png'));const main=await readFile('apps/web/src/main.tsx','utf8');assert.ok(main.includes("import Reader from './Reader'"));assert.ok(!main.includes("lazy(()=>import('./Reader'))"));
  const source=await readFile(root+'/sw.js','utf8');
  const context=vm.createContext({self:{addEventListener(){}},Response,Request,AbortController,setTimeout});
  vm.runInContext(source,context);
