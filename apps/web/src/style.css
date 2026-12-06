@@ -22,3 +22,12 @@ html,body,#root{height:100%;width:100%;overflow:hidden}#root{height:100dvh;displ
 .native-pdf{max-width:620px;margin:12px auto;text-align:left}.native-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:9px;text-decoration:none;color:var(--text)}.native-link.primary{color:var(--on-accent)}.reader-tools{flex-wrap:wrap}.quiz-footer>button{min-height:36px;white-space:normal}
 
 .quiz-round-status{flex:none;gap:5px}.quiz-round-status small{font-size:12px}.quiz-footer .actions button{white-space:normal}
+
+/* Completed course coverage: visible on both light and dark themes. */
+.course.course-complete{border-color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--border));}
+.course.course-complete:hover:not(:disabled){border-color:var(--good)}
+.course.course-complete .course-icon{color:var(--good);background:var(--raised);background:color-mix(in srgb,var(--good) 12%,var(--surface));}
+.course.course-complete .course-count,.course.course-complete .course-status{color:var(--good);font-weight:700}
+.course.course-complete progress{accent-color:var(--good)}
+.course.course-complete progress::-webkit-progress-value{background-color:var(--good);border-radius:999px}
+.course.course-complete progress::-moz-progress-bar{background-color:var(--good);border-radius:999px}
