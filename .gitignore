@@ -1,0 +1,11 @@
+node_modules/
+apps/web/dist/
+apps/web/public/local-content/
+private-source/
+.env
+.env.*
+!.env.example
+*.log
+__pycache__/
+
+private-seed/

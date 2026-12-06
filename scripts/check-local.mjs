@@ -1,0 +1,1 @@
+import {existsSync} from 'node:fs';if(!existsSync('apps/web/public/local-content/catalog.json'))throw Error('Missing local fixture; run python scripts/import_local.py. This version is not production-ready.');

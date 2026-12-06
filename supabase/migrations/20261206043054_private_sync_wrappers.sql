@@ -1,0 +1,13 @@
+begin;
+create schema lms_private;
+revoke all on schema lms_private from public,anon,authenticated;
+grant usage on schema lms_private to authenticated;
+alter function public.lms_event(uuid,jsonb) set schema lms_private;
+alter function public.lms_snapshot() set schema lms_private;
+alter function public.lms_pull(bigint,integer) set schema lms_private;
+create function public.lms_event(p_device uuid,p_event jsonb) returns jsonb language sql security invoker set search_path='' as $$select lms_private.lms_event(p_device,p_event)$$;
+create function public.lms_snapshot() returns jsonb language sql stable security invoker set search_path='' as $$select lms_private.lms_snapshot()$$;
+create function public.lms_pull(p_after bigint,p_limit integer default 200) returns jsonb language sql stable security invoker set search_path='' as $$select lms_private.lms_pull(p_after,p_limit)$$;
+revoke all on function public.lms_event(uuid,jsonb),public.lms_snapshot(),public.lms_pull(bigint,integer) from public,anon,authenticated;
+grant execute on function public.lms_event(uuid,jsonb),public.lms_snapshot(),public.lms_pull(bigint,integer) to authenticated;
+commit;
