@@ -30,3 +30,9 @@ export function questionCoverage(m:Manifest,p:Progress):{answered:number,total:n
 export function courseCoverage(c:Course,all:Record<string,Progress>){
  return c.days.reduce((sum,m)=>{const v=questionCoverage(m,all[m.versionId]??emptyProgress());return {answered:sum.answered+v.answered,total:sum.total+v.total};},{answered:0,total:0});
 }
+
+export function recoverAttempt(m:Manifest,old:Attempt,questions:Question[]):Attempt{
+ const fresh=newAttempt(m);if(old.versionId!==m.versionId)return fresh;
+ for(const q of questions){const opt=old.answers[q.id];if(q.options.some(o=>o.id===opt))fresh.answers[q.id]=opt;}
+ const first=questions.findIndex(q=>fresh.answers[q.id]===undefined);fresh.index=first<0?Math.max(0,questions.length-1):first;fresh.completed=first<0&&questions.length>0;return fresh;
+}

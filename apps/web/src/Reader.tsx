@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
-import {getDocument,GlobalWorkerOptions,type PDFDocumentLoadingTask,type PDFDocumentProxy,type RenderTask} from 'pdfjs-dist';
-import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type {PDFDocumentLoadingTask,PDFDocumentProxy,RenderTask} from 'pdfjs-dist';
+import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import {getAsset} from './db';
 import {locate,type Manifest,type Section} from './domain';
-GlobalWorkerOptions.workerSrc=worker;
+let pdfLibrary:Promise<typeof import('pdfjs-dist')>|undefined;
+function loadPdf(){return pdfLibrary??(pdfLibrary=import('pdfjs-dist/legacy/build/pdf.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=worker;return lib;}).catch(e=>{pdfLibrary=undefined;throw e;}));}
 type Loaded={key:string,doc:PDFDocumentProxy};
 export default function Reader({manifest,section,page,onPage,onSeen}:{manifest:Manifest,section:Section,page:number,onPage:(n:number)=>void,onSeen:(n:number)=>void}){
  const range=manifest.sections[section]!;
@@ -24,28 +25,33 @@ export default function Reader({manifest,section,page,onPage,onSeen}:{manifest:M
  const [loaded,setLoaded]=useState<Loaded|null>(null),[drawn,setDrawn]=useState('');
  const [loadError,setLoadError]=useState(''),[renderError,setRenderError]=useState('');
  const [retry,setRetry]=useState(0);
+ const [native,setNative]=useState(false),[nativeUrl,setNativeUrl]=useState(''),[nativeError,setNativeError]=useState('');
+ const [nativeBusy,setNativeBusy]=useState(false);
+ useEffect(()=>{if(!native)return;let live=true;let url='';const controller=new AbortController();setNativeUrl('');setNativeError('');setNativeBusy(true);getAsset(manifest,asset,false,controller.signal).then(blob=>{if(!live)return;url=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));setNativeUrl(url);}).catch(e=>{if(live)setNativeError(String(e));}).finally(()=>{if(live)setNativeBusy(false);});return()=>{live=false;controller.abort();if(url)URL.revokeObjectURL(url);};},[native,key,retry]);
  const target=key+':'+page;
  useEffect(()=>{
    const el=stage.current;if(!el)return;let raf=0;
    const measure=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const w=Math.max(0,Math.floor(el.clientWidth-28)),h=Math.max(0,Math.floor(el.clientHeight-16));setSize(old=>Math.abs(old.w-w)<=1&&Math.abs(old.h-h)<=1?old:{w,h});});};
-   const observer=new ResizeObserver(measure);observer.observe(el);measure();
-   return()=>{observer.disconnect();cancelAnimationFrame(raf);};
+   const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;observer?.observe(el);window.addEventListener('resize',measure);window.visualViewport?.addEventListener('resize',measure);measure();
+   return()=>{observer?.disconnect();window.removeEventListener('resize',measure);window.visualViewport?.removeEventListener('resize',measure);cancelAnimationFrame(raf);};
  },[]);
  // Fetch and parse a chunk only when it changes; zoom and page changes within it reuse the document.
  useEffect(()=>{
+   if(native)return;
    let live=true;let task:PDFDocumentLoadingTask|undefined;
    const controller=new AbortController();setLoadError('');setLoaded(null);
    const timeout=setTimeout(()=>{if(live){live=false;controller.abort();void task?.destroy().catch(()=>{});setLoadError('Mở PDF quá thời gian. Hãy thử lại.');}},20000);
    (async()=>{const b=await getAsset(manifest,asset,false,controller.signal);if(!live)return;
     const bytes=new Uint8Array(await b.arrayBuffer());if(!live)return;
-    task=getDocument({data:bytes,isEvalSupported:false,disableFontFace:false,useSystemFonts:true});
+    const lib=await loadPdf();if(!live)return;
+    task=lib.getDocument({data:bytes,isEvalSupported:false,disableFontFace:false,useSystemFonts:true,isOffscreenCanvasSupported:false,isImageDecoderSupported:false});
     const doc=await task.promise;if(live){clearTimeout(timeout);setLoaded({key,doc});}
    })().catch(e=>{if(live){clearTimeout(timeout);setLoadError(e instanceof Error?e.message:String(e));}});
    return()=>{live=false;clearTimeout(timeout);controller.abort();void task?.destroy().catch(()=>{});};
- },[key,retry]);
+ },[key,retry,native]);
  // Render into an offscreen canvas, then replace the visible pixels in one operation.
  useEffect(()=>{
-   if(!loaded||loaded.key!==key||size.w<1||size.h<1)return;
+   if(native||!loaded||loaded.key!==key||size.w<1||size.h<1)return;
    let live=true;let render:RenderTask|undefined;let buffer:HTMLCanvasElement|undefined;
    setRenderError('');
    const timeout=setTimeout(()=>{if(live){live=false;render?.cancel();setRenderError('Trang PDF xử lý quá lâu. Hãy thử lại.');}},20000);
@@ -67,15 +73,16 @@ export default function Reader({manifest,section,page,onPage,onSeen}:{manifest:M
     if(lastSeen.current!==target){lastSeen.current=target;seen.current(page);}
    })().catch(e=>{if(live){clearTimeout(timeout);setRenderError(e instanceof Error?e.message:String(e));}}).finally(()=>{if(buffer){buffer.width=0;buffer.height=0;}});
    return()=>{live=false;clearTimeout(timeout);render?.cancel();};
- },[loaded,key,target,page,size.w,size.h,fit,zoom,retry]);
+ },[loaded,key,target,page,size.w,size.h,fit,zoom,retry,native]);
  const error=loadError||renderError;
- const busy=drawn!==target&&!error;
+ useEffect(()=>{if(error&&!native)setNative(true);},[error,native]);
+ const busy=!native&&drawn!==target&&!error;
  const changeFit=()=>{setFit(v=>v==='page'?'width':'page');setZoom(1);};
  return <section ref={readerRef} className={'reader'+(focusMode?' reader-focus':'')} role={focusMode?'dialog':undefined} aria-modal={focusMode?true:undefined} aria-label={focusMode?'Chế độ đọc toàn màn hình':undefined}>
-  <div className="toolbar reader-tools"><button ref={readButton} className="read-mode-button primary" onClick={toggleReading} aria-pressed={focusMode} title={focusMode?'Thoát chế độ đọc (Esc)':'Mở chế độ đọc toàn màn hình'}><span aria-hidden="true">{focusMode?'↙':'⛶'}</span> {focusMode?'Thoát đọc':'Đọc'}</button><button onClick={changeFit} aria-label="Đổi chế độ vừa trang">{fit==='page'?'Vừa trang':'Vừa ngang'}</button><div className="zoom-tools"><button onClick={()=>setZoom(v=>Math.max(.75,v-.25))} aria-label="Thu nhỏ">−</button><button onClick={()=>setZoom(1)} aria-label="Đặt lại độ phóng">{Math.round(zoom*100)}%</button><button onClick={()=>setZoom(v=>Math.min(2.5,v+.25))} aria-label="Phóng to">+</button></div><button onClick={()=>setDark(v=>!v)} aria-pressed={dark}>{dark?'Giấy gốc':'Giấy tối'}</button></div>
-  <div className="pdf-stage" ref={stage}><div className="pdf-frame" ref={scroll}><canvas ref={canvas} aria-label="Trang PDF đang hiển thị" style={{visibility:drawn?'visible':'hidden'}} className={dark?'paper-dark':''}/></div>
+  <div className="toolbar reader-tools"><button ref={readButton} className="read-mode-button primary" onClick={toggleReading} aria-pressed={focusMode} title={focusMode?'Thoát chế độ đọc (Esc)':'Mở chế độ đọc toàn màn hình'}><span aria-hidden="true">{focusMode?'↙':'⛶'}</span> {focusMode?'Thoát đọc':'Đọc'}</button><button onClick={changeFit} aria-label="Đổi chế độ vừa trang">{fit==='page'?'Vừa trang':'Vừa ngang'}</button><div className="zoom-tools"><button onClick={()=>setZoom(v=>Math.max(.75,v-.25))} aria-label="Thu nhỏ">−</button><button onClick={()=>setZoom(1)} aria-label="Đặt lại độ phóng">{Math.round(zoom*100)}%</button><button onClick={()=>setZoom(v=>Math.min(2.5,v+.25))} aria-label="Phóng to">+</button></div><button onClick={()=>setNative(true)} disabled={native} aria-label="Mở PDF dự phòng">PDF ↗</button><button onClick={()=>setDark(v=>!v)} aria-pressed={dark}>{dark?'Giấy gốc':'Giấy tối'}</button></div>
+  <div className="pdf-stage" ref={stage}><div className="pdf-frame" ref={scroll}><canvas ref={canvas} aria-label="Trang PDF đang hiển thị" style={{visibility:drawn&&!native?'visible':'hidden',display:native?'none':'block'}} className={dark?'paper-dark':''}/>{native&&<div className="native-pdf panel"><h2>Mở PDF bằng trình đọc của thiết bị</h2><p>Trang {asset.pageFrom}–{asset.pageTo}. Có thể mở hoặc tải cụm PDF gốc ngay cả khi trình đọc tích hợp không tương thích.</p>{nativeBusy?<p role="status">Đang chuẩn bị PDF…</p>:nativeError?<p role="alert">{nativeError}</p>:nativeUrl?<div className="actions"><a className="primary native-link" href={nativeUrl} target="_blank" rel="noopener noreferrer">Mở PDF ↗</a><a className="native-link" href={nativeUrl} download={manifest.courseCode+'-ngay-'+manifest.dayNo+'-trang-'+asset.pageFrom+'.pdf'}>Tải PDF</a></div>:null}<button onClick={()=>{setNative(false);setLoadError('');setRenderError('');setDrawn('');setRetry(v=>v+1);}}>Thử trình đọc tích hợp</button>{nativeError&&<button onClick={()=>setRetry(v=>v+1)}>Tải lại PDF</button>}</div>}</div>
    {busy&&<div className="pdf-overlay" role="status">Đang mở trang {page-range.pageFrom+1}…</div>}
-   {error&&<div className="pdf-overlay" role="alert">{error}<button onClick={()=>{setRenderError('');setLoadError('');setDrawn('');setRetry(v=>v+1);}}>Thử lại</button></div>}
+   {error&&!native&&<div className="pdf-overlay" role="alert">{error}<button onClick={()=>{setRenderError('');setLoadError('');setDrawn('');setRetry(v=>v+1);}}>Thử lại</button></div>}
   </div>
   <div className="reader-pager"><button disabled={page===range.pageFrom} onClick={()=>onPage(page-1)} aria-label="Trang trước">← Trước</button><label><select aria-label="Chọn trang PDF" value={page} onChange={e=>onPage(Number(e.target.value))}>{Array.from({length:range.pageTo-range.pageFrom+1},(_,i)=><option key={i} value={range.pageFrom+i}>{i+1}</option>)}</select> / {range.pageTo-range.pageFrom+1}</label><button className="primary" disabled={page===range.pageTo} onClick={()=>onPage(page+1)} aria-label="Trang sau">Tiếp →</button></div>
  </section>;
