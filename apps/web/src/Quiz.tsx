@@ -3,11 +3,11 @@ import {getAsset} from './db';
 import {choose,grade,newAttempt,type Manifest,type Question,type Progress,type Attempt} from './domain';
 export default function Quiz({manifest,progress,update}:{manifest:Manifest,progress:Progress,update:(fn:(p:Progress)=>Progress)=>Promise<void>}){
  const body=useRef<HTMLDivElement>(null);const feedback=useRef<HTMLDivElement>(null);
- const [questions,setQuestions]=useState<Question[]>([]);const [err,setErr]=useState('');const [retry,setRetry]=useState(0);const [review,setReview]=useState(false);const [saving,setSaving]=useState(false);const a=progress.attempts.at(-1);const index=Math.min(a?.index??0,Math.max(0,questions.length-1));const q=questions[index];
+ const [questions,setQuestions]=useState<Question[]>([]);const [err,setErr]=useState('');const [retry,setRetry]=useState(0);const [review,setReview]=useState(false);const [saving,setSaving]=useState(false);const a=progress.attempts[progress.attempts.length-1];const index=Math.min(a?.index??0,Math.max(0,questions.length-1));const q=questions[index];
  useEffect(()=>{let alive=true;setQuestions([]);setErr('');const asset=manifest.assets.find(x=>x.kind==='quiz_bundle');if(!asset){setErr('Thiếu dữ liệu câu hỏi');return;}getAsset(manifest,asset).then(b=>b.text()).then(t=>{const data=JSON.parse(t);if(data.versionId!==manifest.versionId||data.questions.length!==manifest.questionCount)throw Error('Sai phiên bản câu hỏi');if(alive)setQuestions(data.questions);}).catch(e=>{if(alive)setErr(String(e));});return()=>{alive=false;};},[manifest.versionId,retry]);
  useEffect(()=>{body.current?.scrollTo({top:0});},[index,a?.id]);
  const change=async(fn:(p:Progress)=>Progress)=>{setSaving(true);try{await update(fn);}catch(e){setErr('Không lưu được: '+String(e));}finally{setSaving(false);}};
- const modify=(fn:(v:Attempt)=>Attempt)=>change(p=>{const current=p.attempts.at(-1);if(!current||current.id!==a?.id)return p;return {...p,attempts:[...p.attempts.slice(0,-1),fn(current)]};});
+ const modify=(fn:(v:Attempt)=>Attempt)=>change(p=>{const current=p.attempts[p.attempts.length-1];if(!current||current.id!==a?.id)return p;return {...p,attempts:[...p.attempts.slice(0,-1),fn(current)]};});
  const start=()=>{if(a&&!a.completed&&!a.abandoned&&!confirm('Bắt đầu lượt mới? Lượt cũ vẫn được giữ.'))return;setReview(false);void change(p=>({...p,attempts:[...p.attempts.map(v=>v.completed||v.abandoned?v:{...v,abandoned:true}),newAttempt(manifest)]}));};
  if(err)return <div role="alert" className="panel">{err} <button onClick={()=>setRetry(v=>v+1)}>Thử lại</button></div>;
  if(!questions.length)return <p role="status">Đang tải câu hỏi…</p>;

@@ -1,7 +1,8 @@
+import {newUuid} from './compat.ts';
 import {emptyProgress,recordPage,type Progress,type Section,type Attempt} from './domain.ts';
 export type EventType='reading.seen'|'essay.set_completed'|'attempt.start'|'answer.submit'|'attempt.complete'|'attempt.abandon';
 export type StudyEvent={eventId:string,versionId:string,type:EventType,payload:Record<string,string|number|boolean>,clientAt:string};
-export function diffProgress(versionId:string,old:Progress,next:Progress):StudyEvent[]{const out:StudyEvent[]=[];const add=(type:EventType,payload:StudyEvent['payload'])=>out.push({eventId:crypto.randomUUID(),versionId,type,payload,clientAt:new Date().toISOString()});
+export function diffProgress(versionId:string,old:Progress,next:Progress):StudyEvent[]{const out:StudyEvent[]=[];const add=(type:EventType,payload:StudyEvent['payload'])=>out.push({eventId:newUuid(),versionId,type,payload,clientAt:new Date().toISOString()});
  for(const s of ['notes','exam','answer'] as Section[]){const a=old.reading[s],b=next.reading[s];if(!b)continue;const added=b.seen.filter(p=>!a?.seen.includes(p));for(const page of added.filter(p=>p!==b.last))add('reading.seen',{section:s,page});if(added.includes(b.last)||a?.last!==b.last)add('reading.seen',{section:s,page:b.last});}
  if(old.essayDone!==next.essayDone)add('essay.set_completed',{completed:next.essayDone});
  for(const a of next.attempts){const prev=old.attempts.find(x=>x.id===a.id);if(!prev)add('attempt.start',{attemptId:a.id});for(const [questionId,optionId] of Object.entries(a.answers))if(prev?.answers[questionId]===undefined)add('answer.submit',{attemptId:a.id,questionId,optionId});if(a.completed&&!prev?.completed)add('attempt.complete',{attemptId:a.id});if(a.abandoned&&!prev?.abandoned)add('attempt.abandon',{attemptId:a.id});}

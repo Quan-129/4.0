@@ -1,3 +1,4 @@
+import {timeoutSignal} from './compat';
 import {useEffect,useState,type ReactNode,type FormEvent} from 'react';
 import type {User} from '@supabase/supabase-js';
 import {cloud} from './cloud';
@@ -68,7 +69,7 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
    setBusy(true);let created=false;
    try{
      if(mode==='signup'){
-       const res=await fetch(import.meta.env.VITE_SUPABASE_URL+'/functions/v1/lms-signup',{method:'POST',headers:{'Content-Type':'application/json','apikey':import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({username:un,password}),signal:AbortSignal.timeout(20000)});
+       const res=await fetch(import.meta.env.VITE_SUPABASE_URL+'/functions/v1/lms-signup',{method:'POST',headers:{'Content-Type':'application/json','apikey':import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({username:un,password}),signal:timeoutSignal(20000)});
        const json=await res.json().catch(()=>({}));
        if(!res.ok||json.ok!==true){setNote(messages[json.code]??'Không kết nối được dịch vụ đăng ký.');return;}
        created=true;

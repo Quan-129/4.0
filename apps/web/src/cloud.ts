@@ -1,3 +1,4 @@
+import './compat';
 import {createClient} from '@supabase/supabase-js';
 export const cloudMode=import.meta.env.MODE==='cloud';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
