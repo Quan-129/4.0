@@ -12,6 +12,10 @@ function identity(u:User):Identity|null{
   return typeof un==='string'&&pattern.test(un)&&u.email===alias(un)?{id:u.id,username:un}:null;
 }
 const messages:Record<string,string>={USERNAME_TAKEN:'Tên đăng nhập đã tồn tại. Hãy chọn tên khác.',RATE_LIMIT:'Đã đạt giới hạn đăng ký. Hãy thử lại sau.',INVALID_INPUT:'Tên đăng nhập hoặc mật khẩu không hợp lệ.',SIGNUP_FAILED:'Chưa tạo được tài khoản. Hãy thử lại.',SERVICE_UNAVAILABLE:'Dịch vụ đăng ký đang bận. Hãy thử lại.'};
+function PasswordField({label,value,onChange,autoComplete,minLength}:{label:string,value:string,onChange:(value:string)=>void,autoComplete:string,minLength:number}){
+ const [shown,setShown]=useState(false);
+ return <label>{label}<span className="password-field"><input type={shown?'text':'password'} autoComplete={autoComplete} required minLength={minLength} value={value} onChange={e=>onChange(e.target.value)}/><button type="button" className="password-toggle" aria-label={shown?'Ẩn '+label.toLowerCase():'Hiện '+label.toLowerCase()} aria-pressed={shown} onClick={()=>setShown(v=>!v)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{shown&&<path d="M3 3l18 18"/>}</svg></button></span></label>;
+}
 export default function Auth({children}:{children:(user:Identity|null,logout:()=>Promise<void>)=>ReactNode}){
  const [user,setUser]=useState<Identity|null>(null);
  const [checking,setChecking]=useState(!!cloud);
@@ -91,8 +95,8 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
  if(user)return children(user,logout);
  return <main className="auth-page"><div className="panel auth-panel"><div className="eyebrow">MỤC TIÊU 4.0</div><h1>{mode==='signup'?'Tạo tài khoản':'Đăng nhập'}</h1><p className="muted">{mode==='signup'?'Chọn tên đăng nhập duy nhất và mật khẩu. Không cần email.':'Đăng nhập để tiếp tục học và đồng bộ tiến độ.'}</p><form onSubmit={submit}>
  <label>Tên đăng nhập<input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={32} value={username} onChange={e=>setUsername(e.target.value)}/></label>
- <label>Mật khẩu<input type="password" autoComplete={mode==='login'?'current-password':'new-password'} required minLength={mode==='login'?1:8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
- {mode==='signup'&&<label>Nhập lại mật khẩu<input type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>}
+ <PasswordField key={mode} label="Mật khẩu" autoComplete={mode==='login'?'current-password':'new-password'} minLength={mode==='login'?1:8} value={password} onChange={setPassword}/>
+ {mode==='signup'&&<PasswordField label="Nhập lại mật khẩu" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={setConfirmPassword}/>}
  <button className="primary" disabled={busy} type="submit">{busy?'Đang xử lý…':mode==='signup'?'Tạo tài khoản và vào học':'Đăng nhập'}</button></form>
  {note&&<p role="status">{note}</p>}<div className="actions"><button disabled={busy} onClick={()=>{setMode(mode==='login'?'signup':'login');setPassword('');setConfirmPassword('');setNote('');}}>{mode==='login'?'Tạo tài khoản':'Về đăng nhập'}</button></div>
  {mode==='signup'&&<p className="muted">Hãy lưu mật khẩu an toàn. Hệ thống không có chức năng khôi phục bằng email.</p>}</div></main>;
