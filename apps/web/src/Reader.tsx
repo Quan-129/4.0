@@ -15,6 +15,12 @@ export default function Reader({manifest,section,page,onPage,onSeen}:{manifest:M
  const [size,setSize]=useState({w:0,h:0});
  const [fit,setFit]=useState<'page'|'width'>(()=>matchMedia('(max-width:700px) and (orientation:portrait)').matches?'width':'page');
  const [zoom,setZoom]=useState(1),[dark,setDark]=useState(false);
+ const [focusMode,setFocusMode]=useState(false);
+ const previousView=useRef<{fit:'page'|'width',zoom:number}>({fit:'page',zoom:1});
+ const readerRef=useRef<HTMLElement>(null),readButton=useRef<HTMLButtonElement>(null);
+ const closeReading=()=>{setFocusMode(false);setFit(previousView.current.fit);setZoom(previousView.current.zoom);requestAnimationFrame(()=>readButton.current?.focus());};
+ const toggleReading=()=>{if(focusMode){closeReading();return;}previousView.current={fit,zoom};setFit('width');setZoom(1);setFocusMode(true);};
+ useEffect(()=>{if(!focusMode)return;const el=readerRef.current;if(!el)return;readButton.current?.focus();const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();closeReading();return;}if(e.key!=='Tab')return;const controls=Array.from(el.querySelectorAll<HTMLElement>('button:not(:disabled),select:not(:disabled),[tabindex="0"]'));const first=controls[0],last=controls.at(-1);if(!first||!last)return;if(e.shiftKey&&(document.activeElement===first||!el.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!el.contains(document.activeElement))){e.preventDefault();first.focus();}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[focusMode]);
  const [loaded,setLoaded]=useState<Loaded|null>(null),[drawn,setDrawn]=useState('');
  const [loadError,setLoadError]=useState(''),[renderError,setRenderError]=useState('');
  const [retry,setRetry]=useState(0);
@@ -65,8 +71,8 @@ export default function Reader({manifest,section,page,onPage,onSeen}:{manifest:M
  const error=loadError||renderError;
  const busy=drawn!==target&&!error;
  const changeFit=()=>{setFit(v=>v==='page'?'width':'page');setZoom(1);};
- return <section className="reader">
-  <div className="toolbar reader-tools"><button onClick={changeFit} aria-label="Đổi chế độ vừa trang">{fit==='page'?'Vừa trang':'Vừa ngang'}</button><div className="zoom-tools"><button onClick={()=>setZoom(v=>Math.max(.75,v-.25))} aria-label="Thu nhỏ">−</button><button onClick={()=>setZoom(1)} aria-label="Đặt lại độ phóng">{Math.round(zoom*100)}%</button><button onClick={()=>setZoom(v=>Math.min(2.5,v+.25))} aria-label="Phóng to">+</button></div><button onClick={()=>setDark(v=>!v)} aria-pressed={dark}>{dark?'Giấy gốc':'Giấy tối'}</button></div>
+ return <section ref={readerRef} className={'reader'+(focusMode?' reader-focus':'')} role={focusMode?'dialog':undefined} aria-modal={focusMode?true:undefined} aria-label={focusMode?'Chế độ đọc toàn màn hình':undefined}>
+  <div className="toolbar reader-tools"><button ref={readButton} className="read-mode-button primary" onClick={toggleReading} aria-pressed={focusMode} title={focusMode?'Thoát chế độ đọc (Esc)':'Mở chế độ đọc toàn màn hình'}><span aria-hidden="true">{focusMode?'↙':'⛶'}</span> {focusMode?'Thoát đọc':'Đọc'}</button><button onClick={changeFit} aria-label="Đổi chế độ vừa trang">{fit==='page'?'Vừa trang':'Vừa ngang'}</button><div className="zoom-tools"><button onClick={()=>setZoom(v=>Math.max(.75,v-.25))} aria-label="Thu nhỏ">−</button><button onClick={()=>setZoom(1)} aria-label="Đặt lại độ phóng">{Math.round(zoom*100)}%</button><button onClick={()=>setZoom(v=>Math.min(2.5,v+.25))} aria-label="Phóng to">+</button></div><button onClick={()=>setDark(v=>!v)} aria-pressed={dark}>{dark?'Giấy gốc':'Giấy tối'}</button></div>
   <div className="pdf-stage" ref={stage}><div className="pdf-frame" ref={scroll}><canvas ref={canvas} aria-label="Trang PDF đang hiển thị" style={{visibility:drawn?'visible':'hidden'}} className={dark?'paper-dark':''}/></div>
    {busy&&<div className="pdf-overlay" role="status">Đang mở trang {page-range.pageFrom+1}…</div>}
    {error&&<div className="pdf-overlay" role="alert">{error}<button onClick={()=>{setRenderError('');setLoadError('');setDrawn('');setRetry(v=>v+1);}}>Thử lại</button></div>}
