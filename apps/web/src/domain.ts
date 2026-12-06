@@ -7,7 +7,7 @@ export type Attempt={id:string,versionId:string,answers:Record<string,string>,in
 export type Reading={last:number,seen:number[]};
 export type Progress={reading:Partial<Record<Section,Reading>>,essayDone:boolean,attempts:Attempt[]};
 export const emptyProgress=():Progress=>({reading:{},essayDone:false,attempts:[]});
-export function recordPage(p:Progress,s:Section,page:number):Progress{const old=p.reading[s];return {...p,reading:{...p.reading,[s]:{last:page,seen:[...new Set([...(old?.seen??[]),page])].sort((a,b)=>a-b)}}};}
+export function recordPage(p:Progress,s:Section,page:number):Progress{const old=p.reading[s];if(old?.last===page&&old.seen.includes(page))return p;return {...p,reading:{...p.reading,[s]:{last:page,seen:[...new Set([...(old?.seen??[]),page])].sort((a,b)=>a-b)}}};}
 export function grade(a:Attempt,questions:Question[]){return questions.reduce((r,q)=>{const v=a.answers[q.id];if(v===undefined)r.unanswered++;else if(v===q.correctOptionId)r.correct++;else r.wrong++;return r;},{correct:0,wrong:0,unanswered:0});}
 export function choose(a:Attempt,q:Question,option:string,questions:Question[]):Attempt{if(a.completed||a.abandoned||a.answers[q.id]!==undefined||!q.options.some(o=>o.id===option)||!questions.some(x=>x.id===q.id))return a;const next={...a,answers:{...a.answers,[q.id]:option}};return {...next,completed:grade(next,questions).unanswered===0};}
 export function isDone(m:Manifest,p:Progress){return m.kind==='essay'?p.essayDone:(p.reading.notes?.seen.length??0)>=m.pageCount&&p.attempts.some(a=>a.completed);}
