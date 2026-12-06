@@ -12,9 +12,12 @@ Use new **private** GitHub repository `muc-tieu-40-lms`, not the flashcard repos
 ## 2 — Build frontend and repository
 - Install Node 22 LTS, run `npm install` once in a trusted environment with internet. Commit generated `package-lock.json` to private code repository; do not claim a lockfile already exists.
 - Use **code-only** archive or gitignore rules. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to `.env.cloud.local` or deployment environment (public URL and publishable key only). Never put service-role keys in `VITE_`.
-- Run `npm run typecheck`, `npm test` on private full archive, `npm run build:cloud`. Cloud build does not copy public/local-content; post-build copies only manifest, icons and headers and fails if private fixture exists. Inspect dist for secret or source leak. `npm run build` is local-only and must never be deployed.
+- Run `npm run typecheck`, `npm test` on private full archive, `npm run build:cloud`. Cloud build does not copy public/local-content; post-build copies only manifest, icons and headers and fails if private fixture exists. Inspect dist for secret or source leak. `npm run build:local` is local-only and must never be deployed. Starting v0.2.2, `npm run build` aliases the cloud build. `.env.cloud` contains public configuration only.
 - Cloudflare Pages Git integration: select new repo, production branch main, build `npm ci && npm run build:cloud`, output `apps/web/dist`, Node 22. Configure two public env vars. Only enable auto-deploy after staging tests. Do not deploy the local fixture bundle.
 - Set real Pages origin in Supabase Site URL and redirect list. Test verification, login, password reset, private catalog. Do not claim a live URL until deployment result and smoke test are verified.
 
 ## 3 — Tests still required
 RLS isolation, signed URL TTL, auth flows and logout, concurrent device and tab sync, offline PWA on real iOS/Android, interruption + outbox recovery, quota, CSP, account deletion, admin import/versioning/rollback, restore DB+storage, PDF text layer and render performance. Full T01–T25 from master spec. v0.2 uses direct Supabase RPC rather than the proposed /v1 Edge API, full snapshots rather than client-side cursor pulls, and synchronous per-event RPCs rather than batched push. These are provisional engineering decisions pending verification. No production release.
+
+## Workers compatibility (v0.2.2)
+For the existing Worker 4-0: build `npm run build`, deploy `npx wrangler deploy`, repository root `/`. The tracked `.env.cloud` contains only public values; never add a secret or service role key. CI validates the same default build without private fixtures.

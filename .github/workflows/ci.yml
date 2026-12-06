@@ -9,9 +9,6 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    env:
-      VITE_SUPABASE_URL: https://nyhrlgqqwclxcyuqayvu.supabase.co
-      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_DwoDVD5FOIGNXI3TdHx1Ug_lALdI2xR
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +18,7 @@ jobs:
       - run: npm run typecheck
       # Real-source tests require the private local-content bundle; do not upload it to CI.
       - run: node --experimental-strip-types --test tests/sync.test.ts
-      - run: npm run build:cloud
+      - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: cloud-build

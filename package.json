@@ -1,17 +1,18 @@
 {
   "name": "muc-tieu-40-lms",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "scripts": {
     "dev": "vite --config apps/web/vite.config.ts",
-    "build": "tsc --noEmit && vite build --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs",
+    "build": "npm run build:cloud",
     "preview": "vite preview --config apps/web/vite.config.ts",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "predev": "node scripts/check-local.mjs",
-    "prebuild": "node scripts/check-local.mjs",
-    "build:cloud": "tsc --noEmit && vite build --mode cloud --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs --cloud"
+    "build:cloud": "tsc --noEmit && vite build --mode cloud --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs --cloud",
+    "build:local": "tsc --noEmit && vite build --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs",
+    "prebuild:local": "node scripts/check-local.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

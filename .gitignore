@@ -5,6 +5,7 @@ private-source/
 .env
 .env.*
 !.env.example
+!.env.cloud
 *.log
 __pycache__/
 
