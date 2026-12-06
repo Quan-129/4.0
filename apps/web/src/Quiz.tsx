@@ -5,7 +5,7 @@ export default function Quiz({manifest,progress,update}:{manifest:Manifest,progr
  const body=useRef<HTMLDivElement>(null),feedback=useRef<HTMLDivElement>(null),busyRef=useRef(false);
  const [questions,setQuestions]=useState<Question[]>([]),[err,setErr]=useState(''),[retry,setRetry]=useState(0);
  const [showResult,setShowResult]=useState(false),[saving,setSaving]=useState(false);
- const a=progress.attempts[progress.attempts.length-1];
+ const ordinary=progress.attempts.filter(v=>v.huntDay===undefined);const a=ordinary[ordinary.length-1];
  const targets=a?roundQuestions(a,progress.attempts,questions):questions;
  const index=Math.max(0,Math.min(a?.index??0,Math.max(0,targets.length-1)));
  const q=targets[index];
@@ -13,11 +13,11 @@ export default function Quiz({manifest,progress,update}:{manifest:Manifest,progr
  useEffect(()=>{body.current?.scrollTo({top:0});},[index,a?.id]);
  useEffect(()=>{setShowResult(false);},[a?.id]);
  const change=async(fn:(p:Progress)=>Progress)=>{if(busyRef.current)return;busyRef.current=true;setSaving(true);try{await update(fn);}catch(e){setErr('Không lưu được: '+String(e));}finally{busyRef.current=false;setSaving(false);}};
- const modify=(fn:(v:Attempt)=>Attempt)=>change(p=>{const current=p.attempts[p.attempts.length-1];if(!current||current.id!==a?.id)return p;return {...p,attempts:[...p.attempts.slice(0,-1),fn(current)]};});
- const start=()=>{if(a&&!a.abandoned&&(!a.completed||grade(a,targets).wrong>0)&&!confirm('Bắt đầu lại toàn bộ câu hỏi? Lịch sử cũ vẫn được giữ.'))return;setShowResult(false);void change(p=>({...p,attempts:[...p.attempts.map(v=>v.completed||v.abandoned?v:{...v,abandoned:true}),newAttempt(manifest)]}));};
- const previous=progress.attempts.filter(v=>v.abandoned&&!v.completed&&!v.retryOf&&Object.keys(v.answers).length>0).sort((x,y)=>Object.keys(y.answers).length-Object.keys(x.answers).length)[0];
+ const modify=(fn:(v:Attempt)=>Attempt)=>change(p=>{const current=p.attempts.filter(v=>v.huntDay===undefined).slice(-1)[0];if(!current||current.id!==a?.id)return p;return {...p,attempts:p.attempts.map(v=>v.id===current.id?fn(current):v)};});
+ const start=()=>{if(a&&!a.abandoned&&(!a.completed||grade(a,targets).wrong>0)&&!confirm('Bắt đầu lại toàn bộ câu hỏi? Lịch sử cũ vẫn được giữ.'))return;setShowResult(false);void change(p=>({...p,attempts:[...p.attempts.map(v=>v.huntDay!==undefined||v.completed||v.abandoned?v:{...v,abandoned:true}),newAttempt(manifest)]}));};
+ const previous=ordinary.filter(v=>v.abandoned&&!v.completed&&!v.retryOf&&Object.keys(v.answers).length>0).sort((x,y)=>Object.keys(y.answers).length-Object.keys(x.answers).length)[0];
  const canRecover=!!previous&&(!a||a.abandoned||(!a.retryOf&&!a.completed&&Object.keys(a.answers).length<Object.keys(previous.answers).length));
- const recover=()=>{if(!previous||!confirm('Khôi phục đáp án của lượt làm dở vào lượt mới? Lịch sử cũ vẫn được giữ.'))return;setShowResult(false);void change(p=>({...p,attempts:[...p.attempts.map(v=>v.completed||v.abandoned?v:{...v,abandoned:true}),recoverAttempt(manifest,previous,questions)]}));};
+ const recover=()=>{if(!previous||!confirm('Khôi phục đáp án của lượt làm dở vào lượt mới? Lịch sử cũ vẫn được giữ.'))return;setShowResult(false);void change(p=>({...p,attempts:[...p.attempts.map(v=>v.huntDay!==undefined||v.completed||v.abandoned?v:{...v,abandoned:true}),recoverAttempt(manifest,previous,questions)]}));};
  if(err)return <div role="alert" className="panel">{err} <button onClick={()=>setRetry(v=>v+1)}>Thử lại</button></div>;
  if(!questions.length)return <p role="status">Đang tải câu hỏi…</p>;
  if(!a||a.abandoned)return <div className="panel"><h2>{questions.length} câu trắc nghiệm</h2><p>Làm hết lượt đầu, sau đó ôn lại các câu sai cho đến khi đúng hết.</p><button className="primary" disabled={saving} onClick={start}>Bắt đầu luyện tập</button>{canRecover&&<button disabled={saving} onClick={recover}>Tiếp tục lượt cũ ({Object.keys(previous!.answers).length}/{questions.length} câu)</button>}</div>;
@@ -29,7 +29,7 @@ export default function Quiz({manifest,progress,update}:{manifest:Manifest,progr
  const finished=a.completed&&score.unanswered===0&&score.wrong===0;
  const selected=a.answers[q.id];const dayPoints=gachaPoints({[manifest.versionId]:progress});
  const next=()=>{if(saving)return;if(a.completed&&score.unanswered===0){if(score.wrong===0){setShowResult(true);return;}
-   void change(p=>{const current=p.attempts[p.attempts.length-1];if(!current||current.id!==a.id)return p;const nextRound=retryAttempt(manifest,current,p.attempts,questions);return nextRound?{...p,attempts:[...p.attempts,nextRound]}:p;});return;}
+   void change(p=>{const current=p.attempts.filter(v=>v.huntDay===undefined).slice(-1)[0];if(!current||current.id!==a.id)return p;const nextRound=retryAttempt(manifest,current,p.attempts,questions);return nextRound?{...p,attempts:[...p.attempts,nextRound]}:p;});return;}
   if(index<targets.length-1){void modify(v=>({...v,index:index+1}));return;}
   const missing=targets.findIndex(item=>a.answers[item.id]===undefined);if(missing>=0)void modify(v=>({...v,index:missing}));
  };
