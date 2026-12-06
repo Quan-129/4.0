@@ -1,0 +1,28 @@
+name: LMS CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: https://nyhrlgqqwclxcyuqayvu.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_DwoDVD5FOIGNXI3TdHx1Ug_lALdI2xR
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:cloud
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-build
+          path: apps/web/dist
+          if-no-files-found: error
