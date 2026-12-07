@@ -27,13 +27,26 @@ test('early choices are open during narration, even before a countdown exists',(
  for(const phase of ['ready','paused','type','hit','saving','save-error'])assert.equal(choiceWindow(phase,53000,50000),'closed');
 });
 
-import {LEARN_THINK_MS,DANGER,START_FRONT,TARGET_SPACING,nextTargetFront,targetX,typingMs,shuffled,rotateTargets,shotDelta,choiceStatus,recordLearningChoice} from '../apps/web/src/moving-target-domain.ts';
+import {LEARN_THINK_MS,DANGER,START_FRONT,TARGET_SPACING,nextTargetFront,targetX,DEFAULT_SPEED,clampSpeed,targetVelocity,moveFront,travelRemainingMs,shuffled,rotateTargets,shotDelta,choiceStatus,recordLearningChoice} from '../apps/web/src/moving-target-domain.ts';
 test('moving targets use strict 2 seconds but accept early answers',()=>{assert.equal(LEARN_THINK_MS,2000);assert.equal(choiceStatus('read',0,999999),'open');assert.equal(choiceStatus('choose',3000,2999),'open');assert.equal(choiceStatus('choose',3000,3000),'expired');assert.equal(choiceStatus('type',3000,1000),'closed');});
 test('endless queue rotates every target including misses without dropping any',()=>{let q=shuffled([1,2,3,4],()=>0);assert.equal(new Set(q).size,4);const first=q[0];q=rotateTargets(q);assert.notEqual(q[0],first);assert.equal(q[3],first);for(let i=0;i<3;i++)q=rotateTargets(q);assert.equal(q[0],first);assert.deepEqual(rotateTargets([1]),[1]);});
-test('one bullet per newly correct character, backspace cannot farm bullets',()=>{let s=shotDelta('chu','Chủ nghĩa',0);assert.equal(s.shots,3);s=shotDelta('ch', 'Chủ nghĩa',s.earned);assert.equal(s.shots,0);s=shotDelta('chun', 'Chủ nghĩa',s.earned);assert.equal(s.shots,1);assert.equal(shotDelta('chux','Chủ nghĩa',4).shots,0);assert.ok(typingMs('a')<typingMs('a'.repeat(100)));});
+test('one bullet per newly correct character, backspace cannot farm bullets',()=>{let s=shotDelta('chu','Chủ nghĩa',0);assert.equal(s.shots,3);s=shotDelta('ch', 'Chủ nghĩa',s.earned);assert.equal(s.shots,0);s=shotDelta('chun', 'Chủ nghĩa',s.earned);assert.equal(s.shots,1);assert.equal(shotDelta('chux','Chủ nghĩa',4).shots,0);});
 test('moving game shares unordered regular choices without restarting mastered rounds',()=>{let p=emptyProgress();p=recordLearningChoice(p,m,qs,qs[2],'A');p=recordLearningChoice(p,m,qs,qs[0],'B');p=recordLearningChoice(p,m,qs,qs[1],'A');assert.equal(p.attempts[0].completed,true);assert.equal(recordLearningChoice(p,m,qs,qs[2],'A'),p);p=recordLearningChoice(p,m,qs,qs[0],'A');assert.equal(p.attempts.length,2);assert.equal(ordinaryGameStage(p,qs).done,true);assert.equal(recordLearningChoice(p,m,qs,qs[1],'A'),p);});
 
 test('a miss resets all three horizontal targets to their initial positions, without losing the queue',()=>{const old=[1,2,3,4];const next=rotateTargets(old);assert.deepEqual(next,[2,3,4,1]);const front=nextTargetFront(DANGER,true);assert.equal(front,START_FRONT);for(let i=0;i<3;i++){assert.equal(targetX(front,i),targetX(START_FRONT,i));assert.ok(targetX(front,i)>1-DANGER);assert.ok(targetX(front,i)<1);}assert.equal(nextTargetFront(.8,false),.8-TARGET_SPACING);assert.equal(nextTargetFront(.4,false),START_FRONT);});
-test('horizontal mode grants longer typing time, preserving strict two-second choice',()=>{assert.equal(typingMs('a'),6500);assert.equal(typingMs('a'.repeat(30)),14000);assert.equal(typingMs('a'.repeat(300)),55000);assert.equal(LEARN_THINK_MS,2000);});
+test('same constant speed across frames; slider changes future movement only',()=>{
+ const speed=DEFAULT_SPEED;
+ const a=moveFront(START_FRONT,10,speed);
+ let b=START_FRONT;for(let i=0;i<100;i++)b=moveFront(b,.1,speed);
+ assert.ok(Math.abs(a-b)<1e-9);
+ assert.ok(Math.abs(a-START_FRONT-10*targetVelocity(speed))<1e-9);
+ assert.ok(moveFront(a,1,10)>moveFront(a,1,1));
+ assert.equal(moveFront(.89,100,speed),DANGER);
+ assert.equal(moveFront(a,0,10),a);
+ assert.equal(clampSpeed(-1),1);assert.equal(clampSpeed(99),10);assert.equal(clampSpeed(NaN),DEFAULT_SPEED);
+ assert.ok(Math.abs(travelRemainingMs(START_FRONT,speed)/1000-86.6666666667)<1e-6);
+ assert.equal(travelRemainingMs(DANGER,speed),0);
+ assert.equal(LEARN_THINK_MS,2000);
+});
 
 test('right-to-left progress approaches the left danger line, with followers behind',()=>{assert.ok(targetX(.7,0)<targetX(.4,0));assert.ok(targetX(.4,1)>targetX(.4,0));assert.ok(Math.abs(targetX(DANGER,0)-(1-DANGER))<1e-10);});
