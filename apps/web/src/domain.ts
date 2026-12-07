@@ -84,3 +84,7 @@ export function referencePages(m:Manifest):{section:Section,page:number}[]{
 
 /** Only actual published manifests appear; newly available versions need offline readiness checks. */
 export function newCatalogVersions(previous:Course[],next:Course[]){const known=new Set(previous.flatMap(c=>c.days.map(m=>m.versionId)));return next.flatMap(c=>c.days).filter(m=>!known.has(m.versionId));}
+
+/** Shared target-game eligibility: the four active practice courses, not read-only references. */
+export function targetGameCourse(code:string){return ['SP1037','SP1007','IM1019','IM1025'].includes(code);}
+export function targetGameDay(m:Manifest){return targetGameCourse(m.courseCode)&&m.kind==='standard'&&m.questionCount>0&&m.assets.some(a=>a.kind==='quiz_bundle');}

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {getAsset,allProgress} from './db';
-import {type Course,type Manifest,type Progress,type Question} from './domain';
+import {targetGameDay,type Course,type Manifest,type Progress,type Question} from './domain';
 import {loadGameVoice} from './game-voice';
 import {learnedQuestionIds,huntDay,huntSelection,huntAttemptId,answerHunt} from './hunt-domain';
 import {normalizeAnswer,answerMatches} from './target-game-domain';
@@ -19,7 +19,7 @@ export default function MovingTargetGame({manifest,course,all,endless,hunt=false
  // Freeze the loaded question pool for this session; background sync must not restart the arena.
  useEffect(()=>{let live=true;setLoading(true);setLoadError('');setQuestions([]);
   const selection=hunt?huntSelection(course.days,all,account,course.code,huntDate):null;
-  const days=selection?course.days.filter(m=>selection.targets.some(t=>t.manifest.versionId===m.versionId)):endless?course.days.filter(m=>m.kind==='standard'&&learnedQuestionIds(m,all[m.versionId]).size>0):manifest?[manifest]:[];
+  const days=selection?course.days.filter(m=>targetGameDay(m)&&selection.targets.some(t=>t.manifest.versionId===m.versionId)):endless?course.days.filter(m=>targetGameDay(m)&&learnedQuestionIds(m,all[m.versionId]).size>0):manifest&&targetGameDay(manifest)?[manifest]:[];
   void Promise.all(days.map(async m=>{
    const a=m.assets.find(a=>a.kind==='quiz_bundle');if(!a)throw Error('Không có bộ câu hỏi ngày '+m.dayNo);
    const v=JSON.parse(await (await getAsset(m,a,true)).text());

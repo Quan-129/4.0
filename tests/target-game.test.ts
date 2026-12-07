@@ -61,3 +61,15 @@ test('typing narration may replay once in typing, stale narration cannot start o
 import {settleMovingTarget,movingQuestions} from '../apps/web/src/moving-target-domain.ts';
 test('shared moving arena removes correct day targets but endless always recycles',()=>{let day=[1,2,3],infinite=[1,2,3];for(let i=0;i<3;i++){day=settleMovingTarget(day,'quick',false);infinite=settleMovingTarget(infinite,'quick',true);}assert.deepEqual(day,[]);assert.deepEqual(infinite,[1,2,3]);for(let i=0;i<100;i++)infinite=settleMovingTarget(infinite,i%2?'typed':'miss',true);assert.equal(infinite.length,3);assert.deepEqual(settleMovingTarget([1],'quick',true),[1]);});
 test('shared arena uses full day pool or learned-only course pool and preserves source manifest',()=>{const p:Progress={...emptyProgress(),attempts:[{id:'a',versionId:'v',answers:{q0:'B',q1:'A'},index:0,createdAt:0,completed:false},{id:'h',versionId:'v',answers:{q2:'A'},index:0,createdAt:0,completed:true,huntDay:1,huntTargets:['q2']}]};assert.deepEqual(movingQuestions(m,qs,{v:p},false).map(q=>q.id),['q0','q1','q2']);const pool=movingQuestions(m,qs,{v:p},true);assert.deepEqual(pool.map(q=>q.id),['q0','q1']);assert.ok(pool.every(q=>q.manifest===m));assert.deepEqual(movingQuestions(m,qs,{},true),[]);});
+
+import {targetGameCourse,targetGameDay} from '../apps/web/src/domain.ts';
+test('all four practice courses share game routes and offline audio eligibility; reference courses stay read-only',()=>{
+ for(const code of ['SP1037','SP1007','IM1019','IM1025']){
+  assert.equal(targetGameCourse(code),true);
+  for(const dayNo of [1,6,8,9])assert.equal(targetGameDay({...m,courseCode:code,dayNo}),true);
+ }
+ for(const code of ['CO3117','NMAI','unknown']){assert.equal(targetGameCourse(code),false);assert.equal(targetGameDay({...m,courseCode:code}),false);}
+ assert.equal(targetGameDay({...m,kind:'essay'}),false);
+ assert.equal(targetGameDay({...m,questionCount:0}),false);
+ assert.equal(targetGameDay({...m,assets:[]}),false);
+});
