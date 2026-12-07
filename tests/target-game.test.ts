@@ -1,0 +1,19 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {emptyProgress,type Manifest,type Question,type Progress} from '../apps/web/src/domain.ts';
+import {normalizeAnswer,answerMatches,matchingPrefix,remainingMs,isTimely,ordinaryGameStage,recordGameChoice,endlessPool,randomEndless,voiceText} from '../apps/web/src/target-game-domain.ts';
+import {resolveVoiceAsset,toVoiceAsset,voiceMetaKey,type VoiceMetaEntry} from '../apps/web/src/game-voice-domain.ts';
+const m:Manifest={schemaVersion:1,versionId:'v',courseCode:'SP1037',dayNo:1,revision:1,kind:'standard',sourceSha256:'',pageCount:1,questionCount:3,sections:{},assets:[{id:'asset',path:'quiz.json',kind:'quiz_bundle',bytes:1,sha256:''}]};
+const qs:Question[]=Array.from({length:3},(_,i)=>({id:'q'+i,sourceId:'s'+i,ordinal:i+1,stem:'Câu '+i,options:[{id:'A',text:'Chủ nghĩa Mác – Lênin.'},{id:'B',text:'B'},{id:'C',text:'C'},{id:'D',text:'D'}],correctOptionId:'A',explanation:'',example:''}));
+test('normalize Vietnamese pilot answers',()=>{assert.equal(normalizeAnswer('Chủ nghĩa Mác – Lênin.'),'chunghiamaclenin');assert.ok(answerMatches('chunghiamaclenin',qs[0].options[0].text));assert.equal(matchingPrefix('chunghix',qs[0].options[0].text),7);assert.ok(!answerMatches('',''));});
+test('strict 3 second cutoff',()=>{assert.equal(remainingMs(4000,1000),3000);assert.equal(remainingMs(4000,4000),0);assert.ok(isTimely(4000,3999));assert.ok(!isTimely(4000,4000));});
+test('timeout never creates an answer; wrong answer returns until correct choice',()=>{let p=emptyProgress();assert.equal(recordGameChoice(p,m,qs,qs[0],null),p);p=recordGameChoice(p,m,qs,qs[0],'B');p=recordGameChoice(p,m,qs,qs[1],'A');p=recordGameChoice(p,m,qs,qs[2],'A');assert.equal(ordinaryGameStage(p,qs).done,false);assert.equal(ordinaryGameStage(p,qs).question?.id,'q0');p=recordGameChoice(p,m,qs,qs[0],'C');assert.equal(ordinaryGameStage(p,qs).done,false);p=recordGameChoice(p,m,qs,qs[0],'A');assert.equal(ordinaryGameStage(p,qs).done,true);assert.equal(p.attempts.length,3);});
+test('endless uses ordinary answered questions only and never stops on a nonempty pool',()=>{const p:Progress={...emptyProgress(),attempts:[{id:'a',versionId:'v',answers:{q0:'B',q1:'A'},index:0,createdAt:0,completed:false},{id:'h',versionId:'v',answers:{q2:'A'},index:0,createdAt:0,completed:true,huntDay:1,huntTargets:['q2']}]};const pool=endlessPool(qs.map(q=>({manifest:m,q})),{v:p});assert.deepEqual(pool.map(i=>i.q.id),['q0','q1']);let prev:string|undefined;for(let i=0;i<1000;i++){const next=randomEndless(pool,prev,()=>0)!;assert.notEqual(next.q.id,prev);prev=next.q.id;}assert.equal(randomEndless([pool[0]],'q0')?.q.id,'q0');assert.equal(randomEndless([]),undefined);});
+test('narration includes original option order',()=>assert.equal(voiceText(qs[0]),'Câu 0\nĐáp án một. Chủ nghĩa Mác – Lênin.\nĐáp án hai. B\nĐáp án ba. C\nĐáp án bốn. D'));
+test('offline voice metadata resolves matching version, question, and text checksum',()=>{
+ const entries:VoiceMetaEntry[]=[{id:'a1',version_id:'v',question_id:'q0',object_key:'game-voice/v/q0.mp3',bytes:12345,sha256:'abc',text_sha256:'hash0'}];
+ assert.equal(voiceMetaKey('u1','v'),'voice-meta:u1:v');
+ const asset=resolveVoiceAsset(entries,'v',qs[0],'hash0');
+ assert.deepEqual(asset,toVoiceAsset(entries[0]));
+ assert.throws(()=>resolveVoiceAsset(entries,'v',qs[1],'hash0'),/Chưa có audio An/);
+ assert.throws(()=>resolveVoiceAsset(entries,'v',qs[0],'wrong'),/không khớp văn bản/);
+});
