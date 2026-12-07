@@ -1,7 +1,8 @@
 import {newUuid} from './compat.ts';
 export type Section='notes'|'exam'|'answer';
-export type Asset={id:string,path:string,kind:'pdf_chunk'|'quiz_bundle',bytes:number,sha256:string,pageFrom?:number,pageTo?:number,section?:Section};
-export type Manifest={schemaVersion:1,versionId:string,courseCode:string,dayNo:number,revision:number,kind:'standard'|'essay',sourceSha256:string,pageCount:number,questionCount:number,sections:Partial<Record<Section,{pageFrom:number,pageTo:number}>>,assets:Asset[]};
+export type Asset={id:string,path:string,kind:'pdf_chunk'|'quiz_bundle'|'comic_page',bytes:number,sha256:string,pageFrom?:number,pageTo?:number,section?:Section};
+export type ComicEpisode={id:string,title:string,topic:string,status:'ready'|'pending',pageIds:string[],conclusion?:Record<string,string>,storyboard?:string};
+export type Manifest={schemaVersion:1,versionId:string,courseCode:string,dayNo:number,revision:number,kind:'standard'|'essay',sourceSha256:string,pageCount:number,questionCount:number,sections:Partial<Record<Section,{pageFrom:number,pageTo:number}>>,assets:Asset[],comic?:{episodes:ComicEpisode[]}};
 export type Course={code:string,title:string,kind:'standard'|'essay',days:Manifest[]};
 export type Question={id:string,sourceId:string,ordinal:number,stem:string,options:{id:string,text:string}[],correctOptionId:string,explanation:string,example:string,keyword?:string|null};
 export type Attempt={id:string,versionId:string,answers:Record<string,string>,index:number,completed:boolean,abandoned?:boolean,retryOf?:string,huntDay?:number,huntTargets?:string[],correctness?:Record<string,boolean>,createdAt:number};
