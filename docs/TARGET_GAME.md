@@ -20,3 +20,6 @@ Replaces phase-specific acceleration and answer-length typing deadlines. During 
 
 ### Day mastery and Space update
 The per-day moving-target game now starts a fresh shuffled queue of all day questions and ends when the queue is empty. A correct numbered/touch MCQ removes that question permanently for the session; typed hits and misses rotate it to the end. Space (or the Gõ ngay button) reveals typing and cancels narration without submitting a choice. Other modes, including learned-only course-wide endless review and hunt, are unchanged. The day's existing shared progress recording is unchanged; session completion is tracked independently, in memory, and a new entry starts a new practice session.
+
+### Replay on typing
+On entering typing from wrong choice, expired choice, Space or Gõ ngay, cancel old narration and play the existing verified Giọng An recording once more. Existing audio contains the stem and all four choices, so replay is of that full recording (no separate stem-only audio available in this implementation). Typing and movement remain active; replay ending never triggers a choice timer. Stop playback and invalidate pending loads on hit, miss, pause, exit, or next target. Silent mode stays silent. This change applies to the daily moving-target learning mode.

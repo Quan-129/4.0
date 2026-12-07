@@ -3,7 +3,7 @@ import {getAsset} from './db';
 import {type Manifest,type Progress,type Question} from './domain';
 import {loadGameVoice} from './game-voice';
 import {normalizeAnswer,answerMatches} from './target-game-domain';
-import {LEARN_THINK_MS,DANGER,START_FRONT,nextTargetFront,targetX,DEFAULT_SPEED,MIN_SPEED,MAX_SPEED,clampSpeed,moveFront,travelRemainingMs,shuffled,settleDayTarget,canSkipToTyping,shotDelta,choiceStatus,recordLearningChoice,type TargetOutcome} from './moving-target-domain';
+import {LEARN_THINK_MS,DANGER,START_FRONT,nextTargetFront,targetX,DEFAULT_SPEED,MIN_SPEED,MAX_SPEED,clampSpeed,moveFront,travelRemainingMs,shuffled,settleDayTarget,canSkipToTyping,canPlayNarration,shotDelta,choiceStatus,recordLearningChoice,type TargetOutcome} from './moving-target-domain';
 type Props={manifest:Manifest,save:(m:Manifest,fn:(p:Progress)=>Progress)=>Promise<void>,exit:()=>void};
 type Phase='ready'|'read'|'choose'|'type'|'hit'|'miss'|'paused'|'done';
 type Bullet={x:number,y:number,born:number};
@@ -26,11 +26,21 @@ function Arena({manifest,questions,save,exit}:Props&{questions:Question[]}){
  function transition(p:Phase){phaseRef.current=p;setPhase(p);}
  function stopVoice(){token.current++;const a=audio.current;if(a){a.onended=null;a.onerror=null;a.pause();audio.current=null;}if(url.current){URL.revokeObjectURL(url.current);url.current='';}}
  function beginChoice(){if(phaseRef.current!=='read')return;stopVoice();setManual(false);deadline.current=performance.now()+LEARN_THINK_MS;setRemaining(LEARN_THINK_MS);transition('choose');}
- async function speak(question:Question){const id=token.current;try{const b=await loadGameVoice(manifest,question);if(!alive.current||id!==token.current||phaseRef.current!=='read')return;url.current=URL.createObjectURL(b);const a=new Audio(url.current);audio.current=a;a.onended=()=>{if(id===token.current&&phaseRef.current==='read')beginChoice();};a.onerror=()=>{if(id===token.current&&phaseRef.current==='read'){stopVoice();setNotice('Không phát được audio An. Bạn vẫn có thể chọn hoặc bắt đầu 2 giây.');setManual(true);}};await a.play();}catch{if(alive.current&&id===token.current&&phaseRef.current==='read'){stopVoice();setNotice('Audio An chưa sẵn sàng. Chọn ngay hoặc bắt đầu 2 giây sau khi đọc.');setManual(true);}}}
+ async function speak(question:Question,forPhase:'read'|'type'='read'){
+  const id=token.current;
+  const active=()=>canPlayNarration(alive.current,id,token.current,forPhase,phaseRef.current);
+  const failed=()=>{if(!active())return;stopVoice();if(forPhase==='read'){setNotice('Audio An chưa sẵn sàng. Chọn ngay hoặc bắt đầu 2 giây sau khi đọc.');setManual(true);}else setNotice('Không phát được audio đọc lại. Bạn vẫn có thể gõ tiếp.');};
+  try{
+   const b=await loadGameVoice(manifest,question);if(!active())return;
+   url.current=URL.createObjectURL(b);const a=new Audio(url.current);audio.current=a;
+   a.onended=()=>{if(!active())return;if(forPhase==='read')beginChoice();else stopVoice();};
+   a.onerror=failed;await a.play();
+  }catch{failed();}
+ }
  function activate(question:Question){stopVoice();setNotice('');setInput('');setPrefix(0);setReason('');setManual(silentRef.current);earned.current=0;composing.current=false;transition('read');if(!silentRef.current)void speak(question);}
  function fire(count:number){if(count<=0)return;const now=performance.now();for(let i=0;i<count;i++)bullets.current.push({x:targetX(front.current,0),y:laneY(serial.current),born:now+i*12});setStats(s=>({...s,shots:s.shots+count}));}
  function finish(kind:TargetOutcome){if(!['read','choose','type'].includes(phaseRef.current))return;stopVoice();outcome.current=kind;if(kind==='miss')front.current=DANGER;setStats(s=>({...s,[kind]:s[kind]+1}));nextAt.current=performance.now()+(kind==='miss'?400:260);transition(kind==='miss'?'miss':'hit');}
- function reveal(message:string){if(!['read','choose'].includes(phaseRef.current))return;stopVoice();setReason(message);setInput('');setPrefix(0);earned.current=0;setRemaining(travelRemainingMs(front.current,speedRef.current));transition('type');}
+ function reveal(message:string){if(!['read','choose'].includes(phaseRef.current))return;stopVoice();setReason(message);setInput('');setPrefix(0);earned.current=0;setRemaining(travelRemainingMs(front.current,speedRef.current));setNotice('');transition('type');if(!silentRef.current)void speak(queueRef.current[0],'type');}
  function select(n:number){const status=choiceStatus(phaseRef.current,deadline.current,performance.now());if(status==='closed')return;if(status==='expired'){reveal('Hết 2 giây');return;}const question=queueRef.current[0],option=question.options[n];if(!option)return;void save(manifest,p=>recordLearningChoice(p,manifest,questions,question,option.id)).catch(e=>{if(alive.current)setSaveError('Không lưu được lựa chọn: '+String(e));});if(option.id===question.correctOptionId){fire(1);finish('quick');}else reveal('Chọn sai');}
  function advance(){const missed=outcome.current==='miss';const next=settleDayTarget(queueRef.current,outcome.current);queueRef.current=next;setQueue(next);if(!next.length){stopVoice();bullets.current=[];transition('done');return;}serial.current++;front.current=nextTargetFront(front.current,missed);if(missed)bullets.current=[];activate(next[0]);}
  function pause(){if(!['read','choose','type'].includes(phaseRef.current))return;stopVoice();transition('paused');}

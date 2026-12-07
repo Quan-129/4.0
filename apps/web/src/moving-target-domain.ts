@@ -36,3 +36,6 @@ export function recordLearningChoice(p:Progress,m:Manifest,questions:Question[],
 export type TargetOutcome='quick'|'typed'|'miss';
 export function settleDayTarget<T>(queue:T[],outcome:TargetOutcome):T[]{return outcome==='quick'?queue.slice(1):rotateTargets(queue);}
 export function canSkipToTyping(phase:string){return phase==='read'||phase==='choose';}
+
+/** Discard stale asynchronous audio after a phase change, stop, pause, or next target. */
+export function canPlayNarration(alive:boolean,requestedToken:number,currentToken:number,expectedPhase:'read'|'type',currentPhase:string){return alive&&requestedToken===currentToken&&expectedPhase===currentPhase;}
