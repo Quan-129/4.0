@@ -1,5 +1,6 @@
 import {choose,grade,newAttempt,retryAttempt,roundQuestions,type Manifest,type Progress,type Question} from './domain.ts';
 import {normalizeAnswer,matchingPrefix} from './target-game-domain.ts';
+import {learnedQuestionIds} from './hunt-domain.ts';
 export const LEARN_THINK_MS=2000;
 export const DANGER=.9;
 export const START_FRONT=.38;
@@ -39,3 +40,8 @@ export function canSkipToTyping(phase:string){return phase==='read'||phase==='ch
 
 /** Discard stale asynchronous audio after a phase change, stop, pause, or next target. */
 export function canPlayNarration(alive:boolean,requestedToken:number,currentToken:number,expectedPhase:'read'|'type',currentPhase:string){return alive&&requestedToken===currentToken&&expectedPhase===currentPhase;}
+
+/** The shared arena differs only in whether correct choices remove or recycle targets. */
+export function settleMovingTarget<T>(queue:T[],outcome:TargetOutcome,endless:boolean):T[]{return endless?rotateTargets(queue):settleDayTarget(queue,outcome);}
+export type LearningQuestion=Question&{manifest:Manifest};
+export function movingQuestions(m:Manifest,questions:Question[],all:Record<string,Progress>,endless:boolean):LearningQuestion[]{const learned=endless?learnedQuestionIds(m,all[m.versionId]):null;return questions.filter(q=>!learned||learned.has(q.id)).map(q=>({...q,manifest:m}));}
