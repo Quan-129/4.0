@@ -5,7 +5,8 @@ export const DANGER=.9;
 export const START_FRONT=.38;
 export const TARGET_SPACING=.14;
 export function nextTargetFront(front:number,missed:boolean){return missed?START_FRONT:Math.max(START_FRONT,front-TARGET_SPACING);}
-export function targetX(front:number,index:number){return front-index*TARGET_SPACING;}
+/** Convert forward progress into right-to-left screen coordinates. */
+export function targetX(front:number,index:number){return 1-front+index*TARGET_SPACING;}
 export function typingMs(answer:string){return Math.max(6500,Math.min(55000,3500+normalizeAnswer(answer).length*350));}
 export function shuffled<T>(items:T[],random=Math.random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /** Endless rotating queue. A missed or hit target returns behind all other questions. */
