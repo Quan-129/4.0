@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {getAsset} from './db';
-import {type Course,type Manifest,type Progress,type Question} from './domain';
+import {targetGameCourse,targetGameDay,type Course,type Manifest,type Progress,type Question} from './domain';
 import {huntDay,huntDate,huntSelection,huntStage,huntAttemptId,answerHunt,dailyMastered,weakRank,type HuntItem} from './hunt-domain';
 type Props={catalog:Course[],all:Record<string,Progress>,account:string,code?:string,navigate:(path:string)=>void,save:(m:Manifest,fn:(p:Progress)=>Progress)=>Promise<void>,points:number};
 export default function Hunt({catalog,all,account,code,navigate,save,points}:Props){
@@ -29,7 +29,7 @@ export default function Hunt({catalog,all,account,code,navigate,save,points}:Pro
  const pending=[...stage.pending].sort((a,b)=>weakRank(a,all)-weakRank(b,all));
  const item=activeFeedback?.item??pending[0],q=item?.q;
  const submit=async(opt:string)=>{if(!item||activeFeedback||lock.current||huntDay()!==day||!plan.some(i=>i.q.id===item.q.id))return;lock.current=true;setSaving(true);setError('');try{const g=stage.groups.find(g=>g.manifest.versionId===item.manifest.versionId)!;const id=g.attempt?.id??await huntAttemptId(account,g.manifest.versionId,day,g.parent?.id);await save(g.manifest,p=>answerHunt(p,g,day,id,item.q,opt));setFeedback({item,opt,round:stage.round});}catch(e){setError('Không lưu được: '+String(e));}finally{lock.current=false;setSaving(false);}};
- const header=<div className="study-heading"><button className="quiet" onClick={()=>navigate('/hunt')} aria-label="Về săn Gacha">←</button><h1>{course.title}</h1>{course.code==='SP1037'&&<div className="game-mode-switch"><button onClick={()=>navigate('/game-hunt/'+course.code)}>1 · Học mục tiêu</button><button className="primary" aria-pressed="true">2 · Trắc nghiệm</button></div>}<b className="gacha-inline">✦ {points}</b></div>;
+ const header=<div className="study-heading"><button className="quiet" onClick={()=>navigate('/hunt')} aria-label="Về săn Gacha">←</button><h1>{course.title}</h1>{targetGameCourse(course.code)&&course.days.some(targetGameDay)&&<div className="game-mode-switch"><button onClick={()=>navigate('/game-hunt/'+course.code)}>1 · Học mục tiêu</button><button className="primary" aria-pressed="true">2 · Trắc nghiệm</button></div>}<b className="gacha-inline">✦ {points}</b></div>;
  if(!targets.length)return <>{header}<div className="panel result"><h2>{selection?.learned?'Chưa có lượt ôn phù hợp hôm nay':'Chưa có câu đã học'}</h2><p>{selection?.blocked?'Lượt săn cũ có câu chưa học nên được giữ nguyên lịch sử và tạm bỏ qua. Hãy học thêm trong Trắc nghiệm hoặc quay lại ngày mai.':'Hãy trả lời câu hỏi trong phần Trắc nghiệm trước. Săn Gacha chỉ ôn những câu bạn đã trả lời.'}</p><button className="primary" onClick={()=>navigate('/')}>Về khóa học</button></div></>;
  if(!error&&(loading||poolKey!==loadKey))return <>{header}<p role="status">Đang chuẩn bị câu hỏi hôm nay…</p></>;
  if(error&&poolKey!==loadKey||poolKey===loadKey&&plan.length!==targets.length)return <>{header}<div className="panel" role="alert">{error||'Thiếu câu hỏi trong phiên bản học liệu.'}<p>Cần kết nối mạng hoặc tải đủ học liệu của môn để săn offline.</p><button onClick={()=>setRetry(v=>v+1)}>Thử lại</button></div></>;
