@@ -20,3 +20,11 @@ test('reference reader keeps notes only when present, otherwise combines actual 
  assert.deepEqual(referencePages({...base,assets:[],courseCode:'NMAI',sections}),[{section:'exam',page:1},{section:'exam',page:2},{section:'answer',page:3}]);
  assert.deepEqual(referencePages({...base,assets:[],sections:{}}),[]);
 });
+
+import {newCatalogVersions} from '../apps/web/src/domain.ts';
+test('catalog refresh exposes new published days without inventing unavailable days',()=>{
+ const make=(code:string,n:number)=>({code,title:code,kind:'standard' as const,days:Array.from({length:n},(_,i)=>({schemaVersion:1 as const,versionId:code+'-'+(i+1),courseCode:code,dayNo:i+1,revision:1,kind:'standard' as const,sourceSha256:'',pageCount:1,questionCount:30,sections:{},assets:[]}))});
+ const old=[make('SP1037',4),make('CO3117',4)],next=[make('SP1037',6),make('CO3117',4)];
+ assert.deepEqual(newCatalogVersions(old,next).map(m=>m.versionId),['SP1037-5','SP1037-6']);
+ assert.equal(newCatalogVersions(next,next).length,0);assert.equal(newCatalogVersions([],next).length,10);
+});

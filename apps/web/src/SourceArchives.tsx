@@ -13,7 +13,7 @@ export default function SourceArchives({catalog}:{catalog:Course[]}){
    const rows:Archive[]=[];for(let offset=0;;offset+=100){const {data,error}=await cloud.from('day_src_archives').select('day_no,object_key,bytes,courses').order('day_no').range(offset,offset+99);if(error)throw error;for(const row of (data??[]) as Archive[])if(Number.isSafeInteger(row.day_no)&&row.day_no>0&&row.object_key==='src/'+fileName(row.day_no))rows.push(row);if((data?.length??0)<100)break;if(!live)return;}
    if(live)setArchives(Object.fromEntries(rows.map(a=>[a.day_no,a])));
   };void run().catch(e=>{if(live)setError(e instanceof Error?e.message:String(e?.message??e));}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};
- },[refresh]);
+ },[refresh,days.join(',')]);
  async function pull(day:number){if(!cloud||busy!==null||!archives[day])return;setBusy(day);setError('');try{
   const {data,error}=await cloud.storage.from('course-content').createSignedUrl(archives[day].object_key,120,{download:'MUC_TIEU_4_0_SRC_NGAY_'+String(day).padStart(2,'0')+'.zip'});
   if(error||!data?.signedUrl)throw Error('Chưa lấy được ZIP. Hãy thử lại.');
