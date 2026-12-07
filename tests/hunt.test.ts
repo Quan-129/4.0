@@ -35,3 +35,17 @@ test('existing eligible roots are frozen and new learned versions stay under dai
  const s=huntSelection([a,b],all,'u','T',100);
  assert.equal(s.targets.length,20);assert.deepEqual(s.targets.filter(t=>t.manifest.versionId==='v1').map(t=>t.questionId),['a0','a1']);assert.equal(s.blocked,0);
 });
+
+import {movingHuntState,rotateTargets} from '../apps/web/src/moving-target-domain.ts';
+test('moving hunt uses existing round progress, skips mastered targets and retries only wrong ones',async()=>{
+ const day=100,plan=pool.slice(0,3).map(i=>({...i.q,manifest:i.manifest})),all:Record<string,Progress>={};
+ let state=movingHuntState(plan,all,day);
+ assert.equal(state.queue.length,3);
+ const submit=async(opt:string)=>{const q=state.queue[0],g=state.stage.groups.find(g=>g.manifest.versionId===q.manifest.versionId)!;const id=g.attempt?.id??await huntAttemptId('u',g.manifest.versionId,day,g.parent?.id);all[g.manifest.versionId]=answerHunt(all[g.manifest.versionId]??emptyProgress(),g,day,id,q,opt);state=movingHuntState(plan,all,day,rotateTargets(state.queue));};
+ const first=state.queue[0].id;
+ await submit('B');assert.equal(state.mastered,0);assert.equal(state.stage.round,1);assert.ok(!state.queue.some(q=>q.id===first));
+ await submit('A');assert.equal(state.mastered,1);
+ await submit('A');assert.equal(state.stage.round,2);assert.deepEqual(state.queue.map(q=>q.id),[first]);assert.equal(state.mastered,2);
+ await submit('A');assert.equal(state.stage.done,true);assert.equal(state.queue.length,0);assert.equal(state.mastered,3);assert.equal(gachaPoints(all),3);
+ assert.equal(movingHuntState(plan,all,day).stage.done,true);
+});
