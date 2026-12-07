@@ -1,6 +1,6 @@
 import {choose,grade,newAttempt,retryAttempt,roundQuestions,type Manifest,type Progress,type Question} from './domain.ts';
 import {normalizeAnswer,matchingPrefix} from './target-game-domain.ts';
-import {learnedQuestionIds} from './hunt-domain.ts';
+import {learnedQuestionIds,huntStage,dailyMastered,type HuntItem} from './hunt-domain.ts';
 export const LEARN_THINK_MS=2000;
 export const DANGER=.9;
 export const START_FRONT=.38;
@@ -45,3 +45,13 @@ export function canPlayNarration(alive:boolean,requestedToken:number,currentToke
 export function settleMovingTarget<T>(queue:T[],outcome:TargetOutcome,endless:boolean):T[]{return endless?rotateTargets(queue):settleDayTarget(queue,outcome);}
 export type LearningQuestion=Question&{manifest:Manifest};
 export function movingQuestions(m:Manifest,questions:Question[],all:Record<string,Progress>,endless:boolean):LearningQuestion[]{const learned=endless?learnedQuestionIds(m,all[m.versionId]):null;return questions.filter(q=>!learned||learned.has(q.id)).map(q=>({...q,manifest:m}));}
+
+/** Use the existing hunt round as the authority, keeping the arena's rotated order for pending targets. */
+export function movingHuntState(plan:LearningQuestion[],all:Record<string,Progress>,day:number,preferred:LearningQuestion[]=plan){
+ const items:HuntItem[]=plan.map(q=>({manifest:q.manifest,q}));
+ const stage=huntStage(items,all,day);
+ const key=(q:LearningQuestion)=>q.manifest.versionId+':'+q.id;
+ const pending=new Set(stage.pending.map(i=>i.manifest.versionId+':'+i.q.id));
+ const queue=[...new Map([...preferred,...plan].filter(q=>pending.has(key(q))).map(q=>[key(q),q])).values()];
+ return {stage,queue,mastered:dailyMastered([...new Set(plan.map(q=>q.manifest.versionId))],all,day,new Set(plan.map(q=>q.id)))};
+}
