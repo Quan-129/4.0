@@ -14,3 +14,6 @@ Uses current day's full verified quiz bundle, not the learned-only hunt pool. Th
 
 ### Horizontal arena update
 Targets now move right to left in three horizontal lanes. The danger line and launcher are at the left. A miss rotates only the current question to the end, then resets the whole remaining formation to its initial positions; ordinary hits preserve forward progress. Typing window increased to 3.5 seconds + 350 ms per normalized character, bounded 6.5–55 seconds. The two-second MCQ window, early answering, and progress logic remain unchanged.
+
+### Constant-speed update
+Replaces phase-specific acceleration and answer-length typing deadlines. During active narration, choice, and typing, the entire formation advances at a constant 0.2% of arena width per second per speed level. Default level 3 (0.6%/s, about 87 seconds from initial formation to danger line); levels 1–10. The in-game Cài đặt slider takes effect immediately and persists locally. Typing time is determined solely by remaining travel distance and the selected speed; a miss can occur during any active phase. The two-second choice countdown after narration remains independent. Pause and hit/miss feedback stop movement briefly; after a miss reset all remaining targets. No database changes.

@@ -7,7 +7,14 @@ export const TARGET_SPACING=.14;
 export function nextTargetFront(front:number,missed:boolean){return missed?START_FRONT:Math.max(START_FRONT,front-TARGET_SPACING);}
 /** Convert forward progress into right-to-left screen coordinates. */
 export function targetX(front:number,index:number){return 1-front+index*TARGET_SPACING;}
-export function typingMs(answer:string){return Math.max(6500,Math.min(55000,3500+normalizeAnswer(answer).length*350));}
+export const DEFAULT_SPEED=3;
+export const MIN_SPEED=1;
+export const MAX_SPEED=10;
+export function clampSpeed(value:number){return Number.isFinite(value)?Math.max(MIN_SPEED,Math.min(MAX_SPEED,Math.round(value))):DEFAULT_SPEED;}
+/** Constant progress per second, independent of narration, choice, or answer length. */
+export function targetVelocity(level:number){return clampSpeed(level)*.002;}
+export function moveFront(front:number,elapsedSeconds:number,level:number){return Math.min(DANGER,front+Math.max(0,elapsedSeconds)*targetVelocity(level));}
+export function travelRemainingMs(front:number,level:number){return Math.max(0,(DANGER-front)/targetVelocity(level)*1000);}
 export function shuffled<T>(items:T[],random=Math.random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /** Endless rotating queue. A missed or hit target returns behind all other questions. */
 export function rotateTargets<T>(queue:T[]):T[]{return queue.length?[...queue.slice(1),queue[0]]:[];}
