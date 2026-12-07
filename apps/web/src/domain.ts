@@ -81,3 +81,6 @@ export function referencePages(m:Manifest):{section:Section,page:number}[]{
  const sections:Section[]=m.sections.notes?['notes']:['exam','answer'];
  return sections.flatMap(section=>{const range=m.sections[section];return range?Array.from({length:Math.max(0,range.pageTo-range.pageFrom+1)},(_,i)=>({section,page:range.pageFrom+i})):[];});
 }
+
+/** Only actual published manifests appear; newly available versions need offline readiness checks. */
+export function newCatalogVersions(previous:Course[],next:Course[]){const known=new Set(previous.flatMap(c=>c.days.map(m=>m.versionId)));return next.flatMap(c=>c.days).filter(m=>!known.has(m.versionId));}
