@@ -10,3 +10,13 @@ test('other versions and invalid options ignored; cap at total',()=>{assert.equa
 test('notes alone do not increase question coverage',()=>assert.equal(questionCoverage(m(),recordPage(emptyProgress(),'notes',1)).answered,0));
 test('course combines two days, keeping separate question identities',()=>{const c:Course={code:'TEST',title:'Test',kind:'standard',days:[m(),m('v2')]};assert.deepEqual(courseCoverage(c,{v1:p(a('a',{q1:'A'})),v2:p(a('b',{q1:'B',q2:'C'},'v2'))}),{answered:3,total:60});});
 test('essay questions use existing whole-set completion flag',()=>{assert.deepEqual(questionCoverage(m('v1','essay',5),emptyProgress()),{answered:0,total:5});assert.deepEqual(questionCoverage(m('v1','essay',5),{...emptyProgress(),essayDone:true}),{answered:5,total:5});});
+
+import {notesOnlyCourse,referencePages} from '../apps/web/src/domain.ts';
+test('read-only courses are exactly Học máy and Nhập môn AI',()=>{assert.ok(notesOnlyCourse('CO3117'));assert.ok(notesOnlyCourse('NMAI'));for(const code of ['SP1037','SP1007','IM1019','IM1025'])assert.equal(notesOnlyCourse(code),false);});
+test('reference reader keeps notes only when present, otherwise combines actual exam and answer PDF sections',()=>{
+ const base={schemaVersion:1,versionId:'ref',courseCode:'CO3117',dayNo:1,revision:1,kind:'essay',sourceSha256:'',pageCount:3,questionCount:0,assets:[]} as const;
+ const sections={exam:{pageFrom:1,pageTo:2},answer:{pageFrom:3,pageTo:3}};
+ assert.deepEqual(referencePages({...base,assets:[],sections:{...sections,notes:{pageFrom:1,pageTo:1}}}),[{section:'notes',page:1}]);
+ assert.deepEqual(referencePages({...base,assets:[],courseCode:'NMAI',sections}),[{section:'exam',page:1},{section:'exam',page:2},{section:'answer',page:3}]);
+ assert.deepEqual(referencePages({...base,assets:[],sections:{}}),[]);
+});

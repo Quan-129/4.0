@@ -74,3 +74,10 @@ export function gachaPoints(all:Record<string,Progress>,catalog:Course[]=[]):num
  }
  return earned.size+[...essayDays.values()].reduce((sum,n)=>sum+n,0);
 }
+
+/** Display these courses as read-only reference material, without practice or study tracking. */
+export function notesOnlyCourse(code:string){return code==='CO3117'||code==='NMAI';}
+export function referencePages(m:Manifest):{section:Section,page:number}[]{
+ const sections:Section[]=m.sections.notes?['notes']:['exam','answer'];
+ return sections.flatMap(section=>{const range=m.sections[section];return range?Array.from({length:Math.max(0,range.pageTo-range.pageFrom+1)},(_,i)=>({section,page:range.pageFrom+i})):[];});
+}
