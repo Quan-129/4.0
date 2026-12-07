@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {emptyProgress,type Manifest,type Question,type Progress} from '../apps/web/src/domain.ts';
-import {normalizeAnswer,answerMatches,matchingPrefix,remainingMs,isTimely,ordinaryGameStage,recordGameChoice,endlessPool,randomEndless,voiceText} from '../apps/web/src/target-game-domain.ts';
+import {normalizeAnswer,answerMatches,matchingPrefix,remainingMs,isTimely,choiceWindow,ordinaryGameStage,recordGameChoice,endlessPool,randomEndless,voiceText} from '../apps/web/src/target-game-domain.ts';
 import {resolveVoiceAsset,toVoiceAsset,voiceMetaKey,type VoiceMetaEntry} from '../apps/web/src/game-voice-domain.ts';
 const m:Manifest={schemaVersion:1,versionId:'v',courseCode:'SP1037',dayNo:1,revision:1,kind:'standard',sourceSha256:'',pageCount:1,questionCount:3,sections:{},assets:[{id:'asset',path:'quiz.json',kind:'quiz_bundle',bytes:1,sha256:''}]};
 const qs:Question[]=Array.from({length:3},(_,i)=>({id:'q'+i,sourceId:'s'+i,ordinal:i+1,stem:'Câu '+i,options:[{id:'A',text:'Chủ nghĩa Mác – Lênin.'},{id:'B',text:'B'},{id:'C',text:'C'},{id:'D',text:'D'}],correctOptionId:'A',explanation:'',example:''}));
@@ -16,4 +16,13 @@ test('offline voice metadata resolves matching version, question, and text check
  assert.deepEqual(asset,toVoiceAsset(entries[0]));
  assert.throws(()=>resolveVoiceAsset(entries,'v',qs[1],'hash0'),/Chưa có audio An/);
  assert.throws(()=>resolveVoiceAsset(entries,'v',qs[0],'wrong'),/không khớp văn bản/);
+});
+
+test('early choices are open during narration, even before a countdown exists',()=>{
+ assert.equal(choiceWindow('read',0,50000),'open');
+ assert.equal(choiceWindow('choose',53000,50000),'open');
+ assert.equal(choiceWindow('choose',53000,52999),'open');
+ assert.equal(choiceWindow('choose',53000,53000),'expired');
+ assert.equal(choiceWindow('choose',53000,54000),'expired');
+ for(const phase of ['ready','paused','type','hit','saving','save-error'])assert.equal(choiceWindow(phase,53000,50000),'closed');
 });
