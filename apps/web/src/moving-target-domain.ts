@@ -2,7 +2,11 @@ import {choose,grade,newAttempt,retryAttempt,roundQuestions,type Manifest,type P
 import {normalizeAnswer,matchingPrefix} from './target-game-domain.ts';
 export const LEARN_THINK_MS=2000;
 export const DANGER=.9;
-export function typingMs(answer:string){return Math.max(4500,Math.min(35000,2500+normalizeAnswer(answer).length*220));}
+export const START_FRONT=.38;
+export const TARGET_SPACING=.14;
+export function nextTargetFront(front:number,missed:boolean){return missed?START_FRONT:Math.max(START_FRONT,front-TARGET_SPACING);}
+export function targetX(front:number,index:number){return front-index*TARGET_SPACING;}
+export function typingMs(answer:string){return Math.max(6500,Math.min(55000,3500+normalizeAnswer(answer).length*350));}
 export function shuffled<T>(items:T[],random=Math.random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /** Endless rotating queue. A missed or hit target returns behind all other questions. */
 export function rotateTargets<T>(queue:T[]):T[]{return queue.length?[...queue.slice(1),queue[0]]:[];}
