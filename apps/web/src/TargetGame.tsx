@@ -1,47 +1,71 @@
 import {useEffect,useRef,useState} from 'react';
 import {getAsset} from './db';
-import {type Manifest,type Question} from './domain';
-import {normalizeAnswer,matchingPrefix,answerMatches,remainingMs,isTimely,THINK_MS} from './target-game-domain';
-type GameManifest=Manifest&{gameVoice?:Record<string,string>}; // question ID -> verified MP3 asset ID
-type Phase='ready'|'read'|'choose'|'type'|'hit'|'done'|'paused';
-export default function TargetGame({manifest:m,exit}:{manifest:GameManifest,exit:()=>void}){
- const [questions,setQuestions]=useState<Question[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0);
- const [index,setIndex]=useState(0),[phase,setPhase]=useState<Phase>('ready'),[ms,setMs]=useState(THINK_MS),[input,setInput]=useState(''),[reason,setReason]=useState(''),[quick,setQuick]=useState(0),[typed,setTyped]=useState(0),[silent,setSilent]=useState(false);
- const phaseRef=useRef<Phase>('ready'),deadline=useRef(0),audio=useRef<HTMLAudioElement|null>(null),url=useRef(''),generation=useRef(0),composing=useRef(false),lastPrefix=useRef(0),[pulse,setPulse]=useState(0);
- const q=questions[index],correct=q?.options.find(o=>o.id===q.correctOptionId)?.text??'';
- const voiceAsset=q&&m.gameVoice?.[q.id]?m.assets.find(a=>a.id===m.gameVoice?.[q.id]):undefined;
- const voiceReady=questions.length>0&&questions.every(v=>m.gameVoice?.[v.id]&&m.assets.some(a=>a.id===m.gameVoice?.[v.id]));
+import {emptyProgress,newAttempt,type Course,type Manifest,type Progress,type Question} from './domain';
+import {huntDay,huntSelection,huntStage,huntAttemptId,answerHunt,learnedQuestionIds,type HuntItem} from './hunt-domain';
+import {normalizeAnswer,matchingPrefix,answerMatches,remainingMs,isTimely,THINK_MS,ordinaryGameStage,recordGameChoice,endlessPool,randomEndless} from './target-game-domain';
+import {loadGameVoice} from './game-voice';
+type Mode='day'|'hunt'|'endless';
+type Phase='ready'|'read'|'choose'|'type'|'hit'|'saving'|'paused'|'save-error';
+type Props={course:Course,manifest?:Manifest,mode:Mode,all:Record<string,Progress>,account:string,save:(m:Manifest,fn:(p:Progress)=>Progress)=>Promise<void>,exit:()=>void};
+function TargetShot({item,onAnswer,exit,caption,silent,setSilent,autoStart}:{item:HuntItem,onAnswer:(option:string|null)=>Promise<void>,exit:()=>void,caption:string,silent:boolean,setSilent:(v:boolean)=>void,autoStart:boolean}){
+ const m=item.manifest,q=item.q,correct=q.options.find(o=>o.id===q.correctOptionId)?.text??'';
+ const [phase,setPhase]=useState<Phase>('ready'),[ms,setMs]=useState(THINK_MS),[input,setInput]=useState(''),[reason,setReason]=useState(''),[error,setError]=useState(''),[pulse,setPulse]=useState(0);
+ const phaseRef=useRef<Phase>('ready'),deadline=useRef(0),audio=useRef<HTMLAudioElement|null>(null),url=useRef(''),generation=useRef(0),composing=useRef(false),lastPrefix=useRef(0),selected=useRef<string|null>(null),alive=useRef(true),inputRef=useRef<HTMLInputElement>(null);
  function transition(p:Phase){phaseRef.current=p;setPhase(p);}
  function stop(){generation.current++;if(audio.current){audio.current.pause();audio.current.onended=null;audio.current.onerror=null;audio.current=null;}if(url.current){URL.revokeObjectURL(url.current);url.current='';}}
- useEffect(()=>{let live=true;setLoading(true);setError('');const asset=m.assets.find(a=>a.kind==='quiz_bundle');if(!asset){setError('Không có bộ câu hỏi trắc nghiệm.');setLoading(false);return;}
-  void getAsset(m,asset).then(b=>b.text()).then(s=>{const v=JSON.parse(s);if(v.versionId!==m.versionId||!Array.isArray(v.questions)||v.questions.length!==m.questionCount||!v.questions.every((x:Question)=>x.options.length===4&&x.options.some(o=>o.id===x.correctOptionId&&normalizeAnswer(o.text))))throw Error('Bộ câu hỏi không hợp lệ');if(live)setQuestions(v.questions);}).catch(e=>{if(live)setError(String(e));}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};
- },[m.versionId,reload]);
- useEffect(()=>()=>stop(),[]);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;stop();};},[]);
  function beginChoice(){if(phaseRef.current!=='read')return;deadline.current=performance.now()+THINK_MS;setMs(THINK_MS);transition('choose');}
- async function readQuestion(){if(!q||!['ready','paused'].includes(phaseRef.current))return;stop();setError('');setInput('');setMs(THINK_MS);lastPrefix.current=0;transition('read');if(silent||!voiceReady)return;
-  if(!voiceAsset){setError('Chưa có audio An cho câu này.');transition('paused');return;}
-  const token=generation.current;try{const b=await getAsset(m,voiceAsset);if(token!==generation.current)return;url.current=URL.createObjectURL(b);const a=new Audio(url.current);audio.current=a;a.onended=()=>{if(token===generation.current){stop();beginChoice();}};a.onerror=()=>{if(token===generation.current){stop();setError('Không phát được audio An.');transition('paused');}};await a.play();}catch(e){if(token===generation.current){stop();setError('Không phát được audio An: '+String(e));transition('paused');}}
- }
- function fail(message:string){if(phaseRef.current!=='choose')return;setReason(message);setInput('');lastPrefix.current=0;transition('type');}
- function hit(mode:'quick'|'typed'){if(mode==='quick')setQuick(v=>v+1);else setTyped(v=>v+1);setPulse(v=>v+1);transition('hit');}
- function choose(n:number){if(phaseRef.current!=='choose'||!q)return;if(!isTimely(deadline.current,performance.now())){fail('Hết 3 giây');return;}if(q.options[n]?.id===q.correctOptionId)hit('quick');else fail('Chọn sai');}
- useEffect(()=>{if(phase!=='choose')return;const tick=()=>{const t=remainingMs(deadline.current,performance.now());setMs(t);if(t===0)fail('Hết 3 giây');};const id=window.setInterval(tick,30);return()=>clearInterval(id);},[phase,index]);
- useEffect(()=>{if(phase!=='choose')return;const key=(e:KeyboardEvent)=>{if(!e.repeat&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();choose(Number(e.key)-1);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[phase,index,q]);
- useEffect(()=>{if(phase!=='hit')return;const id=window.setTimeout(()=>{if(index+1>=questions.length)transition('done');else{setIndex(i=>i+1);transition('ready');}},420);return()=>clearTimeout(id);},[phase,index,questions.length]);
- useEffect(()=>{const hide=()=>{if(document.hidden&&['read','choose','type'].includes(phaseRef.current)){stop();transition('paused');}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide);},[]);
- // Start successive questions automatically after a correct shot, but require explicit first gesture.
- useEffect(()=>{if(index>0&&phase==='ready')void readQuestion();},[index,phase]);
- function typeValue(value:string){if(phaseRef.current!=='type')return;setInput(value);if(composing.current)return;const n=matchingPrefix(value,correct);if(n>lastPrefix.current){lastPrefix.current=n;setPulse(v=>v+1);}if(answerMatches(value,correct))hit('typed');}
+ async function readQuestion(){if(!['ready','paused'].includes(phaseRef.current))return;stop();setError('');setInput('');setMs(THINK_MS);lastPrefix.current=0;composing.current=false;selected.current=null;transition('read');if(silent)return;
+ const token=generation.current;try{const b=await loadGameVoice(m,q);if(token!==generation.current||!alive.current)return;url.current=URL.createObjectURL(b);const a=new Audio(url.current);audio.current=a;a.onended=()=>{if(token===generation.current){stop();beginChoice();}};a.onerror=()=>{if(token===generation.current){stop();setError('Không phát được audio An.');transition('paused');}};await a.play();}catch(e){if(token===generation.current&&alive.current){stop();setError(String(e));transition('paused');}}}
+ useEffect(()=>{if(autoStart)void readQuestion();},[]);
+ function fail(message:string,option:string|null){if(phaseRef.current!=='choose')return;selected.current=option;setReason(message);setInput('');lastPrefix.current=0;transition('type');}
+ function hit(){setPulse(v=>v+1);transition('hit');}
+ function chooseOption(n:number){if(phaseRef.current!=='choose')return;if(!isTimely(deadline.current,performance.now())){fail('Hết 3 giây',null);return;}const option=q.options[n]?.id;if(!option)return;selected.current=option;if(option===q.correctOptionId)hit();else fail('Chọn sai',option);}
+ useEffect(()=>{if(phase!=='choose')return;const id=window.setInterval(()=>{const t=remainingMs(deadline.current,performance.now());setMs(t);if(t===0)fail('Hết 3 giây',null);},30);return()=>clearInterval(id);},[phase]);
+ useEffect(()=>{if(phase!=='choose')return;const key=(e:KeyboardEvent)=>{if(!e.repeat&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();chooseOption(Number(e.key)-1);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[phase,q]);
+ async function commit(){if(!['hit','save-error'].includes(phaseRef.current))return;transition('saving');try{await onAnswer(selected.current);}catch(e){if(alive.current){setError('Không lưu được: '+String(e));transition('save-error');}}}
+ useEffect(()=>{if(phase!=='hit')return;const id=window.setTimeout(()=>void commit(),420);return()=>clearTimeout(id);},[phase]);
+ useEffect(()=>{const hide=()=>{if(document.hidden&&['read','choose'].includes(phaseRef.current)){stop();transition('paused');}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide);},[]);
+ useEffect(()=>{if(phase==='type')inputRef.current?.focus();},[phase]);
+ function typeValue(value:string){if(phaseRef.current!=='type')return;setInput(value);if(composing.current)return;const n=matchingPrefix(value,correct);if(n>lastPrefix.current){lastPrefix.current=n;setPulse(v=>v+1);}if(answerMatches(value,correct))hit();}
  const expected=Array.from(normalizeAnswer(correct)),prefix=matchingPrefix(input,correct);
- return <section className="target-game"><div className="study-heading"><button className="quiet" onClick={()=>{stop();exit();}}>←</button><h1>Gõ bắn · Ngày {m.dayNo}</h1><span>{Math.min(index+1,questions.length)}/{questions.length}</span></div>
- {loading?<p role="status">Đang mở câu hỏi…</p>:!questions.length?<div className="panel" role="alert">{error||'Chưa có câu hỏi'} <button onClick={()=>setReload(x=>x+1)}>Thử lại</button></div>:phase==='done'?<div className="panel"><h2>Hoàn thành {questions.length}/{questions.length} mục tiêu</h2><p>Đúng trong 3 giây: {quick} · Gõ lại: {typed}</p><button onClick={()=>{setIndex(0);setQuick(0);setTyped(0);transition('ready');}}>Chơi lại</button><button onClick={exit}>Về bài học</button></div>:<>
- <div className="target-arena" aria-hidden="true"><div className="target-grid"/><div className={'target-orb '+(phase==='hit'?'target-hit':'')} style={{top:phase==='choose'?String(8+65*(1-ms/THINK_MS))+'%':phase==='type'?'73%':'8%'}}><span>◎</span></div><div className="target-base">▲</div>{pulse>0&&<div key={pulse} className="target-beam"/>}<span className="target-counter">{phase==='choose'?(ms/1000).toFixed(1)+'s':phase==='read'?'Đọc câu hỏi':phase==='type'?'Gõ đáp án':phase==='hit'?'Trúng mục tiêu!':'Sẵn sàng'}</span></div>
+ return <section className="target-game"><div className="study-heading"><button className="quiet" disabled={phase==='saving'} onClick={()=>{stop();exit();}}>←</button><h1>Gõ bắn</h1><small>{caption}</small></div>
+ <div className="target-arena" aria-hidden="true"><div className="target-grid"/><div className={'target-orb '+(phase==='hit'?'target-hit':'')} style={{top:phase==='choose'?String(8+65*(1-ms/THINK_MS))+'%':phase==='type'?'73%':'8%'}}><span>◎</span></div><div className="target-base">▲</div>{pulse>0&&<div key={pulse} className="target-beam"/>}<span className="target-counter">{phase==='choose'?(ms/1000).toFixed(1)+'s':phase==='read'?'Đọc câu hỏi':phase==='type'?'Gõ đáp án':phase==='hit'?'Trúng mục tiêu!':phase==='saving'?'Đang lưu':'Sẵn sàng'}</span></div>
  <div className="target-question panel">{error&&<p role="alert">{error}</p>}
- {phase==='ready'||phase==='paused'?<><h2>{phase==='paused'?'Đã tạm dừng':'Sẵn sàng'}</h2><p>{voiceReady?'Có audio An cho bộ câu hỏi này.':'Chưa có audio An cho đầy đủ bộ câu hỏi. Có thể chơi bản thử không âm thanh.'}</p><label><input type="checkbox" checked={silent} onChange={e=>setSilent(e.target.checked)}/> Chơi không âm thanh</label><button className="primary" disabled={!silent&&!voiceReady} onClick={()=>void readQuestion()}>{phase==='paused'?'Đọc lại câu':'Bắt đầu'}</button></>:<>
- <h2 className="target-stem">{q?.stem}</h2>
- {phase==='type'?<div><b className="bad">{reason} · Gõ lại đáp án đúng</b><p>{correct}</p><div className="target-typing" aria-label="Đáp án chuẩn hóa">{expected.map((ch,i)=><span key={i} className={i<prefix?'good':i<normalizeAnswer(input).length?'bad':''}>{ch}</span>)}</div><input aria-label="Gõ đáp án không dấu không cách" value={input} onChange={e=>typeValue(e.target.value)} onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={e=>{composing.current=false;typeValue(e.currentTarget.value);}} onPaste={e=>e.preventDefault()} onDrop={e=>e.preventDefault()} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="go dap an..."/><small>{prefix}/{expected.length} ký tự đúng · Tự gõ, không dán</small></div>:<><div className="target-options">{q?.options.map((o,i)=><button key={o.id} disabled={phase!=='choose'} onClick={()=>choose(i)}><strong>{i+1}</strong><span>{o.text}</span></button>)}</div>{phase==='read'&&(silent||!voiceReady)&&<button className="primary" onClick={beginChoice}>Đã đọc · Bắt đầu 3 giây</button>}{phase==='read'&&!silent&&voiceReady&&<small>Nghe hết câu hỏi và bốn lựa chọn, sau đó có 3 giây để chọn.</small>}</>}
+ {phase==='ready'||phase==='paused'?<><h2>{phase==='paused'?'Đã tạm dừng':'Sẵn sàng'}</h2><p>Giọng An đọc nếu có audio đúng phiên bản. Nếu chưa có, có thể chơi không âm thanh.</p><label><input type="checkbox" checked={silent} onChange={e=>setSilent(e.target.checked)}/> Chơi không âm thanh</label><button className="primary" onClick={()=>void readQuestion()}>{phase==='paused'?'Đọc lại câu':'Bắt đầu'}</button></>:phase==='save-error'?<button onClick={()=>void commit()}>Thử lưu lại</button>:<>
+ <h2 className="target-stem">{q.stem}</h2>
+ {phase==='type'?<div><b className="bad">{reason} · Gõ lại đáp án đúng</b><p>{correct}</p><div className="target-typing">{expected.map((ch,i)=><span key={i} className={i<prefix?'good':i<normalizeAnswer(input).length?'bad':''}>{ch}</span>)}</div><input ref={inputRef} aria-label="Gõ đáp án không dấu không cách" value={input} onChange={e=>typeValue(e.target.value)} onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={e=>{composing.current=false;typeValue(e.currentTarget.value);}} onPaste={e=>e.preventDefault()} onDrop={e=>e.preventDefault()} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="go dap an..."/><small>{prefix}/{expected.length} ký tự đúng · Gõ lại không tính là chọn đúng</small></div>:<><div className="target-options">{q.options.map((o,i)=><button key={o.id} disabled={phase!=='choose'} onClick={()=>chooseOption(i)}><strong>{i+1}</strong><span>{o.text}</span></button>)}</div>{phase==='read'&&silent&&<button className="primary" onClick={beginChoice}>Đã đọc · Bắt đầu 3 giây</button>}{phase==='read'&&!silent&&<small>Nghe hết câu hỏi và bốn lựa chọn, sau đó có 3 giây để chọn.</small>}</>}
  </>}
- <div className="line"><small>Trúng nhanh: {quick} · Gõ đúng: {typed}</small>{['read','choose','type'].includes(phase)&&<button onClick={()=>{stop();transition('paused');}}>Tạm dừng</button>}</div>
- </div></>}
- </section>;
+ <div className="line"><small>Chọn đúng mới hoàn thành câu</small>{['read','choose'].includes(phase)&&<button onClick={()=>{stop();transition('paused');}}>Tạm dừng</button>}</div>
+ </div></section>;
+}
+export default function TargetGame({course,manifest,mode,all,account,save,exit}:Props){
+ const [pool,setPool]=useState<HuntItem[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[loadedKey,setLoadedKey]=useState<string|null>(null),[reload,setReload]=useState(0),[serial,setSerial]=useState(0),[silent,setSilent]=useState(false),[last,setLast]=useState<string|undefined>(),[endlessId,setEndlessId]=useState<string|undefined>(),[quick,setQuick]=useState(0),[repairs,setRepairs]=useState(0);
+ const [day]=useState(huntDay);
+ const selection=huntSelection(course.days,all,account,course.code,day);
+ const versions=new Set(selection.targets.map(t=>t.manifest.versionId));
+ const manifests=mode==='day'?(manifest?[manifest]:[]):course.days.filter(m=>m.kind==='standard'&&(mode==='hunt'?versions.has(m.versionId):learnedQuestionIds(m,all[m.versionId]).size>0));
+ const key=manifests.map(m=>m.versionId).join(',');
+ useEffect(()=>{let live=true;setLoading(true);setLoadedKey(null);setError('');setPool([]);Promise.all(manifests.map(async m=>{const a=m.assets.find(a=>a.kind==='quiz_bundle');if(!a)throw Error('Thiếu quiz bundle ngày '+m.dayNo);const b=JSON.parse(await (await getAsset(m,a,true)).text());if(b.versionId!==m.versionId||!Array.isArray(b.questions)||b.questions.length!==m.questionCount||!b.questions.every((q:Question)=>q.options.length===4&&q.options.some(o=>o.id===q.correctOptionId&&normalizeAnswer(o.text))))throw Error('Sai dữ liệu câu hỏi');return (b.questions as Question[]).map(q=>({manifest:m,q}));})).then(v=>{if(live){setPool(v.flat());setLoadedKey(key);}}).catch(e=>{if(live)setError(String(e));}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[key,reload]);
+ const regular=mode==='day'&&manifest?ordinaryGameStage(all[manifest.versionId]??emptyProgress(),pool.map(i=>i.q)):undefined;
+ const plan=selection.targets.flatMap(t=>pool.filter(i=>i.manifest.versionId===t.manifest.versionId&&i.q.id===t.questionId));
+ const hunt=huntStage(plan,all,day),eligible=endlessPool(pool,all);
+ useEffect(()=>{if(mode==='endless'&&!eligible.some(i=>i.q.id===endlessId))setEndlessId(randomEndless(eligible,last)?.q.id);},[mode,eligible.map(i=>i.q.id).join(','),endlessId]);
+ const item=mode==='day'?pool.find(i=>i.q.id===regular?.question?.id):mode==='hunt'?hunt.pending[0]:eligible.find(i=>i.q.id===endlessId);
+ const done=mode==='day'?regular?.done:mode==='hunt'?plan.length>0&&hunt.done:false;
+ const caption=mode==='day'?`Ngày ${manifest?.dayNo} · ${regular?.mastered??0}/${pool.length} đúng`:mode==='hunt'?`Gacha · vòng ${hunt.round}`:`Vô hạn · ${quick} đúng · ${repairs} sửa sai`;
+ const commit=async(option:string|null)=>{if(!item)throw Error('Không có câu hỏi');const correct=option===item.q.correctOptionId;
+  if(mode==='day'&&option!==null){await save(item.manifest,p=>recordGameChoice(p,item.manifest,pool.map(i=>i.q),item.q,option));}
+  if(mode==='hunt'&&option!==null){if(huntDay()!==day)throw Error('Đã sang ngày mới. Mở lại Săn Gacha.');const g=hunt.groups.find(g=>g.manifest.versionId===item.manifest.versionId);if(!g)throw Error('Lượt săn đã đổi');const id=g.attempt?.id??await huntAttemptId(account,g.manifest.versionId,day,g.parent?.id);await save(g.manifest,p=>answerHunt(p,g,day,id,item.q,option));}
+  if(correct){setQuick(x=>x+1);if(mode==='endless'){setLast(item.q.id);setEndlessId(randomEndless(eligible,item.q.id)?.q.id);}}else setRepairs(x=>x+1);
+  // A timeout leaves the current unanswered question pending. A wrong choice is recorded as wrong, then enters the ordinary retry round. Endless repeats the same question after every repair.
+  setSerial(x=>x+1);
+ };
+ if(loading||loadedKey!==key&&!error)return <div className="panel">Đang mở học liệu… <button onClick={exit}>Quay lại</button></div>;
+ if(error)return <div className="panel" role="alert">{error}<button onClick={()=>setReload(x=>x+1)}>Thử lại</button><button onClick={exit}>Quay lại</button></div>;
+ if(mode==='hunt'&&plan.length!==selection.targets.length)return <div className="panel">Chưa tải đủ câu hỏi của lượt săn.<button onClick={exit}>Quay lại</button></div>;
+ if(done)return <div className="panel"><h2>✓ Đã chọn đúng toàn bộ câu hỏi</h2><p>Đúng nhanh phiên này: {quick} · Sửa sai: {repairs}</p>{mode==='day'&&manifest&&<button onClick={()=>void save(manifest,p=>({...p,attempts:[...p.attempts,newAttempt(manifest)]})).catch(e=>setError(String(e)))}>Làm lại toàn bộ</button>}<button onClick={exit}>Quay lại</button></div>;
+ if(mode==='endless'&&eligible.length>0&&!item)return <div className="panel">Đang chọn câu ôn… <button onClick={exit}>Quay lại</button></div>;
+ if(!item)return <div className="panel"><h2>{mode==='endless'||mode==='hunt'?'Chưa có câu đã học phù hợp':'Chưa có câu hỏi'}</h2><p>Hãy hoàn thành thêm câu hỏi trong bài học hoặc đồng bộ tiến độ.</p><button onClick={exit}>Quay lại</button></div>;
+ return <TargetShot key={item.manifest.versionId+':'+item.q.id+':'+serial} item={item} onAnswer={commit} exit={exit} caption={caption} silent={silent} setSilent={setSilent} autoStart={serial>0}/>;
 }

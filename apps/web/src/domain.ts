@@ -1,6 +1,6 @@
 import {newUuid} from './compat.ts';
 export type Section='notes'|'exam'|'answer';
-export type Asset={id:string,path:string,kind:'pdf_chunk'|'quiz_bundle'|'comic_page',bytes:number,sha256:string,pageFrom?:number,pageTo?:number,section?:Section};
+export type Asset={id:string,path:string,kind:'pdf_chunk'|'quiz_bundle'|'comic_page'|'game_audio',bytes:number,sha256:string,pageFrom?:number,pageTo?:number,section?:Section};
 export type ComicEpisode={id:string,title:string,topic:string,status:'ready'|'pending',pageIds:string[],conclusion?:Record<string,string>,storyboard?:string};
 export type Manifest={schemaVersion:1,versionId:string,courseCode:string,dayNo:number,revision:number,kind:'standard'|'essay',sourceSha256:string,pageCount:number,questionCount:number,sections:Partial<Record<Section,{pageFrom:number,pageTo:number}>>,assets:Asset[],reviewCount?:number,comic?:{episodes:ComicEpisode[]}};
 export type Course={code:string,title:string,kind:'standard'|'essay',days:Manifest[]};

@@ -1,9 +1,8 @@
-# Target game — prototype
-From a standard MCQ day, select Gõ bắn. It uses the original verified quiz bundle from the current content version, not the Gacha pool. Read the question and four choices, then answer with 1–4 or touch within 3 seconds. Correct: hit target and advance. Wrong or timeout: type the full correct option; accents, case and whitespace ignored, mathematical signs and punctuation preserved. Each new correct prefix triggers a beam. Paste and drop prevented. Pausing or hiding the page restarts the current question without losing session score. No permanent game score or learning progress writes in this prototype; no effect on Gacha eligibility or existing attempts.
- 
-## An voice release gate
-The supplied private Giong_An_VieNeu.zip contains the private reference/profile, pinned runtime and samples, not a complete audio bank or pretrained weights. Use its documented local VieNeu-TTS pipeline with the supplied profile and permitted voice assets. Generate one MP3 per current question ID reading stem and all four numbered options in their original order. Hash exact source text and audio; listen-check samples and difficult terms. Do not commit private profile, reference or private learning audio to public GitHub.
- 
-The component supports a future optional manifest gameVoice mapping question ID to verified audio asset ID. Production requires a compatible backend migration/asset type, publishing and authenticated Storage delivery, offline download integration, and exact version/hash binding. None of these are implemented yet. Without complete audio, the prototype requires explicitly choosing silent mode and starting the countdown manually after reading. No generic browser voice is passed off as An. Do not merge to production as a completed voice feature.
- 
-Before release: test on desktop/mobile with audio, keyboard and touch, background/pause, offline asset availability, mobile audio autoplay limitations, long answers and mathematical notation; check game scoring requirements. CI covers pure rules and build, not interactive browser or audio quality.
+# SP1037 Gõ bắn pilot — continuation
+2026-12-07: The updated source archive from the previous agent is the base. Existing live SP1037 day 1–4 each have 30 voice metadata rows, 30 Storage objects and matching byte lengths. All 120 text hashes match the published stem and four options in ordinal order. This verifies metadata, not actual audio bytes or speaker similarity. Do not regenerate or upload duplicate audio.
+
+The source supports three modes: per-day regular quiz, daily hunt with existing targets, and endless learned-only review. Timeouts never create an answer; typing repair never grants mastery. Normal and hunt choices share the existing attempts; endless is session-only. The base offline content readiness is independent of voice; users can download voice separately via the Tải audio An button.
+
+Local results: 37/37 pure unit tests pass, TS/TSX syntax transpilation passes. Full dependency install blocked by DNS/cache; full typecheck and build, authenticated browser audio playback, actual MP3 SHA-256, voice quality, keyboard/touch, cross-device sync and real offline behavior still require verification.
+
+Production gates: run CI on the exact proposed source; confirm RLS and SELECT-only grants on game_voice_assets; test three game modes on SP1037; verify the 120 MP3s by SHA-256 and listen to representative samples; verify Cloudflare deployment. Do not claim release complete solely from metadata. Do not reset user progress.
