@@ -31,3 +31,8 @@ export function recordLearningChoice(p:Progress,m:Manifest,questions:Question[],
  const result=choose(a,q,option,targets);if(result===a)return p;
  return {...p,attempts:attempts.map(v=>v.id===a!.id?result:v)};
 }
+
+/** Only a correct numbered choice permanently removes a day target. */
+export type TargetOutcome='quick'|'typed'|'miss';
+export function settleDayTarget<T>(queue:T[],outcome:TargetOutcome):T[]{return outcome==='quick'?queue.slice(1):rotateTargets(queue);}
+export function canSkipToTyping(phase:string){return phase==='read'||phase==='choose';}

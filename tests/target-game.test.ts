@@ -50,3 +50,7 @@ test('same constant speed across frames; slider changes future movement only',()
 });
 
 test('right-to-left progress approaches the left danger line, with followers behind',()=>{assert.ok(targetX(.7,0)<targetX(.4,0));assert.ok(targetX(.4,1)>targetX(.4,0));assert.ok(Math.abs(targetX(DANGER,0)-(1-DANGER))<1e-10);});
+
+import {settleDayTarget,canSkipToTyping} from '../apps/web/src/moving-target-domain.ts';
+test('daily learning only removes targets after a correct choice and stops at zero',()=>{let q=[1,2,3];q=settleDayTarget(q,'typed');assert.deepEqual(q,[2,3,1]);q=settleDayTarget(q,'miss');assert.deepEqual(q,[3,1,2]);q=settleDayTarget(q,'quick');assert.deepEqual(q,[1,2]);q=settleDayTarget(q,'quick');assert.deepEqual(q,[2]);assert.deepEqual(settleDayTarget(q,'typed'),[2]);assert.deepEqual(settleDayTarget(q,'miss'),[2]);assert.deepEqual(settleDayTarget(q,'quick'),[]);});
+test('Space can reveal typing only during narration or choice, never during typing or completion',()=>{assert.ok(canSkipToTyping('read'));assert.ok(canSkipToTyping('choose'));for(const p of ['ready','paused','type','hit','miss','done'])assert.equal(canSkipToTyping(p),false);});
