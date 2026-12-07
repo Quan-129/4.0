@@ -27,3 +27,10 @@ export function endlessPool(items:HuntItem[],all:Record<string,Progress>){return
 export function randomEndless<T extends {q:{id:string}}>(items:T[],previous?:string,random=Math.random):T|undefined{
  const other=items.filter(i=>i.q.id!==previous),pool=other.length?other:items;return pool[Math.floor(random()*pool.length)];
 }
+
+/** Answers are accepted during narration, then strictly before the 3-second deadline. */
+export function choiceWindow(phase:string,deadline:number,now:number):'open'|'expired'|'closed'{
+ if(phase==='read')return 'open';
+ if(phase==='choose')return isTimely(deadline,now)?'open':'expired';
+ return 'closed';
+}
