@@ -28,3 +28,7 @@ test('catalog refresh exposes new published days without inventing unavailable d
  assert.deepEqual(newCatalogVersions(old,next).map(m=>m.versionId),['SP1037-5','SP1037-6']);
  assert.equal(newCatalogVersions(next,next).length,0);assert.equal(newCatalogVersions([],next).length,10);
 });
+
+import {dayPracticeStatus} from '../apps/web/src/domain.ts';
+test('day completion uses unique ordinary answered questions, not notes or perfect rounds',()=>{const manifest={...m('v1','standard',3),courseCode:'SP1037'};const first={...a('a',{q1:'A',q2:'B',q3:'C'}),correctness:{q1:true,q2:false,q3:true}};assert.deepEqual(dayPracticeStatus(manifest,p(first)),{answered:3,correct:2,total:3,done:true});const retry={...a('b',{q2:'A'}),correctness:{q2:true}};assert.deepEqual(dayPracticeStatus(manifest,p(first,retry)),{answered:3,correct:3,total:3,done:true});assert.equal(dayPracticeStatus(manifest,recordPage(emptyProgress(),'notes',1)).done,false);});
+test('practice day status ignores hunt-only answers, invalid options and other versions',()=>{const manifest={...m('v1','standard',3),courseCode:'SP1007'};const ordinary=a('a',{q1:'A',q2:'X'}),hunt={...a('h',{q2:'B',q3:'C'}),huntDay:1};assert.deepEqual(dayPracticeStatus(manifest,p(ordinary,hunt,a('other',{q3:'C'},'old'))),{answered:1,correct:0,total:3,done:false});assert.equal(dayPracticeStatus({...manifest,courseCode:'CO3117'},p(ordinary)).done,false);});
