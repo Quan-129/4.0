@@ -6,3 +6,6 @@ Render the raw textarea's NFC-normalized preedit buffer for the visible characte
 
 ### Error recovery
 Always display the reference characters, even where the user types something different; the first mismatch is explained below the passage. Click a visible character to reposition the hidden editor, or use normal keyboard navigation. Sửa từ lỗi đầu truncates the incorrect suffix explicitly; Gõ lại đoạn clears only the unfinished draft. Both retain committed accuracy counters and elapsed time and never remove completed results. No automatic skip or relaxed comparison.
+
+### Tab word completion
+Plain Tab in the typing editor or the visible Tab · 1 từ control appends the remaining characters of one whitespace-delimited word and its separator. If the user is at a separator, only one following word is appended. Existing mismatches are not overwritten. Shift+Tab retains normal focus navigation; held-key repeats are ignored. If an IME is composing, finish its composition before assistance. The final word still goes through exact-match completion. Assisted characters are included in coverage but excluded from manual WPM and accuracy; accumulated assistance is retained even when restarting an unfinished paragraph. Older result rows default to zero assistance. No change to quiz progress or scoring.
