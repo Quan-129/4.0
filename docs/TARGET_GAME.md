@@ -44,3 +44,6 @@ The Tạm dừng control freezes target movement and choice countdown using a se
 
 ### Keyboard pause shortcut
 Standalone Shift press/release toggles in-place motion pause, including when the answer input is focused. Shift combinations, auto-repeat, unrelated form controls and IME shortcut events do not toggle. While paused, entering a new letter or digit into the answer field resumes motion before processing that same input (including mobile/IME changes). Deletion or unchanged values do not resume. Existing button, queue, narration and score behavior are retained.
+
+### Mobile narration playback
+The Start tap initializes one reusable HTMLAudioElement with a silent PCM clip, then the verified An blobs reuse that element across questions and legacy remounts. If a browser rejects autoplay with NotAllowedError, a visible Bật giọng An button plays the already-prepared source directly from the next user gesture. Fetch or decoding errors are distinct and offer retry. Stale question tokens and owner checks prevent obsolete playback. Music volume and narration volume remain independent. No database change. Physical iOS/Android playback still needs validation.

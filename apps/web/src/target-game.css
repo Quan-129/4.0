@@ -9,3 +9,5 @@
 
 /* Keep pause controls accessible even when the explanation pane scrolls. */
 .target-game .study-heading .target-pause-button{white-space:nowrap;color:var(--accent);border-color:var(--accent);font-weight:600}.target-game .target-pause-on{background:var(--accent);color:var(--on-accent)!important}.target-game .target-counter{max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:700px){.moving-game .study-heading{flex-wrap:wrap}.moving-game .study-heading h1{flex:1 1 130px}.moving-game .study-heading .target-pause-button{font-size:12px;padding:4px 7px}}
+
+.voice-retry{min-height:44px;color:var(--accent);border-color:var(--accent);font-weight:700;margin:4px 0;display:block}.target-question .voice-retry{width:100%;text-align:center}
