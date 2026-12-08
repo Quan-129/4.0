@@ -81,3 +81,17 @@ html,body,#root{height:100%;width:100%;overflow:hidden}#root{height:100dvh;displ
 @media(max-width:350px){.music-has-video .music-transport{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.music-has-video .music-icon,.music-has-video .music-play{min-width:0;width:100%}.music-has-video .music-quick{gap:3px}.music-compact:not(.music-has-video) .music-now strong{font-size:12px}}
 
 .header .music-header-open{color:var(--accent);border-color:var(--accent)}
+
+/* Explicit minimize control: retain the visible video and transport, never close on collapse. */
+.music-dock .music-collapse{flex:none;white-space:nowrap;font-size:11px;font-weight:600;min-height:34px;padding:4px 6px;color:var(--accent);border-color:var(--border);background:var(--raised)}
+.music-expanded .music-top{position:sticky;top:0;z-index:2;background:var(--surface);padding-bottom:3px}
+.music-compact.music-has-video .music-top{gap:3px;flex-wrap:wrap}
+.music-compact.music-has-video .music-mark{display:none}
+.music-compact.music-has-video .music-now{flex-basis:100%;min-width:0}
+.music-compact.music-has-video .music-collapse{flex:1}
+.music-compact.music-has-video .music-quick{gap:4px}
+.music-compact.music-has-video .music-volume-toggle{flex:0 1 auto}
+.layout.music-active:has(.music-compact.music-has-video){grid-template-columns:156px minmax(0,1fr) 218px}
+.music-compact.music-has-video{padding:8px;gap:5px}
+@media(min-width:701px) and (max-width:1000px){.layout.music-active:has(.music-compact.music-has-video){grid-template-columns:115px minmax(0,1fr) 218px}}
+@media(max-width:700px){.layout.music-active>.music-compact.music-has-video{padding:4px;gap:4px;grid-template-columns:minmax(200px,1fr) minmax(0,1fr);grid-template-rows:auto 200px auto;max-height:calc(100dvh - 100px)}.music-compact.music-has-video .music-top{flex-wrap:nowrap}.music-compact.music-has-video .music-now{flex:1;min-width:0}.music-compact.music-has-video .music-collapse{flex:none;min-height:40px}.music-compact.music-has-video .music-quick{justify-content:center;align-content:center}.music-expanded .music-top{position:static}}

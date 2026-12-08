@@ -19,10 +19,10 @@ function youtubeAPI():Promise<YTApi>{
 }
 function concealed(){return document.hidden||!!document.querySelector('.reader-focus,.comic-focus');}
 function visibleVideo(el:HTMLElement|null){if(!el)return false;const r=el.getBoundingClientRect();const dock=el.closest('.music-dock')?.getBoundingClientRect();return r.width>=200&&r.height>=200&&r.top>=0&&r.left>=0&&r.bottom<=window.innerHeight+1&&r.right<=window.innerWidth+1&&(!dock||(r.top>=dock.top-1&&r.bottom<=dock.bottom+1&&r.left>=dock.left-1&&r.right<=dock.right+1));}
-export default function MusicDock({account,online,close}:{account:string,online:boolean,close:()=>void}){
+export default function MusicDock({account,online,close,expanded,setExpanded}:{account:string,online:boolean,close:()=>void,expanded:boolean,setExpanded:(value:boolean)=>void}){
  const prefs=useStudyPreferences(),[lists,setLists]=useState<Playlist[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[status,setStatus]=useState(''),[name,setName]=useState(''),[link,setLink]=useState(''),[title,setTitle]=useState(''),[rename,setRename]=useState(''),[queue,setQueue]=useState<{ids:string[],index:number,playlist:string}|null>(null),[activeIndex,setActiveIndex]=useState(-1);
- const [expanded,setExpanded]=useState(false),[tab,setTab]=useState<'playlist'|'manage'>('playlist'),[playing,setPlaying]=useState(false),[ducked,setDucked]=useState(false),[loaded,setLoaded]=useState(false),[showVolume,setShowVolume]=useState(false);
- const host=useRef<HTMLDivElement>(null),player=useRef<Player|null>(null),ready=useRef(false),latest=useRef(prefs.values),duck=useRef(false),live=useRef(true);latest.current=prefs.values;
+ const [tab,setTab]=useState<'playlist'|'manage'>('playlist'),[playing,setPlaying]=useState(false),[loaded,setLoaded]=useState(false),[showVolume,setShowVolume]=useState(false);
+ const host=useRef<HTMLDivElement>(null),player=useRef<Player|null>(null),ready=useRef(false),latest=useRef(prefs.values),live=useRef(true);latest.current=prefs.values;
  const selected=lists.find(p=>p.id===prefs.values.music_playlist)??lists[0];
  const enabled=!!cloud&&account!=='local-preview'&&online;
  async function refresh(){if(!cloud||!navigator.onLine)return;setError('');try{const r=await cloud.from('study_music_playlists').select('id,name,tracks,revision').eq('user_id',account).order('created_at').limit(100).abortSignal(timeoutSignal(12000));if(r.error)throw r.error;if(live.current){setLists((r.data??[]).filter(x=>Array.isArray(x.tracks)) as Playlist[]);setLoaded(true);}}catch(e){if(live.current)setError('Không tải được playlist: '+String((e as {message?:string})?.message??e));}}
@@ -35,9 +35,8 @@ export default function MusicDock({account,online,close}:{account:string,online:
  function add(){if(!selected)return;const id=youtubeId(link);if(!id){setError('Dán link video YouTube hợp lệ (watch, youtu.be, Shorts hoặc Live).');return;}if(selected.tracks.length>=100){setError('Tối đa 100 bài/playlist.');return;}if(selected.tracks.some(t=>t.videoId===id)){setError('Bài này đã có trong playlist.');return;}edit(selected,{tracks:[...selected.tracks,{videoId:id,title:title.trim().slice(0,100)||'YouTube · '+id}]},()=>{setLink('');setTitle('');});}
  function remove(p:Playlist){if(!confirm('Xóa playlist "'+p.name+'"?'))return;void mutate(async()=>{const r=await cloud!.from('study_music_playlists').delete().eq('user_id',account).eq('id',p.id).eq('revision',p.revision).select('id').maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error('Playlist đã đổi trên thiết bị khác.');setQueue(null);setPlaying(false);setActiveIndex(-1);prefs.set('music_playlist',null);});}
  function play(index=0){if(!online||!selected||!selected.tracks.length||concealed())return;const ids=selected.tracks.map(t=>t.videoId);if(!ids.every(validVideoId)||index<0||index>=ids.length)return;if(queue?.playlist===selected.id&&ready.current&&queue.ids.join(',')===ids.join(',')){player.current?.playVideoAt(index);return;}setPlaying(false);setStatus('Đang mở YouTube…');setQueue({ids,index,playlist:selected.id});setActiveIndex(index);}
- function applyVolume(){if(ready.current)player.current?.setVolume(duck.current?Math.round(latest.current.music_volume*.2):latest.current.music_volume);}
+ function applyVolume(){if(ready.current)player.current?.setVolume(latest.current.music_volume);}
  useEffect(()=>{applyVolume();if(ready.current)player.current?.setLoop(prefs.values.music_loop);},[prefs.values.music_volume,prefs.values.music_loop]);
- useEffect(()=>{const voice=(e:Event)=>{duck.current=Boolean((e as CustomEvent<boolean>).detail);setDucked(duck.current);applyVolume();};window.addEventListener('mt40-narration',voice);return()=>window.removeEventListener('mt40-narration',voice);},[]);
  useEffect(()=>{if(!queue||!host.current)return;let active=true;ready.current=false;
   const el=host.current;el.replaceChildren();
   const iframe=document.createElement('iframe');iframe.title='Trình phát nhạc YouTube';iframe.width='100%';iframe.height='200';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';
@@ -57,12 +56,14 @@ export default function MusicDock({account,online,close}:{account:string,online:
  const canPlay=online&&(!!queue||tracks.length>0);
  function togglePlay(){if(!canPlay||concealed())return;if(queue&&ready.current){if(playing)player.current?.pauseVideo();else player.current?.playVideo();}else play();}
  function openTab(next:'playlist'|'manage'){setTab(next);setExpanded(true);}
- const stateLabel=!online?'Ngoại tuyến':playing?(ducked?'Đang giảm âm cho An':'Đang phát'):status||(!loaded&&enabled?'Đang tải playlist…':lists.length?'Sẵn sàng':'Chưa có playlist');
+ function collapse(){setExpanded(false);setShowVolume(false);}
+ useEffect(()=>{if(!expanded)setShowVolume(false);},[expanded]);
+ const stateLabel=!online?'Ngoại tuyến':playing?'Đang phát':status||(!loaded&&enabled?'Đang tải playlist…':lists.length?'Sẵn sàng':'Chưa có playlist');
  return <aside className={'music-dock '+(expanded?'music-expanded':'music-compact')+(queue?' music-has-video':'')} aria-label="Nhạc nền">
  <div className="music-top">
   <span className="music-mark" aria-hidden="true">♫</span>
   <div className="music-now"><strong title={current?.title??selected?.name??'Nhạc nền'}>{current?.title??selected?.name??'Nhạc nền'}</strong><small role="status" className={playing?'music-playing':''}>{stateLabel}</small></div>
-  <button className="music-icon music-expand" aria-label={expanded?'Thu gọn nhạc':'Mở rộng nhạc'} aria-expanded={expanded} title={expanded?'Thu gọn':'Mở rộng'} onClick={()=>{setExpanded(v=>!v);setShowVolume(false);}}>{expanded?'⌄':'⌃'}</button>
+  <button className="music-collapse" aria-label={expanded?'Thu gọn nhạc (vẫn phát)':'Mở rộng nhạc'} aria-expanded={expanded} title={expanded?'Thu gọn · vẫn phát nhạc':'Mở rộng'} onClick={()=>expanded?collapse():setExpanded(true)}>{expanded?'− Thu gọn':'+ Mở rộng'}</button>
   <button className="music-icon" onClick={close} title="Đóng và dừng nhạc" aria-label="Đóng và dừng nhạc">×</button>
  </div>
  {queue&&<div className="music-video" ref={host}/>}
@@ -74,7 +75,7 @@ export default function MusicDock({account,online,close}:{account:string,online:
    <button className={'music-icon'+(prefs.values.music_loop?' music-on':'')} aria-label="Lặp playlist" aria-pressed={prefs.values.music_loop} title="Lặp playlist" onClick={()=>prefs.set('music_loop',!prefs.values.music_loop)}>↻</button>
   </div>
   <button className="music-volume-toggle" aria-expanded={showVolume||expanded} title="Âm lượng" aria-label="Điều chỉnh âm lượng" disabled={expanded} onClick={()=>setShowVolume(v=>!v)}><span aria-hidden="true">{prefs.values.music_volume===0?'◌':'♪'}</span> {prefs.values.music_volume}%</button>
-  {!lists.length&&loaded?<button className="music-shortcut" onClick={()=>openTab('manage')}>+ Playlist</button>:<button className="music-shortcut" onClick={()=>openTab('playlist')}>Playlist <span aria-hidden="true">›</span></button>}
+  {(!queue||expanded)&&(!lists.length&&loaded?<button className="music-shortcut" onClick={()=>openTab('manage')}>+ Playlist</button>:<button className="music-shortcut" onClick={()=>openTab('playlist')}>Playlist <span aria-hidden="true">›</span></button>)}
  </div>
  {(showVolume||expanded)&&<label className="music-volume"><span>Âm lượng <b>{prefs.values.music_volume}%</b></span><input aria-label="Âm lượng nhạc nền" type="range" min="0" max="100" value={prefs.values.music_volume} onChange={e=>prefs.set('music_volume',Number(e.target.value))}/></label>}
  {expanded&&<div className="music-controls">
