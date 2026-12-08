@@ -61,3 +61,7 @@ export function selectedGameDays(manifest:Manifest|undefined,all:Record<string,P
  if(!manifest||!targetGameDay(manifest))return [];
  return endless&&learnedQuestionIds(manifest,all[manifest.versionId]).size===0?[]:[manifest];
 }
+
+/** Freeze the choice clock without changing question phase; resume shifts the deadline by the paused duration. */
+export function targetClock(now:number,pausedAt:number|null){return pausedAt??now;}
+export function resumeTargetDeadline(deadline:number,pausedAt:number,now:number){return deadline+Math.max(0,now-pausedAt);}

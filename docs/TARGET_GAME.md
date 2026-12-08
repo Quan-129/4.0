@@ -38,3 +38,6 @@ The /game-endless/:course/:day route now loads only the selected day's previousl
 
 ### Typing explanation
 Both moving and legacy arenas show the current question's stored explanation and optional example directly under the typing input. Missing explanations are explicitly marked; no generated content, narration, progress or timer changes. The existing scrollable question pane keeps the input usable on small displays.
+
+### In-place target pause
+The Tạm dừng control freezes target movement and choice countdown using a separate paused clock, without changing question phase, resetting typed text, replaying narration, or leaving the arena. An continues reading; the user can still read, choose or type while targets are stationary. Answering still triggers the normal game outcome; the paused movement persists until Tiếp tục. The button sits in the header. Legacy arena uses the same in-place countdown pause; audio error recovery remains separate. No database changes.
