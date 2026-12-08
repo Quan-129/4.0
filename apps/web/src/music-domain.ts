@@ -14,3 +14,9 @@ export function youtubeId(input:string):string|null{
  return id&&validVideoId(id)?id:null;}catch{return null;}
 }
 export function moveTrack(tracks:Track[],index:number,delta:number){const next=index+delta;if(index<0||index>=tracks.length||next<0||next>=tracks.length)return tracks;const out=[...tracks];[out[index],out[next]]=[out[next],out[index]];return out;}
+
+/** Track display follows the playing queue even if preferences change on another device. */
+export function playingTrack(lists:Playlist[],queue:{ids:string[],playlist:string}|null,index:number):Track|null{
+ const id=queue?.ids[index];if(!id)return null;
+ return lists.find(p=>p.id===queue?.playlist)?.tracks.find(t=>t.videoId===id)??{videoId:id,title:'YouTube · '+id};
+}
