@@ -3,3 +3,6 @@ Only copy typing, one visible passage, exact NFC match including punctuation and
 
 ### Real-time Vietnamese typing
 Render the raw textarea's NFC-normalized preedit buffer for the visible characters, caret and provisional whole-day progress. Read native input events as well as React change events. IME composition may show intermediate red/green feedback immediately, but only committed text affects accuracy, saved drafts, WPM and automatic completion. The same committed value is deduplicated by the existing draft comparison, so input/change/compositionend events do not count twice. No need to press Space merely to see feedback.
+
+### Error recovery
+Always display the reference characters, even where the user types something different; the first mismatch is explained below the passage. Click a visible character to reposition the hidden editor, or use normal keyboard navigation. Sửa từ lỗi đầu truncates the incorrect suffix explicitly; Gõ lại đoạn clears only the unfinished draft. Both retain committed accuracy counters and elapsed time and never remove completed results. No automatic skip or relaxed comparison.
