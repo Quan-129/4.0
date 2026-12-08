@@ -7,6 +7,8 @@ export const chars=(s:string)=>Array.from(s.normalize('NFC'));
 export const dayKey=(code:string,day:number)=>code+':'+day;
 export function matchingPrefix(a:string,b:string){const x=chars(a),y=chars(b);let n=0;while(n<x.length&&n<y.length&&x[n]===y[n])n++;return n;}
 export function typingDelta(old:string,next:string,target:string){const a=chars(old),b=chars(next),t=chars(target);let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;let x=a.length,y=b.length;while(x>i&&y>i&&a[x-1]===b[y-1]){x--;y--;}let correct=0;for(let k=i;k<y;k++)if(b[k]===t[k])correct++;return {correct,total:y-i};}
+/** Show IME preedit immediately; only committed characters are persisted/scored. */
+export function typingPreview(draft:Draft,raw:string,ordinal:number){return draft.ordinal===ordinal?{...draft,draft_text:raw.normalize('NFC')}:draft;}
 export function exactMatch(a:string,b:string){return a.normalize('NFC')===b.normalize('NFC');}
 export function activeInterval(previous:number|null,now:number){return previous===null?0:Math.round(Math.max(0,Math.min(15000,now-previous)));}
 export function scoreTyping(wpm:number,accuracy:number,progress:number){return Math.round(1e-8+100*10*(.5*Math.min(100,Math.max(0,accuracy))/100+.3*Math.min(1,Math.max(0,wpm)/50)+.2*Math.min(100,Math.max(0,progress))/100))/100;}
