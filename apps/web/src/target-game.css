@@ -6,3 +6,6 @@
 
 /* Source explanation directly below the typing field, readable without stealing focus. */
 .typing-explanation{margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;background:var(--surface);overflow-wrap:anywhere;white-space:normal}.typing-explanation h3{font-size:14px;color:var(--accent);margin:0 0 5px}.typing-explanation p{font-size:14px;line-height:1.55;white-space:pre-wrap;margin:0}.typing-explanation p+h3{margin-top:10px}@media(max-width:700px){.typing-explanation{margin-top:8px;padding:8px 10px}.typing-explanation p{font-size:13px}}
+
+/* Keep pause controls accessible even when the explanation pane scrolls. */
+.target-game .study-heading .target-pause-button{white-space:nowrap;color:var(--accent);border-color:var(--accent);font-weight:600}.target-game .target-pause-on{background:var(--accent);color:var(--on-accent)!important}.target-game .target-counter{max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:700px){.moving-game .study-heading{flex-wrap:wrap}.moving-game .study-heading h1{flex:1 1 130px}.moving-game .study-heading .target-pause-button{font-size:12px;padding:4px 7px}}
