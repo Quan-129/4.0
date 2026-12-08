@@ -1,4 +1,4 @@
-import {choose,grade,newAttempt,retryAttempt,roundQuestions,type Manifest,type Progress,type Question} from './domain.ts';
+import {choose,grade,newAttempt,retryAttempt,roundQuestions,targetGameDay,type Manifest,type Progress,type Question} from './domain.ts';
 import {normalizeAnswer,matchingPrefix} from './target-game-domain.ts';
 import {learnedQuestionIds,huntStage,dailyMastered,type HuntItem} from './hunt-domain.ts';
 export const LEARN_THINK_MS=2000;
@@ -54,4 +54,10 @@ export function movingHuntState(plan:LearningQuestion[],all:Record<string,Progre
  const pending=new Set(stage.pending.map(i=>i.manifest.versionId+':'+i.q.id));
  const queue=[...new Map([...preferred,...plan].filter(q=>pending.has(key(q))).map(q=>[key(q),q])).values()];
  return {stage,queue,mastered:dailyMastered([...new Set(plan.map(q=>q.manifest.versionId))],all,day,new Set(plan.map(q=>q.id)))};
+}
+
+/** Normal and endless games use only the selected published day; never fall back to another day. */
+export function selectedGameDays(manifest:Manifest|undefined,all:Record<string,Progress>,endless:boolean):Manifest[]{
+ if(!manifest||!targetGameDay(manifest))return [];
+ return endless&&learnedQuestionIds(manifest,all[manifest.versionId]).size===0?[]:[manifest];
 }
