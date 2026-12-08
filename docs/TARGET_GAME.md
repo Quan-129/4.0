@@ -35,3 +35,6 @@ Học mục tiêu, Gõ bắn vô hạn and Săn Gacha use the same moving arena 
 
 ### Endless review by selected day (2026-12-08)
 The /game-endless/:course/:day route now loads only the selected day's previously answered regular MCQs, never the course-wide pool. Missing or invalid day routes show a day selector instead of silently loading another day. The heading includes the day number and an empty learned pool prompts learning that day. The frozen queue, endless rotation, audio, scoring and session-only progress remain unchanged. Săn Gacha retains its separate existing cross-day daily selection. No database changes.
+
+### Typing explanation
+Both moving and legacy arenas show the current question's stored explanation and optional example directly under the typing input. Missing explanations are explicitly marked; no generated content, narration, progress or timer changes. The existing scrollable question pane keeps the input usable on small displays.
