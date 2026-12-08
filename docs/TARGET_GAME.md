@@ -32,3 +32,6 @@ The existing hunt game route now uses Mode 1, with the same movement, speed, aud
 
 ### Four-course rollout
 Học mục tiêu, Gõ bắn vô hạn and Săn Gacha use the same moving arena for SP1037, SP1007, IM1019 and IM1025, on all published standard days with a nonempty quiz bundle. The same eligibility controls offline audio downloads and retry-download labels. CO3117 and NMAI remain read-only. Existing legacy vertical game remains available only where it previously was. 2026-12-07 database inspection found 960/960 question audio rows and objects for days 1–8 in these four courses, matching stored sizes and exact narration text hashes. This is metadata verification, not playback or byte-SHA verification. No content uploads or database changes.
+
+### Endless review by selected day (2026-12-08)
+The /game-endless/:course/:day route now loads only the selected day's previously answered regular MCQs, never the course-wide pool. Missing or invalid day routes show a day selector instead of silently loading another day. The heading includes the day number and an empty learned pool prompts learning that day. The frozen queue, endless rotation, audio, scoring and session-only progress remain unchanged. Săn Gacha retains its separate existing cross-day daily selection. No database changes.
