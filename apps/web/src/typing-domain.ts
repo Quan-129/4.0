@@ -1,10 +1,18 @@
-export const typingCourses=['SP1037','SP1007','IM1019','IM1025'];
+export const typingCourses=['SP1037','SP1007','IM1019','IM1025','CO3117'];
 export const typingCourse=(code:string)=>typingCourses.includes(code);
 export type Material={id:string,user_id:string,course_code:string,day_no:number,passages:string[],source_sha256:string};
 export type Draft={user_id:string,material_id:string,device_id:string,ordinal:number,draft_text:string,correct_keys:number,total_keys:number,active_ms:number,assisted_chars?:number,updated_at:string};
 export type Result={user_id:string,material_id:string,ordinal:number,submitted_text:string,correct_keys:number,total_keys:number,active_ms:number,assisted_chars?:number};
 export const chars=(s:string)=>Array.from(s.normalize('NFC'));
 export const dayKey=(code:string,day:number)=>code+':'+day;
+/** CO3117 typing material covers ten days independently of read-only PDF publication. */
+export function typingDayNumbers(code:string,manifestDays:number[]){return code==='CO3117'?Array.from({length:10},(_,i)=>i+1):typingCourse(code)?[...new Set(manifestDays.filter(n=>Number.isInteger(n)&&n>=1&&n<=365))].sort((a,b)=>a-b):[];}
+export function courseDayNumbers(code:string,manifestDays:number[]){return [...new Set([...manifestDays,...typingDayNumbers(code,manifestDays)])].sort((a,b)=>a-b);}
+export function parseTypingBatch(value:unknown,allowed:Record<string,number[]>){
+ const packs=value&&typeof value==='object'&&Array.isArray((value as {packs?:unknown}).packs)?(value as {packs:unknown[]}).packs:[value];
+ if(!packs.length||packs.length>typingCourses.length)throw Error('Số môn không hợp lệ');
+ const seen=new Set<string>();return packs.map(v=>{const code=(v as {course?:unknown}|null)?.course;if(typeof code!=='string'||!typingCourse(code)||!allowed[code]?.length||seen.has(code))throw Error('Môn không hợp lệ hoặc bị trùng: '+String(code));seen.add(code);return {course:code,days:parseTypingPack(v,code,allowed[code])};});
+}
 export function matchingPrefix(a:string,b:string){const x=chars(a),y=chars(b);let n=0;while(n<x.length&&n<y.length&&x[n]===y[n])n++;return n;}
 /** Recovery keeps the correct prefix; never changes the source or marks a passage complete. */
 export function typingMismatch(raw:string,target:string){const a=chars(raw),b=chars(target),prefix=matchingPrefix(raw,target);return {prefix,hasError:prefix<a.length,expected:b[prefix],actual:a[prefix],correctPrefix:b.slice(0,prefix).join('')};}

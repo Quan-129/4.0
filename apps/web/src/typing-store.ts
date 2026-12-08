@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {db} from './db';
 import {cloud} from './cloud';
 import {newUuid,timeoutSignal} from './compat';
-import {dayKey,parseTypingPack,typingStats,type Material,type Draft,type Result} from './typing-domain';
+import {dayKey,parseTypingBatch,typingStats,type Material,type Draft,type Result} from './typing-domain';
 type Cache={materials:Material[],results:Result[],drafts:Draft[],pendingResults:Result[],pendingDrafts:Draft[],device:string};
 const blank=():Cache=>({materials:[],results:[],drafts:[],pendingResults:[],pendingDrafts:[],device:''});
 const resultKey=(r:Result)=>r.material_id+':'+r.ordinal;
@@ -25,10 +25,18 @@ export function useTypingStore(account:string){
  useEffect(()=>{live.current=true;let active=true;void (async()=>{try{const old=(await db.meta.get(key))?.value as Cache|undefined;if(!active)return;await update(()=>({...blank(),...old,device:old?.device||newUuid()}));loaded.current=true;setReady(true);void sync();}catch(e){if(active)setStatus(String(e));}})();const f=()=>void sync();window.addEventListener('online',f);window.addEventListener('focus',f);const t=window.setInterval(f,30000);return()=>{active=false;live.current=false;window.clearTimeout(timer.current);clearInterval(t);window.removeEventListener('online',f);window.removeEventListener('focus',f);};},[account]);
  function draft(d:Draft){if(!loaded.current)return;void update(c=>({...c,drafts:merge(c.drafts,[d],draftKey),pendingDrafts:merge(c.pendingDrafts,[d],draftKey)}));schedule();}
  async function complete(r:Result){if(!loaded.current)throw Error('Chưa mở dữ liệu');await update(c=>({...c,results:merge(c.results,[r],resultKey),pendingResults:merge(c.pendingResults,[r],resultKey)}));schedule();}
- async function importPack(file:File,course:string,allowed:number[]){if(!cloud||!navigator.onLine||account==='local-preview'||!loaded.current)throw Error('Cần đăng nhập và kết nối mạng');if(file.size>3000000)throw Error('Gói quá lớn');const days=parseTypingPack(JSON.parse(await file.text()),course,allowed);const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');const incoming:Material[]=[];for(const d of days){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(d.passages)))),b=>b.toString(16).padStart(2,'0')).join('');const existing=ref.current.materials.find(m=>m.course_code===course&&m.day_no===d.day);if(existing){if(existing.source_sha256!==digest)throw Error('Ngày '+d.day+' đã có bộ khác; không ghi đè tiến độ');continue;}incoming.push({id:newUuid(),user_id:account,course_code:course,day_no:d.day,passages:d.passages,source_sha256:digest});}
- if(incoming.length){const r=await cloud.from('typing_materials').insert(incoming).select('*').abortSignal(timeoutSignal(30000));if(r.error)throw r.error;await update(c=>({...c,materials:merge(c.materials,(r.data??[]) as Material[],m=>m.id)}));}void sync();return days.length;}
+ async function importBatch(file:File,allowed:Record<string,number[]>){
+ if(!cloud||!navigator.onLine||account==='local-preview'||!loaded.current)throw Error('Cần đăng nhập và kết nối mạng');if(file.size>3000000)throw Error('Gói quá lớn');
+ const packs=parseTypingBatch(JSON.parse(await file.text()),allowed);const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');
+ // Read current server versions before preparing a single atomic insert.
+ const remote=await rows('typing_materials') as Material[];const incoming:Material[]=[];let total=0,passages=0;
+ for(const p of packs)for(const d of p.days){total++;passages+=d.passages.length;const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(d.passages)))),b=>b.toString(16).padStart(2,'0')).join('');const existing=remote.find(m=>m.course_code===p.course&&m.day_no===d.day);if(existing){if(existing.source_sha256!==digest)throw Error(p.course+' · Ngày '+d.day+' đã có bộ khác; không ghi đè tiến độ');continue;}incoming.push({id:newUuid(),user_id:account,course_code:p.course,day_no:d.day,passages:d.passages,source_sha256:digest});}
+ let added:Material[]=[];if(incoming.length){const r=await cloud.from('typing_materials').insert(incoming).select('*').abortSignal(timeoutSignal(60000));if(r.error)throw r.error;added=(r.data??[]) as Material[];if(added.length!==incoming.length)throw Error('Chưa xác minh đủ ngày đã nhập; thử nhập lại.');}
+ await update(c=>({...c,materials:merge(c.materials,[...remote,...added],m=>m.id)}));void sync();return {days:total,passages,courses:packs.length,added:added.length};
+ }
+ async function importPack(file:File,course:string,allowed:number[]){return (await importBatch(file,{[course]:allowed})).days;}
  const byDay=Object.fromEntries(cache.materials.map(m=>[dayKey(m.course_code,m.day_no),m]));
  const stats=(course:string,day:number)=>typingStats(byDay[dayKey(course,day)],cache.results,cache.drafts);
- return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
+ return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,importBatch,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
 }
 export type TypingStore=ReturnType<typeof useTypingStore>;
