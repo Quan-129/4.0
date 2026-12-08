@@ -11,7 +11,7 @@ export function typingMismatch(raw:string,target:string){const a=chars(raw),b=ch
 /** One press fills the rest of a whitespace-delimited word and its separator. Never overwrites an error. */
 export function completeTypingWord(raw:string,target:string){
  const a=chars(raw),b=chars(target);if(a.length>=b.length||matchingPrefix(raw,target)!==a.length)return null;
- let end=a.length;while(end<b.length&&/\s/u.test(b[end]))end++;
+ let end=a.length;
  while(end<b.length&&!/\s/u.test(b[end]))end++;
  while(end<b.length&&/\s/u.test(b[end]))end++;
  return {text:b.slice(0,end).join(''),added:end-a.length};
