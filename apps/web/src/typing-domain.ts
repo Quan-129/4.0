@@ -6,6 +6,9 @@ export type Result={user_id:string,material_id:string,ordinal:number,submitted_t
 export const chars=(s:string)=>Array.from(s.normalize('NFC'));
 export const dayKey=(code:string,day:number)=>code+':'+day;
 export function matchingPrefix(a:string,b:string){const x=chars(a),y=chars(b);let n=0;while(n<x.length&&n<y.length&&x[n]===y[n])n++;return n;}
+/** Recovery keeps the correct prefix; never changes the source or marks a passage complete. */
+export function typingMismatch(raw:string,target:string){const a=chars(raw),b=chars(target),prefix=matchingPrefix(raw,target);return {prefix,hasError:prefix<a.length,expected:b[prefix],actual:a[prefix],correctPrefix:b.slice(0,prefix).join('')};}
+export function typingSymbol(c:string|undefined){return c===undefined?'hết đoạn':c===' '?'khoảng trắng':c==='\n'?'xuống dòng':c==='\u00a0'?'khoảng trắng không ngắt':c==='–'?'– (gạch ngang dài)':c==='—'?'— (gạch ngang dài)':c;}
 export function typingDelta(old:string,next:string,target:string){const a=chars(old),b=chars(next),t=chars(target);let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;let x=a.length,y=b.length;while(x>i&&y>i&&a[x-1]===b[y-1]){x--;y--;}let correct=0;for(let k=i;k<y;k++)if(b[k]===t[k])correct++;return {correct,total:y-i};}
 /** Show IME preedit immediately; only committed characters are persisted/scored. */
 export function typingPreview(draft:Draft,raw:string,ordinal:number){return draft.ordinal===ordinal?{...draft,draft_text:raw.normalize('NFC')}:draft;}
