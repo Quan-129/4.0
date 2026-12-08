@@ -4,7 +4,7 @@ export const defaults:PreferenceValues={theme:'dark',target_speed:3,music_volume
 export function validPreference(k:string,v:unknown):boolean{
  switch(k){case 'theme':return v==='dark'||v==='light';case 'target_speed':return typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=10;case 'music_volume':return typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=100;case 'music_loop':return typeof v==='boolean';case 'music_playlist':return v===null||typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);default:return false;}
 }
-export type Track={videoId:string,title:string,audioUrl?:never}|{audioUrl:string,title:string,videoId?:never};
+export type Track={videoId:string,title:string,audioUrl?:never,storagePath?:never}|{audioUrl:string,title:string,videoId?:never,storagePath?:never}|{storagePath:string,title:string,videoId?:never,audioUrl?:never};
 export type Playlist={id:string,name:string,tracks:Track[],revision:number};
 export const validVideoId=(v:string)=>/^[A-Za-z0-9_-]{11}$/.test(v);
 export function youtubeId(input:string):string|null{
@@ -35,9 +35,12 @@ export function trackFromLink(input:string,title:string):Track|null{
  try{name=decodeURIComponent(name);}catch{}
  return {audioUrl:url,title:label||name.slice(0,100)};
 }
-export const trackKey=(t:Track)=>t.videoId?'yt:'+t.videoId:'audio:'+t.audioUrl;
+export const privateMusicBucket='study-music-private';
+export const validMusicPath=(path:string)=>/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.mp3$/.test(path);
+export const trackKey=(t:Track)=>t.videoId?'yt:'+t.videoId:t.storagePath?'stored:'+t.storagePath:'audio:'+t.audioUrl;
+export function musicFileTitle(name:string){return name.replace(/\.mp3$/i,'').trim().slice(0,100)||'Nhạc MP3';}
 export function playlistSource(tracks:Track[]):'youtube'|'audio'|'empty'|'mixed'{
- if(!tracks.length)return 'empty';const yt=tracks.every(t=>typeof t.videoId==='string'&&validVideoId(t.videoId)&&!t.audioUrl),audio=tracks.every(t=>typeof t.audioUrl==='string'&&directAudioUrl(t.audioUrl)!==null&&!t.videoId);
+ if(!tracks.length)return 'empty';const yt=tracks.every(t=>typeof t.videoId==='string'&&validVideoId(t.videoId)&&!t.audioUrl&&!t.storagePath),audio=tracks.every(t=>!t.videoId&&((typeof t.audioUrl==='string'&&directAudioUrl(t.audioUrl)!==null&&!t.storagePath)||(typeof t.storagePath==='string'&&validMusicPath(t.storagePath)&&!t.audioUrl)));
  return yt?'youtube':audio?'audio':'mixed';
 }
 export function nextAudioIndex(index:number,length:number,delta:number,loop:boolean):number|null{
