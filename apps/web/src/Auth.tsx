@@ -2,6 +2,8 @@ import {timeoutSignal} from './compat';
 import {useEffect,useState,type ReactNode,type FormEvent} from 'react';
 import type {User} from '@supabase/supabase-js';
 import {cloud} from './cloud';
+import {authStorage} from './auth-storage';
+import {syncPreferences,preferencePendingCount} from './preferences-store';
 import {useAccount,clearAccount,pendingCount,syncNow} from './db';
 export type Identity={id:string,username:string};
 const CACHE='mt40-identity-v2';
@@ -26,16 +28,16 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
  const [confirmPassword,setConfirmPassword]=useState('');
  const [note,setNote]=useState('');
  const [busy,setBusy]=useState(false);
- function accept(u:Identity){useAccount(u.id);setUser(u);try{localStorage.setItem(CACHE,JSON.stringify(u));}catch{}setChecking(false);}
- function lock(){setUser(null);useAccount('locked');try{localStorage.removeItem(CACHE);localStorage.removeItem('mt40-verified');}catch{}}
+ function accept(u:Identity){useAccount(u.id);setUser(u);void authStorage.setItem(CACHE,JSON.stringify(u)).catch(()=>{});setChecking(false);}
+ function lock(){setUser(null);useAccount('locked');void authStorage.removeItem(CACHE).catch(()=>{});void authStorage.removeItem('mt40-verified').catch(()=>{});}
  useEffect(()=>{
    if(!cloud)return;
    const c=cloud;let live=true;
    const init=async()=>{
      try{
-       localStorage.removeItem('mt40-verified');
+       await authStorage.removeItem('mt40-verified');
        if(!navigator.onLine){
-         const cached=JSON.parse(localStorage.getItem(CACHE)??'null') as Identity|null;
+         const cached=JSON.parse(await authStorage.getItem(CACHE)??'null') as Identity|null;
          if(live&&cached&&typeof cached.id==='string'&&pattern.test(cached.username)){accept(cached);return;}
        }
        const {data,error}=await Promise.race([c.auth.getUser(),new Promise<never>((_,reject)=>window.setTimeout(()=>reject(new Error('AUTH_TIMEOUT')),12000))]);
@@ -87,7 +89,8 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
  async function logout(){
    if(!user||!cloud)return;const uid=user.id;
    try{if(navigator.onLine)await syncNow();}catch{}
-   if(await pendingCount(uid)>0&&!confirm('Còn dữ liệu chưa đồng bộ. Đăng xuất sẽ xóa dữ liệu học local chưa gửi. Tiếp tục?'))return;
+   try{if(navigator.onLine)await syncPreferences(uid);}catch{}
+   if((await pendingCount(uid)>0||await preferencePendingCount(uid)>0)&&!confirm('Còn dữ liệu chưa đồng bộ. Đăng xuất sẽ xóa dữ liệu học local chưa gửi. Tiếp tục?'))return;
    if(!confirm('Đăng xuất và xóa học liệu đã tải trên thiết bị?'))return;
    try{const r=await cloud.auth.signOut({scope:'local'});if(r.error)throw r.error;await clearAccount(uid);lock();}catch{setNote('Không đăng xuất an toàn được. Thử lại khi có mạng.');}
  }
