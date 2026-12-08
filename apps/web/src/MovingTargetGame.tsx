@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {getAsset,allProgress} from './db';
 import {targetGameDay,type Course,type Manifest,type Progress,type Question} from './domain';
 import {loadGameVoice} from './game-voice';
+import {useStudyPreferences} from './StudyPreferences';
 import {learnedQuestionIds,huntDay,huntSelection,huntAttemptId,answerHunt} from './hunt-domain';
 import {normalizeAnswer,answerMatches} from './target-game-domain';
 import {LEARN_THINK_MS,DANGER,START_FRONT,nextTargetFront,targetX,DEFAULT_SPEED,MIN_SPEED,MAX_SPEED,clampSpeed,moveFront,travelRemainingMs,shuffled,rotateTargets,settleMovingTarget,movingQuestions,movingHuntState,canSkipToTyping,canPlayNarration,shotDelta,choiceStatus,recordLearningChoice,type LearningQuestion,type TargetOutcome} from './moving-target-domain';
@@ -11,8 +12,6 @@ type ArenaProps=Pick<Props,'save'|'exit'|'endless'>&{questions:LearningQuestion[
 type Phase='ready'|'read'|'choose'|'type'|'hit'|'miss'|'paused'|'done'|'saving'|'save-error';
 type Bullet={x:number,y:number,born:number};
 const laneY=(n:number)=>((n%3)+.5)/3;
-const SPEED_KEY='mt40-moving-target-speed';
-function readSpeed(){try{const v=localStorage.getItem(SPEED_KEY);return v===null?DEFAULT_SPEED:clampSpeed(Number(v));}catch{return DEFAULT_SPEED;}}
 export default function MovingTargetGame({manifest,course,all,endless,hunt=false,account='local-preview',save,exit}:Props){
  const [huntDate]=useState(huntDay);
  const [questions,setQuestions]=useState<LearningQuestion[]>([]),[loadError,setLoadError]=useState(''),[retry,setRetry]=useState(0),[loading,setLoading]=useState(true);
@@ -34,13 +33,13 @@ function Arena({dayNo,endless,questions,save,exit,huntContext}:ArenaProps){
  const [huntMastered,setHuntMastered]=useState(initialHunt?.mastered??0);
  const [queue,setQueue]=useState(()=>shuffled(initialHunt?.queue??questions)),queueRef=useRef(queue),[phase,setPhase]=useState<Phase>(()=>initialHunt&&!initialHunt.queue.length?(initialHunt.stage.done?'done':'save-error'):'ready'),phaseRef=useRef<Phase>(phase);
  const [silent,setSilent]=useState(false),silentRef=useRef(false),[manual,setManual]=useState(false),[notice,setNotice]=useState(''),[saveError,setSaveError]=useState(''),[input,setInput]=useState(''),[prefix,setPrefix]=useState(0),[remaining,setRemaining]=useState(0),[stats,setStats]=useState({quick:0,typed:0,miss:0,shots:0}),[reason,setReason]=useState('');
- const [speed,setSpeed]=useState(readSpeed),speedRef=useRef(speed),[settings,setSettings]=useState(false);
- function changeSpeed(value:number){const level=clampSpeed(value);speedRef.current=level;setSpeed(level);try{localStorage.setItem(SPEED_KEY,String(level));}catch{}if(phaseRef.current==='type')setRemaining(travelRemainingMs(front.current,level));}
+ const prefs=useStudyPreferences(),speed=prefs.values.target_speed,speedRef=useRef(speed),[settings,setSettings]=useState(false);speedRef.current=speed;
+ function changeSpeed(value:number){const level=clampSpeed(value);speedRef.current=level;prefs.set('target_speed',level);if(phaseRef.current==='type')setRemaining(travelRemainingMs(front.current,level));}
  const canvas=useRef<HTMLCanvasElement>(null),field=useRef<HTMLInputElement>(null),audio=useRef<HTMLAudioElement|null>(null),url=useRef(''),token=useRef(0),alive=useRef(true),composing=useRef(false);
  const front=useRef(START_FRONT),deadline=useRef(0),serial=useRef(0),earned=useRef(0),bullets=useRef<Bullet[]>([]),lastUi=useRef(0),nextAt=useRef(0),outcome=useRef<TargetOutcome>('miss');
  const q=queue[0]??questions[0],correct=q.options.find(o=>o.id===q.correctOptionId)!.text,expected=normalizeAnswer(correct);
  function transition(p:Phase){phaseRef.current=p;setPhase(p);}
- function stopVoice(){token.current++;const a=audio.current;if(a){a.onended=null;a.onerror=null;a.pause();audio.current=null;}if(url.current){URL.revokeObjectURL(url.current);url.current='';}}
+ function stopVoice(){window.dispatchEvent(new CustomEvent('mt40-narration',{detail:false}));token.current++;const a=audio.current;if(a){a.onended=null;a.onerror=null;a.pause();audio.current=null;}if(url.current){URL.revokeObjectURL(url.current);url.current='';}}
  function beginChoice(){if(phaseRef.current!=='read')return;stopVoice();setManual(false);deadline.current=performance.now()+LEARN_THINK_MS;setRemaining(LEARN_THINK_MS);transition('choose');}
  async function speak(question:LearningQuestion,forPhase:'read'|'type'='read'){
   const id=token.current;
@@ -50,7 +49,7 @@ function Arena({dayNo,endless,questions,save,exit,huntContext}:ArenaProps){
    const b=await loadGameVoice(question.manifest,question);if(!active())return;
    url.current=URL.createObjectURL(b);const a=new Audio(url.current);audio.current=a;
    a.onended=()=>{if(!active())return;if(forPhase==='read')beginChoice();else stopVoice();};
-   a.onerror=failed;await a.play();
+   a.onerror=failed;a.onplaying=()=>{if(active())window.dispatchEvent(new CustomEvent('mt40-narration',{detail:true}));};await a.play();
   }catch{failed();}
  }
  function activate(question:LearningQuestion){stopVoice();setNotice('');setInput('');setPrefix(0);setReason('');setManual(silentRef.current);earned.current=0;composing.current=false;transition('read');if(!silentRef.current)void speak(question);}
@@ -103,7 +102,7 @@ function Arena({dayNo,endless,questions,save,exit,huntContext}:ArenaProps){
    }}raf=requestAnimationFrame(frame);
   };raf=requestAnimationFrame(frame);return()=>{alive.current=false;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',hide);stopVoice();};},[]);
  return <section className="target-game moving-game"><div className="study-heading"><button className="quiet" aria-label="Quay lại" onClick={()=>{stopVoice();exit();}}>←</button><h1>{huntContext?'✦ Săn Gacha · Học mục tiêu':endless?'Gõ bắn vô hạn':'Học mục tiêu · Ngày '+dayNo}</h1><small>{endless?'∞ · '+questions.length+' câu đã học':(huntContext?huntMastered:questions.length-queue.length)+'/'+questions.length+' mục tiêu'}</small><button aria-expanded={settings} onClick={()=>setSettings(v=>!v)}>⚙ Cài đặt</button></div>
- {settings&&<div className="moving-settings"><label htmlFor="moving-speed">Tốc độ mục tiêu <b>{speed}/10</b></label><div className="moving-speed-row"><small>Chậm</small><input id="moving-speed" type="range" min={MIN_SPEED} max={MAX_SPEED} step={1} value={speed} onChange={e=>changeSpeed(Number(e.target.value))}/><small>Nhanh</small></div><small>Khoảng {Math.round(travelRemainingMs(START_FRONT,speed)/1000)} giây từ vị trí ban đầu tới vạch · Tự lưu trên thiết bị</small><button onClick={()=>changeSpeed(DEFAULT_SPEED)}>Về mặc định</button></div>}
+ {settings&&<div className="moving-settings"><label htmlFor="moving-speed">Tốc độ mục tiêu <b>{speed}/10</b></label><div className="moving-speed-row"><small>Chậm</small><input id="moving-speed" type="range" min={MIN_SPEED} max={MAX_SPEED} step={1} value={speed} onChange={e=>changeSpeed(Number(e.target.value))}/><small>Nhanh</small></div><small>Khoảng {Math.round(travelRemainingMs(START_FRONT,speed)/1000)} giây từ vị trí ban đầu tới vạch · Lưu theo tài khoản</small><button onClick={()=>changeSpeed(DEFAULT_SPEED)}>Về mặc định</button></div>}
  {!endless&&<progress value={huntContext?huntMastered:questions.length-queue.length} max={questions.length} aria-label="Mục tiêu đã chọn đúng"/>}<div className="moving-stats"><span>{endless?'Bộ câu':'Còn'} <b>{huntContext?questions.length-huntMastered:queue.length}</b></span><span>Trúng nhanh <b>{stats.quick}</b></span><span>Gõ hạ <b>{stats.typed}</b></span><span>Lọt <b>{stats.miss}</b></span><span>Đạn <b>{stats.shots}</b></span></div>
  <div className="moving-arena"><canvas ref={canvas} aria-hidden="true"/><span className="target-counter">{phase==='read'?'Đang đọc · chọn ngay':phase==='choose'?(remaining/1000).toFixed(1)+'s':phase==='type'?'Tới vạch: '+(remaining/1000).toFixed(1)+'s':phase==='hit'?'Trúng!':phase==='done'?'Hoàn thành':phase==='saving'?'Đang lưu':phase==='save-error'?'Cần mở lại':phase==='miss'?'Lọt mục tiêu':phase==='paused'?'Tạm dừng':'Sẵn sàng'}</span></div>
  <div className="target-question panel">{saveError&&<p role="alert">{saveError}</p>}{notice&&<small role="status">{notice}</small>}
