@@ -65,3 +65,18 @@ export function selectedGameDays(manifest:Manifest|undefined,all:Record<string,P
 /** Freeze the choice clock without changing question phase; resume shifts the deadline by the paused duration. */
 export function targetClock(now:number,pausedAt:number|null){return pausedAt??now;}
 export function resumeTargetDeadline(deadline:number,pausedAt:number,now:number){return deadline+Math.max(0,now-pausedAt);}
+
+/** Only a standalone Shift press toggles pause, not Shift used with letters or shortcuts. */
+export function shiftPauseEvent(armed:boolean,event:{key:string,repeat?:boolean,ctrlKey?:boolean,metaKey?:boolean,altKey?:boolean,isComposing?:boolean},released:boolean,allowed:boolean):{armed:boolean,toggle:boolean}{
+ if(!allowed||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return {armed:false,toggle:false};
+ if(released)return event.key==='Shift'?{armed:false,toggle:armed}:{armed,toggle:false};
+ return event.key==='Shift'?{armed:event.repeat?armed:true,toggle:false}:{armed:false,toggle:false};
+}
+/** Resume on actual newly entered letters/numbers, including mobile/IME, but not deletion or unchanged input. */
+export function typingResumesMotion(previous:string,next:string):boolean{
+ if(previous===next)return false;
+ let start=0;while(start<previous.length&&start<next.length&&previous[start]===next[start])start++;
+ let end=next.length,oldEnd=previous.length;
+ while(end>start&&oldEnd>start&&previous[oldEnd-1]===next[end-1]){end--;oldEnd--;}
+ return /[\p{L}\p{N}]/u.test(next.slice(start,end));
+}
