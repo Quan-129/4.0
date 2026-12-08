@@ -13,5 +13,18 @@ test('direct audio playlist advances and wraps only when repeat enabled',()=>{as
 
 test('private MP3 tracks use account paths, never persist signed URLs, and share the audio-only player',()=>{const path='12345678-1234-1234-1234-123456789abc/abcdef12-1234-1234-1234-123456789abc.mp3';const track={storagePath:path,title:'MP3'};assert.ok(validMusicPath(path));assert.ok(!validMusicPath('../x.mp3'));assert.ok(!validMusicPath('https://example.com/a.mp3'));assert.equal(playlistSource([track]),'audio');assert.equal(playlistSource([track,{audioUrl:'https://example.com/a.mp3',title:'A'}]),'audio');assert.equal(playlistSource([track,{videoId:'AAAAAAAAAAA',title:'Y'}]),'mixed');assert.equal(trackKey(track),'stored:'+path);assert.equal(musicFileTitle('01 - Nhạc.mp3'),'01 - Nhạc');});
 
-import {defaults} from '../apps/web/src/music-domain.ts';
+import {defaults,pickNextAudioIndex,detectTrackPreview,formatMusicTime} from '../apps/web/src/music-domain.ts';
 test('typing bubble preferences are independent and validated',()=>{assert.equal(defaults.typing_sound,true);assert.equal(defaults.typing_volume,20);assert.equal(validPreference('typing_sound',false),true);assert.equal(validPreference('typing_sound','true'),false);for(const n of [0,20,100])assert.equal(validPreference('typing_volume',n),true);for(const n of [-1,101,0.5,'20',null])assert.equal(validPreference('typing_volume',n),false);});
+test('smart music helpers: shuffle avoids repeat, link preview detects source, and duration formats cleanly',()=>{
+ assert.equal(pickNextAudioIndex(1,3,1,true,false),2);
+ assert.equal(pickNextAudioIndex(0,1,1,true,true),0);
+ assert.equal(pickNextAudioIndex(0,1,1,false,true),null);
+ for(const r of [0,0.25,0.5,0.999]){const next=pickNextAudioIndex(1,4,1,true,true,()=>r);assert.notEqual(next,1);assert.ok(next!==null&&next>=0&&next<4);}
+ assert.equal(detectTrackPreview('https://youtu.be/dQw4w9WgXcQ','Lofi')?.kind,'youtube');
+ assert.equal(detectTrackPreview('https://example.com/study.mp3')?.kind,'audio');
+ assert.equal(detectTrackPreview('not a url'),null);
+ assert.equal(formatMusicTime(0),'0:00');
+ assert.equal(formatMusicTime(65),'1:05');
+ assert.equal(formatMusicTime(3665),'1:01:05');
+ assert.equal(formatMusicTime(Number.NaN),'0:00');
+});
