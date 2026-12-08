@@ -35,3 +35,7 @@ test('practice day status ignores hunt-only answers, invalid options and other v
 
 import {studyDayLabel} from '../apps/web/src/domain.ts';
 test('named supplemental reference is separate from normal numbered study days',()=>{const reference={...m(),courseCode:'CO3117',dayNo:999,referenceTitle:'Tổng hợp ôn thi · 4 mặt A4'};assert.equal(studyDayLabel(reference),'Tổng hợp ôn thi · 4 mặt A4');assert.equal(studyDayLabel({...reference,courseCode:'SP1037',dayNo:5}),'Ngày 05');assert.equal(studyDayLabel({...reference,referenceTitle:undefined,dayNo:4}),'Ngày 04');});
+
+import {keyboardIsOpen,pdfGesturePage,pdfGestureZoom} from '../apps/web/src/mobile-domain.ts';
+test('mobile keyboard detection excludes unfocused viewport changes and browser pinch zoom',()=>{assert.equal(keyboardIsOpen(800,450,true),true);assert.equal(keyboardIsOpen(800,450,false),false);assert.equal(keyboardIsOpen(800,760,true),false);assert.equal(keyboardIsOpen(800,450,true,1.5),false);});
+test('PDF gestures preserve scroll, page limits and zoom limits',()=>{assert.equal(pdfGesturePage(2,4,-100,10,false),3);assert.equal(pdfGesturePage(2,4,100,10,false),1);assert.equal(pdfGesturePage(2,4,-100,100,false),2);assert.equal(pdfGesturePage(2,4,-100,10,true),2);assert.equal(pdfGesturePage(4,4,-100,0,false),4);assert.equal(pdfGestureZoom(1,100,150),1.5);assert.equal(pdfGestureZoom(2,100,200),2.5);assert.equal(pdfGestureZoom(1,100,102),1);});
