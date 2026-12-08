@@ -88,3 +88,17 @@ export function newCatalogVersions(previous:Course[],next:Course[]){const known=
 /** Shared target-game eligibility: the four active practice courses, not read-only references. */
 export function targetGameCourse(code:string){return ['SP1037','SP1007','IM1019','IM1025'].includes(code);}
 export function targetGameDay(m:Manifest){return targetGameCourse(m.courseCode)&&m.kind==='standard'&&m.questionCount>0&&m.assets.some(a=>a.kind==='quiz_bundle');}
+
+/** Day picker reflects first-pass ordinary practice, independent of note reading and retries.
+ * Mastery is displayed separately; hunt-only answers never mark a day practiced. */
+export function dayPracticeStatus(m:Manifest,p:Progress){
+ const total=Math.max(0,m.questionCount),answeredIds=new Set<string>(),correctIds=new Set<string>();
+ if(notesOnlyCourse(m.courseCode))return {answered:0,correct:0,total:0,done:false};
+ if(m.kind==='essay')return {answered:p.essayDone?total:0,correct:p.essayDone?total:0,total,done:total>0&&p.essayDone};
+ for(const a of p.attempts){
+  if(a.versionId!==m.versionId||a.huntDay!==undefined||a.huntTargets!==undefined)continue;
+  for(const [id,option] of Object.entries(a.answers))if(['A','B','C','D'].includes(option)){answeredIds.add(id);if(a.correctness?.[id]===true)correctIds.add(id);}
+ }
+ const answered=Math.min(total,answeredIds.size),correct=Math.min(answered,correctIds.size);
+ return {answered,correct,total,done:total>0&&answered===total};
+}
