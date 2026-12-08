@@ -47,3 +47,19 @@ export function nextAudioIndex(index:number,length:number,delta:number,loop:bool
  if(length<=0||index<0||index>=length||!Number.isInteger(index)||!Number.isInteger(delta))return null;
  const n=index+delta;return n>=0&&n<length?n:loop?((n%length)+length)%length:null;
 }
+export function pickNextAudioIndex(index:number,length:number,delta:number,loop:boolean,shuffle:boolean,rand=Math.random):number|null{
+ if(length<=0||index<0||index>=length||!Number.isInteger(index)||!Number.isInteger(delta))return null;
+ if(!shuffle||length===1)return nextAudioIndex(index,length,delta,loop);
+ const r=Math.floor(Math.min(0.999999999,Math.max(0,rand()))*(length-1));
+ return r>=index?r+1:r;
+}
+export function detectTrackPreview(input:string,title=''):{kind:'youtube'|'audio',track:Track}|null{
+ const track=trackFromLink(input,title);
+ if(!track)return null;
+ return {kind:track.videoId?'youtube':'audio',track};
+}
+export function formatMusicTime(seconds:number):string{
+ if(!Number.isFinite(seconds)||seconds<0)return '0:00';
+ const s=Math.floor(seconds),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),rem=s%60;
+ return h>0?`${h}:${String(m).padStart(2,'0')}:${String(rem).padStart(2,'0')}`:`${m}:${String(rem).padStart(2,'0')}`;
+}
