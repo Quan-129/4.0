@@ -9,7 +9,7 @@ export function StudyPreferencesProvider({account,children}:{account:string,chil
  const alive=useRef(true),epoch=useRef(0),timer=useRef<number|undefined>(),writes=useRef<Promise<void>>(Promise.resolve());
  async function refresh(){
   const gen=epoch.current;
-  try{await writes.current;const cached=await cachedPreferences(account);if(alive.current&&epoch.current===gen){setValues(cached);setReady(true);}
+  try{await writes.current.catch(()=>{});const cached=await cachedPreferences(account);if(alive.current&&epoch.current===gen){setValues(cached);setReady(true);}
    const server=await syncPreferences(account);if(alive.current&&epoch.current===gen){setValues(server);setStatus(navigator.onLine&&account!=='local-preview'?'Cài đặt đã đồng bộ':'Cài đặt offline');}
    if(alive.current&&navigator.onLine&&await preferencePendingCount(account)>0&&account!=='local-preview'){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>void refresh(),600);}
   }catch(e){if(alive.current){setStatus('Cài đặt chưa đồng bộ: '+String(e));setReady(true);}}

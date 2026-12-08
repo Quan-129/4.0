@@ -39,7 +39,7 @@ function Arena({dayNo,endless,questions,save,exit,huntContext}:ArenaProps){
  const front=useRef(START_FRONT),deadline=useRef(0),serial=useRef(0),earned=useRef(0),bullets=useRef<Bullet[]>([]),lastUi=useRef(0),nextAt=useRef(0),outcome=useRef<TargetOutcome>('miss');
  const q=queue[0]??questions[0],correct=q.options.find(o=>o.id===q.correctOptionId)!.text,expected=normalizeAnswer(correct);
  function transition(p:Phase){phaseRef.current=p;setPhase(p);}
- function stopVoice(){window.dispatchEvent(new CustomEvent('mt40-narration',{detail:false}));token.current++;const a=audio.current;if(a){a.onended=null;a.onerror=null;a.pause();audio.current=null;}if(url.current){URL.revokeObjectURL(url.current);url.current='';}}
+ function stopVoice(){window.dispatchEvent(new CustomEvent('mt40-narration',{detail:false}));token.current++;const a=audio.current;if(a){a.onended=null;a.onerror=null;a.onplaying=null;a.pause();audio.current=null;}if(url.current){URL.revokeObjectURL(url.current);url.current='';}}
  function beginChoice(){if(phaseRef.current!=='read')return;stopVoice();setManual(false);deadline.current=performance.now()+LEARN_THINK_MS;setRemaining(LEARN_THINK_MS);transition('choose');}
  async function speak(question:LearningQuestion,forPhase:'read'|'type'='read'){
   const id=token.current;

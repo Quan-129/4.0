@@ -88,7 +88,8 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
  }
  async function logout(){
    if(!user||!cloud)return;const uid=user.id;
-   try{if(navigator.onLine){await syncNow();await syncPreferences(uid);}}catch{}
+   try{if(navigator.onLine)await syncNow();}catch{}
+   try{if(navigator.onLine)await syncPreferences(uid);}catch{}
    if((await pendingCount(uid)>0||await preferencePendingCount(uid)>0)&&!confirm('Còn dữ liệu chưa đồng bộ. Đăng xuất sẽ xóa dữ liệu học local chưa gửi. Tiếp tục?'))return;
    if(!confirm('Đăng xuất và xóa học liệu đã tải trên thiết bị?'))return;
    try{const r=await cloud.auth.signOut({scope:'local'});if(r.error)throw r.error;await clearAccount(uid);lock();}catch{setNote('Không đăng xuất an toàn được. Thử lại khi có mạng.');}

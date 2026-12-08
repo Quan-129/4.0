@@ -31,7 +31,7 @@ export function syncPreferences(u:string):Promise<PreferenceValues>{
   const p=await pending(u);
   for(const [k,v] of Object.entries(p)){
    if(!validPreference(k,v.value))continue;
-   const written=await cloud.from('study_preferences').upsert({user_id:u,name:k,value:v.value,updated_at:new Date().toISOString()},{onConflict:'user_id,name'}).abortSignal(timeoutSignal(12000));if(written.error)throw written.error;
+   const written=v.value===null&&k==='music_playlist'?await cloud.from('study_preferences').delete().eq('user_id',u).eq('name',k).abortSignal(timeoutSignal(12000)):await cloud.from('study_preferences').upsert({user_id:u,name:k,value:v.value,updated_at:new Date().toISOString()},{onConflict:'user_id,name'}).abortSignal(timeoutSignal(12000));if(written.error)throw written.error;
    Object.assign(server,{[k]:v.value});
    await db.transaction('rw',db.meta,async()=>{const newer=await pending(u);if(newer[k as PreferenceKey]?.token===v.token){delete newer[k as PreferenceKey];await db.meta.put({key:pendingKey(u),value:newer});}await db.meta.put({key:cacheKey(u),value:{...await cache(u),[k]:v.value}});});
   }
