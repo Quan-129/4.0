@@ -1,8 +1,8 @@
-export type PreferenceValues={theme:'dark'|'light',target_speed:number,music_volume:number,music_loop:boolean,music_playlist:string|null};
+export type PreferenceValues={theme:'dark'|'light',target_speed:number,music_volume:number,music_loop:boolean,music_playlist:string|null,typing_sound:boolean,typing_volume:number};
 export type PreferenceKey=keyof PreferenceValues;
-export const defaults:PreferenceValues={theme:'dark',target_speed:3,music_volume:25,music_loop:true,music_playlist:null};
+export const defaults:PreferenceValues={theme:'dark',target_speed:3,music_volume:25,music_loop:true,music_playlist:null,typing_sound:true,typing_volume:20};
 export function validPreference(k:string,v:unknown):boolean{
- switch(k){case 'theme':return v==='dark'||v==='light';case 'target_speed':return typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=10;case 'music_volume':return typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=100;case 'music_loop':return typeof v==='boolean';case 'music_playlist':return v===null||typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);default:return false;}
+ switch(k){case 'theme':return v==='dark'||v==='light';case 'target_speed':return typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=10;case 'typing_volume':case 'music_volume':return typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=100;case 'typing_sound':case 'music_loop':return typeof v==='boolean';case 'music_playlist':return v===null||typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);default:return false;}
 }
 export type Track={videoId:string,title:string,audioUrl?:never,storagePath?:never}|{audioUrl:string,title:string,videoId?:never,storagePath?:never}|{storagePath:string,title:string,videoId?:never,audioUrl?:never};
 export type Playlist={id:string,name:string,tracks:Track[],revision:number};
