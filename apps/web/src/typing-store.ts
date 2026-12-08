@@ -1,0 +1,34 @@
+import {useEffect,useRef,useState} from 'react';
+import {db} from './db';
+import {cloud} from './cloud';
+import {newUuid,timeoutSignal} from './compat';
+import {dayKey,parseTypingPack,typingStats,type Material,type Draft,type Result} from './typing-domain';
+type Cache={materials:Material[],results:Result[],drafts:Draft[],pendingResults:Result[],pendingDrafts:Draft[],device:string};
+const blank=():Cache=>({materials:[],results:[],drafts:[],pendingResults:[],pendingDrafts:[],device:''});
+const resultKey=(r:Result)=>r.material_id+':'+r.ordinal;
+const draftKey=(r:Draft)=>r.material_id+':'+r.device_id;
+function merge<T>(a:T[],b:T[],key:(v:T)=>string){return [...new Map([...a,...b].map(v=>[key(v),v])).values()];}
+export function useTypingStore(account:string){
+ const [cache,setCache]=useState<Cache>(blank),[status,setStatus]=useState('Đang mở tiến độ gõ…'),[ready,setReady]=useState(false);
+ const ref=useRef(cache),live=useRef(true),loaded=useRef(false),writes=useRef<Promise<unknown>>(Promise.resolve()),syncing=useRef<Promise<void>|null>(null),timer=useRef<number|undefined>();
+ const key='typing-cache:'+account;
+ function update(fn:(c:Cache)=>Cache){const next=fn(ref.current);ref.current=next;if(live.current)setCache(next);writes.current=writes.current.catch(()=>{}).then(()=>db.meta.put({key,value:next})).catch(e=>{if(live.current)setStatus('Không lưu được trên thiết bị: '+String(e));throw e;});void writes.current.catch(()=>{});return writes.current;}
+ async function rows(table:string){const out:unknown[]=[];for(let from=0;from<20000;from+=500){let query=cloud!.from(table).select('*').eq('user_id',account).order(table==='typing_materials'?'id':'material_id');if(table!=='typing_materials')query=query.order(table==='typing_drafts'?'device_id':'ordinal');const r=await query.range(from,from+499).abortSignal(timeoutSignal(15000));if(r.error)throw r.error;out.push(...(r.data??[]));if((r.data??[]).length<500)return out;}throw Error('Quá nhiều dữ liệu gõ');}
+ function sync(){if(syncing.current)return syncing.current;if(!loaded.current||!cloud||!navigator.onLine||account==='local-preview')return Promise.resolve();const run=async()=>{try{await writes.current;const auth=await cloud!.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Cần đăng nhập đúng tài khoản');
+  const pendingR=[...ref.current.pendingResults],pendingD=[...ref.current.pendingDrafts];
+  for(let i=0;i<pendingR.length;i+=50){const r=await cloud!.from('typing_passage_results').upsert(pendingR.slice(i,i+50),{onConflict:'user_id,material_id,ordinal',ignoreDuplicates:true}).abortSignal(timeoutSignal(20000));if(r.error)throw r.error;}
+  if(pendingD.length){const r=await cloud!.from('typing_drafts').upsert(pendingD,{onConflict:'user_id,material_id,device_id'}).abortSignal(timeoutSignal(20000));if(r.error)throw r.error;}
+  const [materials,results,drafts]=await Promise.all([rows('typing_materials'),rows('typing_passage_results'),rows('typing_drafts')]) as [Material[],Result[],Draft[]];if(!live.current)return;
+  await update(c=>{const pr=c.pendingResults.filter(x=>!pendingR.some(y=>resultKey(y)===resultKey(x))),pd=c.pendingDrafts.filter(x=>!pendingD.some(y=>draftKey(y)===draftKey(x)&&y.updated_at===x.updated_at));return {...c,materials:merge(c.materials,materials,m=>m.id),results:merge(results,pr,resultKey),drafts:merge(drafts,pd,draftKey),pendingResults:pr,pendingDrafts:pd};});if(live.current)setStatus('Đã đồng bộ phần gõ');
+ }catch(e){if(live.current)setStatus('Chưa đồng bộ phần gõ · '+String((e as {message?:string})?.message??e));}};const p=run().finally(()=>{syncing.current=null;});syncing.current=p;return p;}
+ function schedule(){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>void sync(),1000);}
+ useEffect(()=>{live.current=true;let active=true;void (async()=>{try{const old=(await db.meta.get(key))?.value as Cache|undefined;if(!active)return;await update(()=>({...blank(),...old,device:old?.device||newUuid()}));loaded.current=true;setReady(true);void sync();}catch(e){if(active)setStatus(String(e));}})();const f=()=>void sync();window.addEventListener('online',f);window.addEventListener('focus',f);const t=window.setInterval(f,30000);return()=>{active=false;live.current=false;window.clearTimeout(timer.current);clearInterval(t);window.removeEventListener('online',f);window.removeEventListener('focus',f);};},[account]);
+ function draft(d:Draft){if(!loaded.current)return;void update(c=>({...c,drafts:merge(c.drafts,[d],draftKey),pendingDrafts:merge(c.pendingDrafts,[d],draftKey)}));schedule();}
+ async function complete(r:Result){if(!loaded.current)throw Error('Chưa mở dữ liệu');await update(c=>({...c,results:merge(c.results,[r],resultKey),pendingResults:merge(c.pendingResults,[r],resultKey)}));schedule();}
+ async function importPack(file:File,course:string,allowed:number[]){if(!cloud||!navigator.onLine||account==='local-preview'||!loaded.current)throw Error('Cần đăng nhập và kết nối mạng');if(file.size>3000000)throw Error('Gói quá lớn');const days=parseTypingPack(JSON.parse(await file.text()),course,allowed);const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');const incoming:Material[]=[];for(const d of days){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(d.passages)))),b=>b.toString(16).padStart(2,'0')).join('');const existing=ref.current.materials.find(m=>m.course_code===course&&m.day_no===d.day);if(existing){if(existing.source_sha256!==digest)throw Error('Ngày '+d.day+' đã có bộ khác; không ghi đè tiến độ');continue;}incoming.push({id:newUuid(),user_id:account,course_code:course,day_no:d.day,passages:d.passages,source_sha256:digest});}
+ if(incoming.length){const r=await cloud.from('typing_materials').insert(incoming).select('*').abortSignal(timeoutSignal(30000));if(r.error)throw r.error;await update(c=>({...c,materials:merge(c.materials,(r.data??[]) as Material[],m=>m.id)}));}void sync();return days.length;}
+ const byDay=Object.fromEntries(cache.materials.map(m=>[dayKey(m.course_code,m.day_no),m]));
+ const stats=(course:string,day:number)=>typingStats(byDay[dayKey(course,day)],cache.results,cache.drafts);
+ return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
+}
+export type TypingStore=ReturnType<typeof useTypingStore>;
