@@ -41,3 +41,6 @@ Both moving and legacy arenas show the current question's stored explanation and
 
 ### In-place target pause
 The Tạm dừng control freezes target movement and choice countdown using a separate paused clock, without changing question phase, resetting typed text, replaying narration, or leaving the arena. An continues reading; the user can still read, choose or type while targets are stationary. Answering still triggers the normal game outcome; the paused movement persists until Tiếp tục. The button sits in the header. Legacy arena uses the same in-place countdown pause; audio error recovery remains separate. No database changes.
+
+### Keyboard pause shortcut
+Standalone Shift press/release toggles in-place motion pause, including when the answer input is focused. Shift combinations, auto-repeat, unrelated form controls and IME shortcut events do not toggle. While paused, entering a new letter or digit into the answer field resumes motion before processing that same input (including mobile/IME changes). Deletion or unchanged values do not resume. Existing button, queue, narration and score behavior are retained.
