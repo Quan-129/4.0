@@ -1,0 +1,2 @@
+alter table public.typing_materials add constraint typing_materials_course_code_v2_check check(course_code in ('SP1037','SP1007','IM1019','IM1025','CO3117'));
+alter table public.typing_materials drop constraint typing_materials_course_code_check;
