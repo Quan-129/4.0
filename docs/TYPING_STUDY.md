@@ -42,3 +42,6 @@ Both SP1007 compact practice days derive a complete, grouped knowledge tree from
 
 ### Compact practice extension, days 08–10
 The same private import and shared map/diagram renderer supports SP1007 days 6–10. Day 8 covers 101 refs, day 9 covers 58, day 10 covers 62, with independently validated question and simulation coverage and step-title diagram binding. Topic groups are derived from question IDs; no additional typing tasks. Existing day 6/7 parser outputs remain identical, preserving immutable hashes and progress. Each new day has a separate private JSON import; no course text in public GitHub.
+
+### SP1037 (Tư tưởng Hồ Chí Minh), days 06–10
+Same compact practice schema and renderer, independent private material key SP1037_PRACTICE, day-specific source counts 37/41/42/40/44. Both course and day checked before import. Simulation is required, including day 6, with validated step overlays. The grouped knowledge map uses topic prefixes for the thought course, each leaf maps to a single question and returns to the tree after completion. No extra typing or deletion of earlier materials. SP1007 parsing and stored hashes stay unchanged. Each private JSON is imported once per day; the public repository contains no private study content.

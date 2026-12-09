@@ -1,5 +1,5 @@
 import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
-import {practiceTitles,type PracticeQuestion} from './review-domain.ts';
+import {practiceTitle,type PracticeQuestion} from './review-domain.ts';
 const inheritance=[
  ['Mở thừa kế & tài sản',['mo-thua-ke','nguoi-nhan','tai-san','di-san-rong']],
  ['Người hưởng & thế vị',['hang-thua-ke','hon-nhan','moc-chet','chia-the-vi','chia-theo-luat']],
@@ -9,11 +9,18 @@ const inheritance=[
 ] as const;
 const labor=[['Quan hệ lao động','labor-'],['Học nghề & đào tạo','training-'],['Thử việc','probation-'],['Hợp đồng lao động','contract-'],['Tạm chuyển công việc','transfer-']] as const;
 const topicGroups:Record<number,readonly (readonly [string,string])[]>={7:labor,8:[['Chấm dứt & đơn phương','exit-'],['Bồi thường & trợ cấp','remedy-'],['Lương, thời giờ & nghỉ','wage-'],['Kỷ luật & trách nhiệm vật chất','discipline-']],9:[['Khái quát SHTT','ip-'],['Sáng chế & giải pháp hữu ích','patent-'],['Kiểu dáng công nghiệp','design-'],['Nhãn hiệu','mark-'],['Chuyển giao quyền','transfer-']],10:[['Nền tảng quyền','rights-'],['Quyền dân sự, chính trị','civil-'],['Quyền kinh tế, xã hội, văn hóa','social-'],['Cơ chế bảo vệ','protect-'],['Phòng chống tham nhũng','corruption-'],['Tổng ôn','recap-']]};
-export function practiceMap(plan:MindPlan,day:number):MindPlan{
+const thoughtGroups:Record<number,readonly (readonly [string,string])[]>={
+ 6:[['Vai trò và sự ra đời của Đảng','party-'],['Đảng đạo đức, văn minh','ethics-'],['Tám nguyên tắc hoạt động','principle-'],['Cán bộ, đảng viên và công tác cán bộ','cadre-']],
+ 7:[['Nhà nước và dân chủ','state-'],['Nhà nước pháp quyền','law-'],['Kiểm soát quyền lực','control-'],['Phòng chống tiêu cực','negative-'],['Vận dụng','apply-']],
+ 8:[['Vai trò và lực lượng đoàn kết','unity-'],['Điều kiện đoàn kết','conditions-'],['Mặt trận dân tộc thống nhất','front-'],['Phương thức xây dựng','methods-'],['Đoàn kết quốc tế','international-'],['Vận dụng','apply-']],
+ 9:[['Khái niệm, quan hệ và vai trò văn hóa','culture-'],['Bản sắc văn hóa','identity-'],['Xây dựng văn hóa mới','newculture-'],['Đạo đức là gốc và giáo dục','ethics-'],['Chuẩn mực đạo đức','standards-']],
+ 10:[['Nguyên tắc rèn luyện đạo đức','training-'],['Con người và giải phóng con người','human-'],['Vận dụng','apply-'],['Tổng ôn sáu chương','recap-']]
+};
+export function practiceMap(plan:MindPlan,day:number,course='SP1007'):MindPlan{
  const questions=plan.practice??[],nodes:MindNode[]=[],tasks:MindTask[]=[];
  const root='practice:root';
- nodes.push({id:root,parent_id:null,order:0,title:practiceTitles[day]??plan.title,kind:'root',prepare:'',depth:1});
- const groups=topicGroups[day]?topicGroups[day].map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
+ nodes.push({id:root,parent_id:null,order:0,title:practiceTitle(day,course)??plan.title,kind:'root',prepare:'',depth:1});
+ const topics=course==='SP1037'?thoughtGroups[day]:topicGroups[day];const groups=topics?topics.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
  const assigned=new Set<string>();
  const allGroups=[...groups,{title:'Kiến thức khác',match:(_:PracticeQuestion)=>true}];
  allGroups.forEach((g,i)=>{const list=questions.filter(q=>!assigned.has(q.id)&&g.match(q));if(!list.length)return;const parent='practice:group:'+i;nodes.push({id:parent,parent_id:root,order:i,title:g.title,kind:'group',prepare:'',depth:2});
