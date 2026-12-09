@@ -87,3 +87,13 @@ html[data-keyboard-open=true] .practice-context .study-diagrams{max-height:16vh}
 .ml-range input[type=range]{width:100%;min-width:0;accent-color:var(--accent);height:28px}
 .ml-range span{display:flex;justify-content:space-between;gap:6px}
 @media(max-width:700px){.ml-demo{padding:7px}.ml-demo>.ml-plot{max-height:200px}.ml-demo p{font-size:12px}}
+
+/* Native MathML: inline, offline, original source kept for typing/scoring. */
+.study-math{font-size:1.06em;math-style:normal;vertical-align:middle;white-space:nowrap;max-width:100%}
+.study-formula-block{padding:10px;overflow-x:auto;border:1px solid var(--border);border-radius:7px;background:var(--raised);line-height:1.7}
+.typing-formula{display:inline-block;vertical-align:middle;max-width:100%;white-space:nowrap;padding:0 3px;border-radius:4px;line-height:1.55}
+.typing-formula-active{outline:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text)}
+.typing-formula.typing-wrong{outline:1px solid currentColor}
+.typing-formula .study-math{font-size:.9em}
+.study-diagram-node .study-math{font-size:1em}
+@media(max-width:700px){.typing-formula{max-width:100%;overflow-x:auto;vertical-align:middle}.study-math{font-size:1em}}
