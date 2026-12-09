@@ -1,0 +1,25 @@
+import {useEffect,useState,useRef} from 'react';
+import type {SimLesson} from './review-domain';
+import type {Material} from './typing-domain';
+type Saved={lesson:number,step:number,seen:number[]};
+export default function SimulationStudy({material,exit,openReview}:{material:Material,exit:()=>void,openReview:()=>void}){
+ const lessons=material.mindmap?.simulation??[],key='simulation:'+material.user_id+':'+material.id;
+ const [pos,setPos]=useState<Saved>(()=>{try{const s=JSON.parse(localStorage.getItem(key)??'null') as Saved|null;if(s&&Number.isInteger(s.lesson)&&s.lesson>=0&&s.lesson<lessons.length&&Number.isInteger(s.step)&&s.step>=0&&s.step<=lessons[s.lesson].steps.length&&Array.isArray(s.seen))return {lesson:s.lesson,step:s.step,seen:s.seen.filter(n=>Number.isInteger(n)&&n>=0&&n<lessons.length)};}catch{}return {lesson:0,step:0,seen:[]};});
+ const board=useRef<HTMLDivElement>(null),last=useRef<HTMLElement>(null),l=lessons[pos.lesson];
+ const finished=pos.step===l.steps.length,allDone=new Set(pos.seen).size===lessons.length;
+ function select(i:number){setPos(v=>({...v,lesson:i,step:0}));}
+ function next(){setPos(v=>{const lesson=lessons[v.lesson];if(v.step<lesson.steps.length){const step=v.step+1;return {...v,step,seen:step===lesson.steps.length?[...new Set([...v.seen,v.lesson])]:v.seen};}return v.lesson<lessons.length-1?{...v,lesson:v.lesson+1,step:0}:v;});}
+ function prev(){setPos(v=>v.step>0?{...v,step:v.step-1}:v.lesson>0?{...v,lesson:v.lesson-1,step:lessons[v.lesson-1].steps.length}:v);}
+ useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(pos));}catch{}},[key,pos]);
+ useEffect(()=>{if(pos.step===0)board.current?.scrollTo({top:0});else last.current?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},[pos.lesson,pos.step]);
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,button,a,[contenteditable=true]'))return;if(e.code==='Space'||e.key==='ArrowRight'){e.preventDefault();next();}else if(e.key==='ArrowLeft'){e.preventDefault();prev();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[lessons]);
+ return <section className="simulation-study"><div className="study-heading"><button onClick={exit} aria-label="Quay lại ngày học">←</button><h1>Mô phỏng · Thừa kế</h1><button className="quiet" onClick={openReview}>Gõ để nhớ →</button></div>
+ <div className="simulation-meta"><span>{pos.seen.length}/{lessons.length} bài đã xem hết</span><span>Bài {pos.lesson+1}/{lessons.length} · {pos.step}/{l.steps.length} bước</span></div><progress max={lessons.length} value={pos.seen.length} aria-label="Tiến độ xem mô phỏng"/>
+ <div className="simulation-layout"><aside className="simulation-list" aria-label="Danh mục bài học">{lessons.map((x,i)=><button key={i} aria-current={i===pos.lesson?'step':undefined} onClick={()=>select(i)}>{String(i+1).padStart(2,'0')} · {x.title}{pos.seen.includes(i)?' ✓':''}</button>)}</aside>
+ <div className="simulation-main"><select className="simulation-mobile-select" aria-label="Chọn bài mô phỏng" value={pos.lesson} onChange={e=>select(Number(e.target.value))}>{lessons.map((x,i)=><option key={i} value={i}>{i+1}. {x.title}</option>)}</select>
+ <div className="simulation-board" ref={board} tabIndex={0}><article><small>{l.kind==='exercise'?'BÀI TẬP':'LÝ THUYẾT'}</small><h2>{l.title}</h2><div className="simulation-intro"><strong>{l.kind==='exercise'?'Đề bài':'Tình huống'}</strong><p>{l.intro}</p></div>
+ {l.kind==='exercise'&&<div className="simulation-outline"><strong>Sườn giải</strong><ol>{l.steps.map((s,i)=><li key={i} className={i<pos.step?'done':''}>{s.title}{i<pos.step?' ✓':''}</li>)}</ol></div>}
+ {l.steps.slice(0,pos.step).map((s,i)=><section key={i} ref={i===pos.step-1?last:undefined} className={'simulation-step'+(i===pos.step-1?' current':'')}><h3>{i+1}. {s.title}</h3><p>{s.text}</p>{s.formula&&<pre>{s.formula}</pre>}{s.visual&&s.visual.length>0&&<div className="simulation-visual">{s.visual.map((v,j)=><span key={j}>{j>0&&<b aria-hidden="true"> → </b>}<span>{v}</span></span>)}</div>}</section>)}
+ {finished&&<p className="simulation-done">✓ Hoàn thành bài. Ghi nhớ phương pháp khi sang bước 2.</p>}<details><summary>Tham chiếu học liệu ngày 06</summary><p>Đoạn {l.refs.join(', ')}. Các ví dụ được biên soạn lại từ học liệu; dữ kiện tái dựng có ghi chú.</p></details>
+ </article></div><div className="simulation-controls"><button disabled={pos.lesson===0&&pos.step===0} onClick={prev}>← Trước</button><span>{pos.step}/{l.steps.length}</span>{finished&&pos.lesson===lessons.length-1?<button className="primary" onClick={openReview}>{allDone?'Gõ để nhớ →':'Sang ôn thi →'}</button>:<button className="primary" onClick={()=>{next();board.current?.focus({preventScroll:true});}}>{finished?'Bài tiếp theo':pos.step===0?'Bắt đầu · Space':'Tiếp theo · Space'}</button>}</div></div></div></section>;
+}

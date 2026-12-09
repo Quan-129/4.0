@@ -1,0 +1,4 @@
+alter table public.typing_materials add constraint typing_materials_course_code_v5_check check(course_code in ('SP1037','SP1007','IM1019','IM1025','CO3117','SP1007_MAP','SP1037_MAP','IM1019_MAP','IM1025_MAP','CO3117_MAP','SP1007_REVIEW'));
+alter table public.typing_materials add constraint typing_materials_mindmap_v3_check check(case when course_code in ('SP1007_MAP','SP1037_MAP','IM1019_MAP','IM1025_MAP','CO3117_MAP','SP1007_REVIEW') then mindmap is not null and jsonb_typeof(mindmap)='object' and octet_length(mindmap::text)<=200000 else mindmap is null end);
+alter table public.typing_materials add constraint typing_materials_review_day_check check(course_code<>'SP1007_REVIEW' or day_no=6);
+alter table public.typing_materials drop constraint typing_materials_course_code_v4_check,drop constraint typing_materials_mindmap_v2_check;
