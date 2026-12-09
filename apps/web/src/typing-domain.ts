@@ -1,6 +1,7 @@
 export const typingCourses=['SP1037','SP1007','IM1019','IM1025','CO3117'];
 export const typingCourse=(code:string)=>typingCourses.includes(code);
-export type Material={id:string,user_id:string,course_code:string,day_no:number,passages:string[],source_sha256:string};
+import type {MindPlan} from './mindmap-domain';
+export type Material={id:string,user_id:string,course_code:string,day_no:number,passages:string[],source_sha256:string,mindmap?:MindPlan|null};
 export type Draft={user_id:string,material_id:string,device_id:string,ordinal:number,draft_text:string,correct_keys:number,total_keys:number,active_ms:number,assisted_chars?:number,updated_at:string};
 export type Result={user_id:string,material_id:string,ordinal:number,submitted_text:string,correct_keys:number,total_keys:number,active_ms:number,assisted_chars?:number};
 export const chars=(s:string)=>Array.from(s.normalize('NFC'));
