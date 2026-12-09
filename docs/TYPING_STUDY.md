@@ -39,3 +39,6 @@ The only main typing mode for SP1007 day 6 is compact practice (19 unique famili
 
 ### Practice knowledge map and day 7
 Both SP1007 compact practice days derive a complete, grouped knowledge tree from existing question metadata without changing saved material or hash. Each leaf maps to precisely one question's ordinal range; parent status is green only when all descendant ranges are complete. Open the tree on entry, after each question, and on Escape; Space starts the first unfinished question. Reuse camera gestures and focus next question on return. Day 7 accepts compact practice covering all 69 source refs plus simulation; existing day 6 data remains compatible. No extra typing passages for map nodes. Day 7's private JSON is imported once, shared by simulation and typing. The database must allow SP1007_PRACTICE on days 6 and 7.
+
+### Compact practice extension, days 08–10
+The same private import and shared map/diagram renderer supports SP1007 days 6–10. Day 8 covers 101 refs, day 9 covers 58, day 10 covers 62, with independently validated question and simulation coverage and step-title diagram binding. Topic groups are derived from question IDs; no additional typing tasks. Existing day 6/7 parser outputs remain identical, preserving immutable hashes and progress. Each new day has a separate private JSON import; no course text in public GitHub.
