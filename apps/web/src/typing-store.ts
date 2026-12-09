@@ -50,7 +50,7 @@ export function useTypingStore(account:string){
  const {passages,plan}=parseReviewPack(JSON.parse(await file.text())),digest=await sha256Text(JSON.stringify([passages,plan]));const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');
  const remote=await rows('typing_materials') as Material[];const existing=remote.find(m=>m.course_code===REVIEW_CODE&&m.day_no===6);let material=existing;
  if(existing&&existing.source_sha256!==digest)throw Error('Ngày 06 đã có bản ôn thi khác; không ghi đè');
- if(!material){const r=await cloud.from('typing_materials').insert({id:newUuid(),user_id:account,course_code:REVIEW_CODE,day_no:6,passages,source_sha256:digest,mindmap:plan}).select('*').single().abortSignal(timeoutSignal(60000));if(r.error)throw r.error;material=r.data as Material;}
+ if(!material){const r=await cloud.from('typing_materials').insert({id:newUuid(),user_id:account,course_code:REVIEW_CODE,day_no:6,passages,source_sha256:digest,mindmap:plan}).select('*').abortSignal(timeoutSignal(60000)).single();if(r.error)throw r.error;material=r.data as Material;}
  if(!material||material.source_sha256!==digest)throw Error('Chưa xác minh được bản ôn thi');
  await update(c=>({...c,materials:merge(c.materials,[...remote,material!],m=>m.id)}));void sync();return material;
  }
