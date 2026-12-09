@@ -4,6 +4,7 @@ import {cloud} from './cloud';
 import {newUuid,timeoutSignal} from './compat';
 import {dayKey,parseTypingBatch,typingStats,type Material,type Draft,type Result} from './typing-domain';
 import {mindmapCourse,mindmapCode,parseMindmapBatch,sha256Text,copiedOriginalResults} from './mindmap-domain';
+import {REVIEW_CODE,reviewDay,parseReviewPack} from './review-domain';
 type Cache={materials:Material[],results:Result[],drafts:Draft[],pendingResults:Result[],pendingDrafts:Draft[],device:string};
 const blank=():Cache=>({materials:[],results:[],drafts:[],pendingResults:[],pendingDrafts:[],device:''});
 const resultKey=(r:Result)=>r.material_id+':'+r.ordinal;
@@ -44,8 +45,17 @@ export function useTypingStore(account:string){
  if(incoming.length){const r=await cloud.from('typing_materials').insert(incoming).select('*').abortSignal(timeoutSignal(60000));if(r.error)throw r.error;const added=(r.data??[]) as Material[];if(added.length!==incoming.length)throw Error('Chưa xác minh đủ ngày đã nhập');selected.push(...added);}
  let copied=0;await update(c=>{const all=merge(remoteResults,c.results,resultKey),migration=selected.flatMap(m=>copiedOriginalResults(remote.find(x=>mindmapCode(x.course_code)===m.course_code&&x.day_no===m.day_no),m,all));copied=migration.length;return {...c,materials:merge(c.materials,[...remote,...selected],m=>m.id),results:merge(all,migration,resultKey),pendingResults:merge(c.pendingResults,migration,resultKey)};});schedule();void sync();return {courses:packs.length,days:days.length,passages:days.reduce((n,d)=>n+d.passages.length,0),copied};
  }
+ async function importReview(file:File){
+ if(!cloud||!navigator.onLine||account==='local-preview'||!loaded.current)throw Error('Cần đăng nhập và kết nối mạng');if(file.size>1000000)throw Error('Gói quá lớn');
+ const {passages,plan}=parseReviewPack(JSON.parse(await file.text())),digest=await sha256Text(JSON.stringify([passages,plan]));const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');
+ const remote=await rows('typing_materials') as Material[];const existing=remote.find(m=>m.course_code===REVIEW_CODE&&m.day_no===6);let material=existing;
+ if(existing&&existing.source_sha256!==digest)throw Error('Ngày 06 đã có bản ôn thi khác; không ghi đè');
+ if(!material){const r=await cloud.from('typing_materials').insert({id:newUuid(),user_id:account,course_code:REVIEW_CODE,day_no:6,passages,source_sha256:digest,mindmap:plan}).select('*').abortSignal(timeoutSignal(60000)).single();if(r.error)throw r.error;material=r.data as Material;}
+ if(!material||material.source_sha256!==digest)throw Error('Chưa xác minh được bản ôn thi');
+ await update(c=>({...c,materials:merge(c.materials,[...remote,material!],m=>m.id)}));void sync();return material;
+ }
  const byDay=Object.fromEntries(cache.materials.map(m=>[dayKey(m.course_code,m.day_no),m]));
- const stats=(course:string,day:number)=>typingStats((mindmapCourse(course)?byDay[dayKey(mindmapCode(course),day)]:undefined)??byDay[dayKey(course,day)],cache.results,cache.drafts);
- return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,importBatch,importMindmap,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
+ const stats=(course:string,day:number)=>typingStats((reviewDay(course,day)?byDay[dayKey(REVIEW_CODE,day)]:undefined)??(mindmapCourse(course)?byDay[dayKey(mindmapCode(course),day)]:undefined)??byDay[dayKey(course,day)],cache.results,cache.drafts);
+ return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,importBatch,importMindmap,importReview,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
 }
 export type TypingStore=ReturnType<typeof useTypingStore>;
