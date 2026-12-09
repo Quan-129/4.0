@@ -1,9 +1,20 @@
 import type {DiagramNode,StudyDiagram} from './review-domain';
-function FamilyNode({node}:{node:DiagramNode}){return <li><span className={'study-diagram-node'+(node.dead?' dead':'')}>{node.name}{node.note&&<small>{node.note}</small>}</span>{node.children.length>0&&<ul>{node.children.map((c,i)=><FamilyNode key={i} node={c}/>)}</ul>}</li>;}
-const fmt=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:2});
-function Diagram({d}:{d:StudyDiagram}){
- if(d.kind==='tree')return <div className="study-diagram"><h4>{d.title}</h4><div className="study-diagram-tree"><ul><FamilyNode node={d.root}/></ul></div></div>;
- if(d.kind==='split'){const sum=d.values.reduce((n,v)=>n+v[1],0);return <div className="study-diagram"><h4>{d.title} · triệu đồng</h4><div className="study-diagram-bar" aria-hidden="true">{d.values.map(([name,value],i)=><span key={i} style={{flexGrow:value/sum,flexBasis:0}}>{value/sum>.11?name:''}</span>)}</div><div className="study-diagram-legend">{d.values.map(([name,value],i)=><span key={i}>{name}: <b>{fmt(value)}</b></span>)}</div></div>;}
- return <div className="study-diagram"><h4>{d.title}</h4><div className="study-diagram-flow">{d.items.map((v,i)=><span key={i} className="study-diagram-flow">{i>0&&d.kind==='flow'&&<span aria-hidden="true">→</span>}<span className="study-diagram-node">{v}</span></span>)}</div></div>;
+import {layoutFamily,familyConnector} from './study-diagram-layout';
+
+function FamilyTree({root}:{root:DiagramNode}){
+ const {columns,depth,cells}=layoutFamily(root);
+ return <div className="study-diagram-tree" role="group" aria-label="Cây gia đình theo thế hệ" tabIndex={0}>
+  <div className="study-family-grid" style={{gridTemplateColumns:'repeat('+columns+', 164px)',gridTemplateRows:Array.from({length:depth*2+1},(_,i)=>i%2===0?'auto':'26px').join(' ')}}>
+   {cells.map(c=><div className="study-family-cell" key={c.id} style={{gridColumn:(c.start+1)+' / span '+c.span,gridRow:c.depth*2+1}}><div className={'study-family-person'+(c.node.dead?' dead':'')}><strong>{c.node.name}</strong>{c.node.note&&<small>{c.node.note}</small>}</div></div>)}
+   {cells.filter(c=>c.children.length>0).map(c=><svg key={c.id+'-lines'} className="study-family-connectors" style={{gridColumn:(c.start+1)+' / span '+c.span,gridRow:c.depth*2+2}} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{familyConnector(c).map((line,i)=><line key={i} {...line} vectorEffect="non-scaling-stroke"/>)}</svg>)}
+  </div>
+ </div>;
 }
-export default function StudyDiagrams({diagrams}:{diagrams?:StudyDiagram[]}){return diagrams?.length?<div aria-label="Sơ đồ minh họa">{diagrams.map((d,i)=><Diagram key={i} d={d}/>)}</div>:null;}
+const fmt=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:8});
+function Diagram({d}:{d:StudyDiagram}){
+ if(d.kind==='tree')return <div className="study-diagram"><h4>{d.title}</h4><FamilyTree root={d.root}/></div>;
+ if(d.kind==='split'){const sum=d.values.reduce((n,v)=>n+v[1],0);return <div className="study-diagram"><h4>{d.title} · triệu đồng</h4><div className="study-diagram-bar" aria-hidden="true">{d.values.filter(([,value])=>value>0).map(([name,value],i)=><span key={i} style={{flexGrow:value/sum,flexBasis:0}}>{value/sum>.16?name:''}</span>)}</div><div className="study-split-table"><table aria-label={d.title}><tbody>{d.values.map(([name,value],i)=><tr key={i}><th scope="row">{name}</th><td>{fmt(value)}</td></tr>)}</tbody></table></div></div>;}
+ if(d.kind==='flow')return <div className="study-diagram"><h4>{d.title}</h4><ol className="study-timeline">{d.items.map((v,i)=><li key={i}>{i>0&&<span className="study-timeline-arrow" aria-hidden="true">→</span>}<span className="study-diagram-node">{v}</span></li>)}</ol></div>;
+ return <div className="study-diagram"><h4>{d.title}</h4><div className="study-diagram-group">{d.items.map((v,i)=><span key={i} className="study-diagram-node">{v}</span>)}</div></div>;
+}
+export default function StudyDiagrams({diagrams}:{diagrams?:StudyDiagram[]}){return diagrams?.length?<div className="study-diagrams" aria-label="Sơ đồ minh họa">{diagrams.map((d,i)=><Diagram key={i} d={d}/>)}</div>:null;}

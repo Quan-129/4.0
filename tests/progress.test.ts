@@ -107,3 +107,18 @@ test('practice question completion requires all stages and next ordinal changes 
 
 import {isCompactPracticePack,compactPractice} from '../apps/web/src/review-domain.ts';
 test('compact day 6 accepts 19 distinct families once, covers all 78 refs and validates diagrams',()=>{const pack={schema_version:'practice-compact-1.0',course:'SP1007',day:6,questions:Array.from({length:19},(_,i)=>({id:'q'+i,typeId:'t'+i,title:'Title '+i,round:1,totalRounds:1,refs:Array.from({length:i===18?6:4},(_,j)=>i*4+j+1),parts:[{label:'Câu hỏi',text:'Question '+i,diagrams:[{kind:'flow',title:'Timeline',items:['A','B']}]},{label:'Lời giải',text:'Answer'},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]})),simulationDiagrams:[]};assert.ok(isCompactPracticePack(pack));const p=parsePracticePack(pack);assert.equal(p.passages.length,76);assert.equal(p.plan.practice?.length,19);assert.equal(p.plan.practice?.[0].diagrams?.[0][0].kind,'flow');assert.ok(compactPractice({mindmap:p.plan}));assert.throws(()=>parsePracticePack({...pack,questions:pack.questions.slice(1)}));assert.throws(()=>parsePracticePack({...pack,questions:pack.questions.map((q,i)=>i===0?{...q,totalRounds:2}:q)}));assert.throws(()=>parsePracticePack({...pack,questions:pack.questions.map((q,i)=>i===0?{...q,parts:[{...q.parts[0],diagrams:[{kind:'html',title:'x'}]},...q.parts.slice(1)]}:q)}));});
+
+import {layoutFamily,familyConnector} from '../apps/web/src/study-diagram-layout.ts';
+test('family tree lays siblings at the same depth and routes connectors to each child',()=>{
+ const leaf=(name:string)=>({name,note:'',dead:false,children:[]});
+ const root={...leaf('An'),children:[{...leaf('Bình'),dead:true,note:'chết trước An',children:[leaf('Minh'),leaf('Nam')]},leaf('Cường')]};
+ const l=layoutFamily(root),[a,b,m,n,c]=l.cells;
+ assert.equal(l.columns,3);assert.equal(l.depth,2);
+ assert.equal(b.depth,c.depth);assert.equal(m.depth,n.depth);
+ assert.deepEqual([a.start,a.span,b.start,b.span,c.start,c.span],[0,3,0,2,2,1]);
+ const lines=familyConnector(a);assert.equal(lines.length,4);
+ assert.equal(lines[2].x1,100/3);assert.ok(Math.abs(lines[3].x1-250/3)<1e-9);
+ assert.equal(lines[2].y2,100);assert.equal(lines[3].y2,100);
+ assert.deepEqual(familyConnector(c),[]);
+ const single=layoutFamily({...leaf('Root'),children:[leaf('Only')]});assert.equal(single.columns,1);assert.equal(familyConnector(single.cells[0])[2].x1,50);
+});
