@@ -5,17 +5,17 @@ import type {Material,Result} from './typing-domain';
 
 export default function KnowledgeMap({m,results,ordinal,start}:{m:Material,results:Result[],ordinal:number,start:()=>void}){
  const plan=m.mindmap!,task=taskAt(plan,ordinal),nodes=visibleNodes(plan,ordinal),depth=task?.depth??0;
- const layout=useMemo(()=>layoutKnowledge(visibleNodes(plan,ordinal)),[plan,depth]);
+ const layout=useMemo(()=>layoutKnowledge(visibleNodes(plan,ordinal)),[m.id,m.source_sha256,depth]);
  const done=new Set(results.filter(r=>r.material_id===m.id&&m.passages[r.ordinal]===r.submitted_text).map(r=>r.ordinal));
  const viewport=useRef<HTMLDivElement>(null),world=useRef<SVGGElement>(null),begin=useRef<HTMLButtonElement>(null);
- const camera=useRef<Camera>({x:0,y:0,scale:1}),size=useRef<Size>({width:1,height:1}),manual=useRef(false),frame=useRef(0),motion=useRef(0),starting=useRef(false);
+ const camera=useRef<Camera>({x:0,y:0,scale:1}),size=useRef<Size>({width:1,height:1}),manual=useRef(false),motion=useRef(0),starting=useRef(false),startTimer=useRef<number|undefined>();
  const pointers=useRef(new Map<number,Point>()),previous=useRef<ReturnType<typeof measurePointers>>(null);
  const [percent,setPercent]=useState(100),[full,setFull]=useState(false),[details,setDetails]=useState(false);
  const current=nodes.find(n=>n.id===task?.nodeId),path=nodePath(plan,current?.id),active=layout.nodes.find(n=>n.id===task?.nodeId);
  const byId=new Map(layout.nodes.map(n=>[n.id,n]));
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  function paint(c:Camera){camera.current=c;world.current?.setAttribute('transform','translate('+c.x+' '+c.y+') scale('+c.scale+')');setPercent(Math.round(c.scale*100));}
- function cancel(){cancelAnimationFrame(frame.current);cancelAnimationFrame(motion.current);frame.current=0;motion.current=0;}
+ function cancel(){cancelAnimationFrame(motion.current);motion.current=0;}
  function move(c:Camera){cancel();paint(c);}
  function animate(to:Camera,duration=240,after?:()=>void){cancel();if(reduce()){paint(to);after?.();return;}const from=camera.current,t=performance.now();function tick(now:number){const p=Math.min(1,(now-t)/duration),e=1-Math.pow(1-p,3);paint({x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,scale:from.scale+(to.scale-from.scale)*e});if(p<1)motion.current=requestAnimationFrame(tick);else{motion.current=0;after?.();}}motion.current=requestAnimationFrame(tick);}
  function fit(animated=true){manual.current=false;const to=fitCamera(layout.bounds,size.current);if(animated)animate(to);else move(to);}
@@ -23,14 +23,15 @@ export default function KnowledgeMap({m,results,ordinal,start}:{m:Material,resul
  function focus(){manual.current=true;animate(focusCamera());}
  function minZoom(){return Math.min(.04,fitCamera(layout.bounds,size.current).scale);}
  function zoom(factor:number,p:Point={x:size.current.width/2,y:size.current.height/2}){manual.current=true;move(zoomCamera(camera.current,p,factor,minZoom()));}
- function beginTask(){if(!task||starting.current)return;starting.current=true;cancel();setFull(false);start();}
+ function beginTask(){if(!task||starting.current)return;starting.current=true;cancel();if(active&&!reduce()&&!matchMedia('(pointer:coarse)').matches){animate(focusCamera(),180);startTimer.current=window.setTimeout(()=>{setFull(false);start();},190);}else{setFull(false);start();}}
  function local(clientX:number,clientY:number){const r=viewport.current!.getBoundingClientRect();return {x:clientX-r.left,y:clientY-r.top};}
  function updatePointer(id:number,x:number,y:number){pointers.current.set(id,local(x,y));return measurePointers([...pointers.current.values()]);}
  useLayoutEffect(()=>{const el=viewport.current;if(!el)return;manual.current=false;const resize=()=>{const old=size.current,r=el.getBoundingClientRect();if(r.width<1||r.height<1)return;size.current={width:r.width,height:r.height};if(!manual.current)fit(false);else{const c=camera.current;move({...c,x:c.x+(r.width-old.width)/2,y:c.y+(r.height-old.height)/2});}};resize();const ro=new ResizeObserver(resize);ro.observe(el);return()=>{ro.disconnect();cancel();};},[layout]);
  useEffect(()=>{const el=viewport.current;if(!el)return;let gestureScale=1;const wheel=(e:WheelEvent)=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?size.current.height:1);zoom(Math.exp(-Math.max(-300,Math.min(300,delta))*.002),local(e.clientX,e.clientY));};
  const gestureStart=(e:Event)=>{e.preventDefault();gestureScale=1;};const gestureChange=(e:Event)=>{e.preventDefault();const g=e as Event&{scale?:number,clientX?:number,clientY?:number};if(g.scale&&g.scale>0){zoom(g.scale/gestureScale,typeof g.clientX==='number'&&typeof g.clientY==='number'?local(g.clientX,g.clientY):undefined);gestureScale=g.scale;}};const gestureEnd=(e:Event)=>{e.preventDefault();gestureScale=1;};
  el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('gesturestart',gestureStart,{passive:false});el.addEventListener('gesturechange',gestureChange,{passive:false});el.addEventListener('gestureend',gestureEnd,{passive:false});return()=>{el.removeEventListener('wheel',wheel);el.removeEventListener('gesturestart',gestureStart);el.removeEventListener('gesturechange',gestureChange);el.removeEventListener('gestureend',gestureEnd);};},[layout]);
- useEffect(()=>{starting.current=false;setDetails(false);if(!matchMedia('(pointer:coarse)').matches)begin.current?.focus({preventScroll:true});},[task?.id]);
+ useEffect(()=>()=>window.clearTimeout(startTimer.current),[]);
+ useEffect(()=>{window.clearTimeout(startTimer.current);starting.current=false;setDetails(false);if(!matchMedia('(pointer:coarse)').matches)begin.current?.focus({preventScroll:true});},[task?.id]);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.repeat)return;const interactive=e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable=true]');if(interactive)return;if(e.key==='Escape'&&full){e.preventDefault();setFull(false);}else if(e.key.toLowerCase()==='f'){e.preventDefault();setFull(v=>!v);}else if(e.key==='0'){e.preventDefault();fit();}else if(e.key==='1'&&active){e.preventDefault();focus();}else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.2);}else if(e.key==='-'){e.preventDefault();zoom(1/1.2);}else if(e.code==='Space'&&task&&!(e.target instanceof HTMLElement&&e.target.closest('button,a'))){e.preventDefault();beginTask();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[layout,task?.id,full]);
  function endPointer(id:number){pointers.current.delete(id);previous.current=measurePointers([...pointers.current.values()]);if(!pointers.current.size)viewport.current?.classList.remove('dragging');}
  return <div className={'knowledge-map knowledge-canvas-map'+(full?' knowledge-full':'')}>
