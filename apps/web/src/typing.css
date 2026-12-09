@@ -78,3 +78,12 @@ html[data-keyboard-open=true] .practice-context .study-diagrams{max-height:16vh}
 .typing-meter.typing-simulation progress{accent-color:#38bdf8}
 .course-simulation-meter{display:grid;gap:2px;min-width:0}
 .course-simulation-meter .simulation-coverage-note{font-size:10px;line-height:1.35;text-align:left}
+
+/* Interactive ML illustrations use bounded geometry; no network or external scripts. */
+.ml-demo{display:grid;gap:8px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:9px;padding:10px;margin:8px 0;background:var(--surface)}
+.ml-demo>.ml-plot{width:100%;max-height:240px;display:block}
+.ml-demo p{margin:0;font-size:13px;line-height:1.5}
+.ml-range{display:grid;gap:3px;min-width:0;font-size:12px}
+.ml-range input[type=range]{width:100%;min-width:0;accent-color:var(--accent);height:28px}
+.ml-range span{display:flex;justify-content:space-between;gap:6px}
+@media(max-width:700px){.ml-demo{padding:7px}.ml-demo>.ml-plot{max-height:200px}.ml-demo p{font-size:12px}}

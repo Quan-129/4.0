@@ -194,3 +194,25 @@ test('simulation progress reuses saved local positions, counts only unique compl
  assert.deepEqual(simulationStats(undefined,read),{completed:0,total:0,done:false});
  assert.equal(courseSimulationStats('IM1025',[6,7],data,read).eligibleDays,0);
 });
+
+import {mlPracticeSourceCounts,parseMLInteractive} from '../apps/web/src/review-domain.ts';
+import {svmDemo,lagrangeDemo,kernelDemo,slackDemo,pcaProjection,pcaVariance,reconstructionDemo} from '../apps/web/src/ml-interactive-domain.ts';
+test('CO3117 pilot validates all five days, source references and allowed interactive IDs',()=>{
+ const ids=['svm-margin','lagrange-line','kernel-map','pca-angle','pca-variance'];
+ for(let day=1;day<=5;day++){
+  const refs=Array.from({length:mlPracticeSourceCounts[day]},(_,i)=>i+1),q={id:'q',typeId:['svm-','lagrange-','kernel-','pca-purpose','reduce-'][day-1]+'test',title:'Q',round:1,totalRounds:1,refs,parts:[{label:'Câu hỏi',text:'Question'},{label:'Trả lời',text:'Answer'},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]},l={kind:'theory',title:'Lesson',intro:'Intro',refs,steps:[{title:'Step',text:'Text',interactive:ids[day-1]}]},pack={schema_version:'practice-compact-1.0',course:'CO3117',day,questions:[q],simulation:[l],simulationDiagrams:[{lesson:0,step:0,lessonTitle:'Lesson',stepTitle:'Step',diagrams:[{kind:'group',title:'Compare',items:['A','B']}]}]};
+  const p=parsePracticePack(pack);assert.equal(p.plan.simulation?.[0].steps[0].interactive,ids[day-1]);assert.equal(practiceCode('CO3117'),'CO3117_PRACTICE');assert.equal(practiceCourse('CO3117_PRACTICE'),'CO3117');assert.ok(compactPractice({course_code:'CO3117_PRACTICE',day_no:day,mindmap:p.plan}));assert.notEqual(practiceMap(p.plan,day,'CO3117').nodes[1].title,'Kiến thức khác');
+  assert.throws(()=>parsePracticePack({...pack,simulation:[{...l,steps:[{...l.steps[0],interactive:'unknown'}]}]}));
+  assert.throws(()=>parsePracticePack({...pack,questions:[{...q,refs:refs.slice(1)}]}));
+ }
+ assert.equal(practiceDay('CO3117',6),false);assert.equal(practiceDay('CO3117',0),false);assert.throws(()=>parseMLInteractive('svm-margin','SP1007',6));assert.throws(()=>parseMLInteractive('pca-angle','CO3117',1));
+});
+test('ML interactive arithmetic and limiting cases',()=>{
+ assert.equal(svmDemo(0).margin,2);assert.equal(svmDemo(2).feasible,false);assert.equal(svmDemo(-1).margin,1);
+ assert.deepEqual(lagrangeDemo(.5),{u:.5,v:.5,f:.5});assert.equal(lagrangeDemo(0).f,0);
+ assert.equal(kernelDemo(-2).score,3);assert.equal(kernelDemo(1).score,0);assert.equal(kernelDemo(0).score,-1);
+ assert.deepEqual(slackDemo(-.5,.2),{xi:1.5,penalty:.30000000000000004,status:'Sai lớp'});assert.equal(slackDemo(2,1).xi,0);
+ assert.ok(pcaProjection(35).variance>pcaProjection(125).variance);assert.ok(Math.abs(pcaProjection(0).variance-pcaProjection(180).variance)<1e-10);
+ assert.deepEqual(pcaVariance(2),{ratio:.9,error:1});assert.deepEqual(pcaVariance(3),{ratio:1,error:0});
+ assert.deepEqual(reconstructionDemo(0),{q:3,x:4,y:1,error:4});assert.ok(reconstructionDemo(Math.atan2(2,3)*180/Math.PI).error<1e-10);
+});

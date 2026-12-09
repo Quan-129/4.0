@@ -51,3 +51,6 @@ Shared compact practice supports IM1019 days 5–10 with distinct private key IM
 
 ### Course dashboard progress
 The homepage orders Mô phỏng, Luyện gõ, Trắc nghiệm. Simulation counts unique fully revealed lessons using the same existing account/material localStorage position, with imported-day coverage shown if not all supported days are imported. No progress reset, no schema change, and no assumption that imported lessons represent all unimported days. Simulation progress remains browser-local; typing and quiz retain their existing sync behavior. Compact practice uses Gõ vận dụng inside the day.
+
+### CO3117 pilot (days 01–05)
+The existing read-only reference course gains private compact practice CO3117_PRACTICE for days 1–5, with source counts 28/27/27/30/24. Existing notes and progress retained. Grouped tree returns after each question. Interactive simulation uses an allowlisted day-specific enum, client-side bounded SVG and sliders, no executable imported content. The SVM demo compares fixed separating thresholds; the PCA demo computes variance of actual centered points. All plots are illustrative, not training engines. Days 6–10 and the reference-only status remain unchanged; no new quiz bank. The dashboard displays simulation coverage on the CO3117 card. Import JSON once per day. No public course text in the repo.

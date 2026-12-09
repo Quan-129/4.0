@@ -24,11 +24,12 @@ const marketingGroups:Record<number,readonly (readonly [string,string])[]>={
  9:[['Tổng quan và đẩy–kéo','promotion-'],['Giao tiếp và AIDA','communication-'],['Quảng cáo','advertising-'],['Khuyến mãi','salespromo-'],['Giao tiếp bán hàng','selling-'],['Quan hệ công chúng','pr-']],
  10:[['Khái niệm nền tảng','foundation-'],['Môi trường và MIS','environment-'],['Hành vi mua','buyer-'],['STP và cạnh tranh','stp-'],['4P và tổng hợp','mix-']]
 };
+const mlGroups:Record<number,readonly (readonly [string,string])[]>={1:[['Hàm quyết định và hình học','svm-'],['Maximum Margin và ràng buộc','margin-']],2:[['Tối ưu có ràng buộc','lagrange-'],['Primal và KKT','primal-'],['Dual và dự đoán','dual-']],3:[['Ánh xạ và Kernel','kernel-'],['Soft Margin và KKT','soft-']],4:[['PCA: mục tiêu và hình chiếu','pca-purpose'],['Hình chiếu và chuẩn hóa','pca-projection'],['Centering và covariance','pca-center'],['Ma trận covariance','pca-covariance'],['Eigenvector và phương sai','pca-eigen'],['Tính chất và bẫy','pca-properties'],['Bài tính cơ bản','pca-calc']],5:[['Giảm chiều và tái tạo','reduce-'],['SVD và liên hệ PCA','svd-']]};
 export function practiceMap(plan:MindPlan,day:number,course='SP1007'):MindPlan{
  const questions=plan.practice??[],nodes:MindNode[]=[],tasks:MindTask[]=[];
  const root='practice:root';
  nodes.push({id:root,parent_id:null,order:0,title:practiceTitle(day,course)??plan.title,kind:'root',prepare:'',depth:1});
- const topics=course==='IM1019'?marketingGroups[day]:course==='SP1037'?thoughtGroups[day]:topicGroups[day];const groups=topics?topics.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
+ const topics=course==='CO3117'?mlGroups[day]:course==='IM1019'?marketingGroups[day]:course==='SP1037'?thoughtGroups[day]:topicGroups[day];const groups=topics?topics.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
  const assigned=new Set<string>();
  const allGroups=[...groups,{title:'Kiến thức khác',match:(_:PracticeQuestion)=>true}];
  allGroups.forEach((g,i)=>{const list=questions.filter(q=>!assigned.has(q.id)&&g.match(q));if(!list.length)return;const parent='practice:group:'+i;nodes.push({id:parent,parent_id:root,order:i,title:g.title,kind:'group',prepare:'',depth:2});
