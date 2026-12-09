@@ -16,11 +16,19 @@ const thoughtGroups:Record<number,readonly (readonly [string,string])[]>={
  9:[['Khái niệm, quan hệ và vai trò văn hóa','culture-'],['Bản sắc văn hóa','identity-'],['Xây dựng văn hóa mới','newculture-'],['Đạo đức là gốc và giáo dục','ethics-'],['Chuẩn mực đạo đức','standards-']],
  10:[['Nguyên tắc rèn luyện đạo đức','training-'],['Con người và giải phóng con người','human-'],['Vận dụng','apply-'],['Tổng ôn sáu chương','recap-']]
 };
+const marketingGroups:Record<number,readonly (readonly [string,string])[]>={
+ 5:[['Giá trị và mục đích mua','product-'],['Phân loại hàng tiêu dùng','consumer-'],['Thuộc tính sản phẩm','attribute-'],['Thương hiệu và bao bì','brand-'],['Nhóm và họ sản phẩm','mix-']],
+ 6:[['Sản phẩm mới và quy trình NPD','npd-'],['Vòng đời và chiến lược PLC','plc-'],['Thành công và thất bại','success-'],['Dị biệt hóa','difference-']],
+ 7:[['Giá, thị trường và quy trình','price-'],['Co giãn cầu','elasticity-'],['Chi phí và phương pháp định giá','cost-'],['Giá sản phẩm mới','launch-'],['Điều chỉnh giá','adjust-']],
+ 8:[['Vai trò kênh và trung gian','channel-'],['Cấu trúc kênh','structure-'],['Thiết kế và đánh giá','design-'],['Quản lý thành viên','manage-'],['Mâu thuẫn kênh','conflict-']],
+ 9:[['Tổng quan và đẩy–kéo','promotion-'],['Giao tiếp và AIDA','communication-'],['Quảng cáo','advertising-'],['Khuyến mãi','salespromo-'],['Giao tiếp bán hàng','selling-'],['Quan hệ công chúng','pr-']],
+ 10:[['Khái niệm nền tảng','foundation-'],['Môi trường và MIS','environment-'],['Hành vi mua','buyer-'],['STP và cạnh tranh','stp-'],['4P và tổng hợp','mix-']]
+};
 export function practiceMap(plan:MindPlan,day:number,course='SP1007'):MindPlan{
  const questions=plan.practice??[],nodes:MindNode[]=[],tasks:MindTask[]=[];
  const root='practice:root';
  nodes.push({id:root,parent_id:null,order:0,title:practiceTitle(day,course)??plan.title,kind:'root',prepare:'',depth:1});
- const topics=course==='SP1037'?thoughtGroups[day]:topicGroups[day];const groups=topics?topics.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
+ const topics=course==='IM1019'?marketingGroups[day]:course==='SP1037'?thoughtGroups[day]:topicGroups[day];const groups=topics?topics.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
  const assigned=new Set<string>();
  const allGroups=[...groups,{title:'Kiến thức khác',match:(_:PracticeQuestion)=>true}];
  allGroups.forEach((g,i)=>{const list=questions.filter(q=>!assigned.has(q.id)&&g.match(q));if(!list.length)return;const parent='practice:group:'+i;nodes.push({id:parent,parent_id:root,order:i,title:g.title,kind:'group',prepare:'',depth:2});

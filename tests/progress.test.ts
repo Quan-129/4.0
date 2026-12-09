@@ -163,5 +163,17 @@ test('SP1037 compact practice covers days 6–10 independently of law materials'
   const map=practiceMap(p.plan,day,'SP1037');assert.equal(map.nodes[0].title,practiceTitle(day,'SP1037'));assert.notEqual(map.nodes[1].title,'Kiến thức khác');assert.equal(map.tasks[0].start,0);assert.equal(map.tasks[0].end,4);assert.equal(practiceNodeDone(map,map.tasks[0].nodeId!,new Set([0,1,2,3])),true);
   assert.throws(()=>parsePracticePack({...pack,course:'SP1007'}));assert.throws(()=>parsePracticePack({...pack,day:5}));assert.throws(()=>parsePracticePack({...pack,simulation:[]}));assert.throws(()=>parsePracticePack({...pack,questions:[{...q,refs:refs.slice(1)}]}));assert.throws(()=>parsePracticePack({...pack,simulationDiagrams:[{...pack.simulationDiagrams[0],stepTitle:'Wrong'}]}));assert.throws(()=>parsePracticePack({...pack,schema_version:'practice-1.0'}));
  }
- assert.equal(practiceDay('IM1019',6),false);
+ assert.ok(practiceDay('IM1019',6));assert.equal(practiceDay('IM1019',4),false);assert.equal(practiceDay('IM1025',6),false);
+});
+
+import {marketingPracticeSourceCounts} from '../apps/web/src/review-domain.ts';
+test('IM1019 days 5–10 have separate keys, source counts, simulation and grouped maps',()=>{
+ for(const [day,prefix] of [[5,'product-'],[6,'npd-'],[7,'cost-'],[8,'channel-'],[9,'promotion-'],[10,'mix-']] as const){
+  const refs=Array.from({length:marketingPracticeSourceCounts[day]},(_,i)=>i+1),q={id:'q',typeId:prefix+'example',title:'Q',round:1,totalRounds:1,refs,parts:[{label:'Câu hỏi',text:'Question'},{label:'Trả lời',text:'Answer',diagrams:[{kind:'group',title:'Compare',items:['A','B']}]},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]},l={kind:'exercise',title:'Lesson',intro:'Intro',refs,steps:[{title:'Step',text:'Text'}]},pack={schema_version:'practice-compact-1.0',course:'IM1019',day,questions:[q],simulation:[l],simulationDiagrams:[{lesson:0,step:0,lessonTitle:'Lesson',stepTitle:'Step',diagrams:[{kind:'group',title:'Compare',items:['A','B']}]}]};
+  assert.ok(practiceDay('IM1019',day));assert.equal(practiceCode('IM1019'),'IM1019_PRACTICE');assert.equal(practiceCourse('IM1019_PRACTICE'),'IM1019');
+  const p=parsePracticePack(pack);assert.equal(p.passages.length,4);assert.equal(p.plan.title,practiceTitle(day,'IM1019')+' · Gõ vận dụng');assert.equal(practiceSourceCount(day,'IM1019'),refs.length);assert.ok(compactPractice({day_no:day,course_code:practiceCode('IM1019'),mindmap:p.plan}));assert.equal(practiceFileName(day,'IM1019'),'IM1019_NGAY_'+String(day).padStart(2,'0')+'_GO_VAN_DUNG_IMPORT.json');
+  const map=practiceMap(p.plan,day,'IM1019');assert.equal(map.nodes[0].title,practiceTitle(day,'IM1019'));assert.notEqual(map.nodes[1].title,'Kiến thức khác');assert.deepEqual([map.tasks[0].start,map.tasks[0].end],[0,4]);assert.equal(practiceNodeDone(map,map.tasks[0].nodeId!,new Set([0,1,2])),false);assert.equal(practiceNodeDone(map,map.tasks[0].nodeId!,new Set([0,1,2,3])),true);
+  assert.throws(()=>parsePracticePack({...pack,course:'SP1007'}));assert.throws(()=>parsePracticePack({...pack,day:4}));assert.throws(()=>parsePracticePack({...pack,simulation:[]}));assert.throws(()=>parsePracticePack({...pack,questions:[{...q,refs:refs.slice(1)}]}));assert.throws(()=>parsePracticePack({...pack,simulationDiagrams:[{...pack.simulationDiagrams[0],stepTitle:'Wrong'}]}));assert.throws(()=>parsePracticePack({...pack,schema_version:'practice-1.0'}));
+ }
+ assert.equal(practiceDay('IM1019',11),false);assert.equal(practiceDay('IM1025',5),false);assert.equal(practiceDay('SP1007',5),false);assert.equal(practiceDay('SP1037',5),false);
 });
