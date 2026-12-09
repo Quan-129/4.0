@@ -57,3 +57,6 @@ The existing read-only reference course gains private compact practice CO3117_PR
 
 ### CO3117 inline formula rendering
 Use a conservative, allowlisted tokenizer and native MathML (no external assets or imported HTML). Present recognized equations, fractions, powers, matrix notation and Greek symbols in simulation text, diagrams, question context and typing target. Source strings, material hashes, result ordinals and exact matching remain unchanged. Tab or its on-screen button fills the rest of a recognized formula, then ordinary whitespace, using existing assisted-character accounting. Unrecognized notation remains visible as source; other subjects use the existing display.
+
+### CO3117 days 06–10
+Extend CO3117_PRACTICE to all ten days; source counts 26/23/21/48/49. Add Fisher LDA, bootstrap, committee error, majority probability, AdaBoost, Bayes, softmax, entropy, HMM paths and CRF demonstrations. Same MathML/Tab renderer; expand probability notation and Greek symbols. Existing days 1–5 data hashes and progress unchanged. Import the five new JSONs separately; no new quiz bank.

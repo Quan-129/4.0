@@ -205,7 +205,7 @@ test('CO3117 pilot validates all five days, source references and allowed intera
   assert.throws(()=>parsePracticePack({...pack,simulation:[{...l,steps:[{...l.steps[0],interactive:'unknown'}]}]}));
   assert.throws(()=>parsePracticePack({...pack,questions:[{...q,refs:refs.slice(1)}]}));
  }
- assert.equal(practiceDay('CO3117',6),false);assert.equal(practiceDay('CO3117',0),false);assert.throws(()=>parseMLInteractive('svm-margin','SP1007',6));assert.throws(()=>parseMLInteractive('pca-angle','CO3117',1));
+ assert.ok(practiceDay('CO3117',6));assert.equal(practiceDay('CO3117',11),false);assert.equal(practiceDay('CO3117',0),false);assert.throws(()=>parseMLInteractive('svm-margin','SP1007',6));assert.throws(()=>parseMLInteractive('pca-angle','CO3117',1));
 });
 test('ML interactive arithmetic and limiting cases',()=>{
  assert.equal(svmDemo(0).margin,2);assert.equal(svmDemo(2).feasible,false);assert.equal(svmDemo(-1).margin,1);
@@ -236,4 +236,27 @@ test('CO3117 mathematical source spans preserve text and Tab fills an entire exa
  assert.equal(studyMathSpans('R=sum(lambda giữ)/sum(lambda)')[0]?.raw,'R=sum(lambda giữ)/sum(lambda)');
  const mixed='Độ dài d=2/sqrt(13)≈0.5547. Dữ liệu gốc.';
  const cs=Array.from(mixed),ranges=studyMathSpans(mixed);for(const s of ranges)assert.equal(cs.slice(s.start,s.end).join(''),s.raw);
+});
+
+import {ldaProjection,bootstrapDemo,committeeError,majorityProb,adaAlpha,adaWeights,weightedVote,bayesPosterior,softmaxDemo,binaryEntropy,hmmPaths,crfScores} from '../apps/web/src/ml-interactive-domain.ts';
+test('CO3117 days 6–10 accept per-day interactive diagrams and source coverage',()=>{
+ for(const [day,id,prefix] of [[6,'lda-angle','lda-purpose'],[7,'bootstrap-draw','bootstrap-'],[8,'adaboost-alpha','boost-'],[9,'bayes-posterior','bayes-'],[10,'hmm-paths','hmm-']] as const){
+  const refs=Array.from({length:mlPracticeSourceCounts[day]},(_,i)=>i+1),q={id:'q',typeId:prefix+'x',title:'Q',round:1,totalRounds:1,refs,parts:[{label:'Câu hỏi',text:'Question'},{label:'Trả lời',text:'Answer'},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]},l={kind:'theory',title:'Lesson',intro:'Intro',refs,steps:[{title:'Step',text:'Text',interactive:id}]};
+  const pack={schema_version:'practice-compact-1.0',course:'CO3117',day,questions:[q],simulation:[l]};
+  assert.ok(practiceDay('CO3117',day));const p=parsePracticePack(pack);assert.equal(p.plan.simulation?.[0].steps[0].interactive,id);assert.ok(compactPractice({course_code:'CO3117_PRACTICE',day_no:day,mindmap:p.plan}));assert.notEqual(practiceMap(p.plan,day,'CO3117').nodes[1].title,'Kiến thức khác');assert.throws(()=>parsePracticePack({...pack,simulation:[{...l,steps:[{...l.steps[0],interactive:'svm-margin'}]}]}));
+ }
+});
+test('ML final interactive arithmetic matches source examples',()=>{
+ const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8);
+ assert.ok(ldaProjection(45).ratio>ldaProjection(135).ratio);
+ const b=bootstrapDemo(5,[0,1,1,3,4]);assert.equal(b.unique,4);assert.deepEqual(b.oob,[3]);near(b.p0,.32768);
+ near(committeeError(5,0),.2);near(committeeError(5,1),1);near(majorityProb(3,.6),.648);near(majorityProb(7,.6),.710208);
+ near(adaAlpha(.25),Math.log(3));const w=adaWeights([.25,.25,.25,.25],[true,false,false,false])!;near(w.weights[0],.5);near(w.weights[1],1/6);assert.equal(adaWeights([1],[true]),null);
+ near(weightedVote([2,.4,.5],[1,-1,-1]),1.1);near(bayesPosterior(.3,.8,.05).posterior,.24/.275);near(softmaxDemo([.4,-.4])[0],1/(1+Math.exp(-.8)));
+ near(binaryEntropy(.5),Math.log(2));near(binaryEntropy(0),0);const h=hmmPaths(.5,.8);near(h.total,.2314);near(h.best.value,.105);assert.equal(h.best.label,'1→1');const c=crfScores(-.5);assert.deepEqual(c.scores,[0,.5,-.5,1]);near(c.probs.reduce((s,x)=>s+x,0),1);
+});
+test('math renderer recognizes probability notation and new Greek variables',()=>{
+ for(const raw of ['P(y|x)=P(x|y)*P(y)/P(x)','alpha=ln((1-epsilon)/epsilon)','H=-sum(p(y)*ln(p(y)))','E_COM=E_AV/M','delta_t(j)=b_j(O_t)*max(delta_1(i)*a_ij)']){
+  assert.ok(parseStudyFormula(raw),raw);assert.equal(studyMathSpans(raw)[0]?.raw,raw);
+ }
 });

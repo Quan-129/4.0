@@ -1,21 +1,21 @@
 import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
 export const REVIEW_CODE='SP1007_REVIEW';
 export const reviewDay=(course:string,day:number)=>course==='SP1007'&&day===6;
-export const practiceDay=(course:string,day:number)=>Number.isInteger(day)&&day<=10&&(course==='CO3117'?day>=1&&day<=5:course==='IM1019'?day>=5:(course==='SP1007'||course==='SP1037')&&day>=6);
+export const practiceDay=(course:string,day:number)=>Number.isInteger(day)&&day<=10&&(course==='CO3117'?day>=1:course==='IM1019'?day>=5:(course==='SP1007'||course==='SP1037')&&day>=6);
 export const practiceSourceCounts:Record<number,number>={6:78,7:69,8:101,9:58,10:62};
 export const practiceTitles:Record<number,string>={6:'Thừa kế',7:'Pháp luật lao động',8:'Chấm dứt HĐLĐ & quyền lợi lao động',9:'Sở hữu trí tuệ',10:'Quyền con người & phòng chống tham nhũng'};
 export const thoughtPracticeSourceCounts:Record<number,number>={6:37,7:41,8:42,9:40,10:44};
 export const thoughtPracticeTitles:Record<number,string>={6:'Đảng Cộng sản Việt Nam',7:'Nhà nước của dân, do dân, vì dân',8:'Đại đoàn kết toàn dân tộc và đoàn kết quốc tế',9:'Văn hóa và đạo đức cách mạng',10:'Con người, rèn luyện đạo đức và tổng ôn'};
 export const marketingPracticeSourceCounts:Record<number,number>={5:51,6:52,7:57,8:51,9:53,10:56};
 export const marketingPracticeTitles:Record<number,string>={5:'Sản phẩm, thương hiệu và bao bì',6:'Sản phẩm mới, NPD, PLC và dị biệt hóa',7:'Định giá và bài tập tính toán',8:'Phân phối và quản trị kênh',9:'Truyền thông Marketing',10:'Tổng ôn và vận dụng STP – 4P'};
-export const mlPracticeSourceCounts:Record<number,number>={1:28,2:27,3:27,4:30,5:24};
-export const mlPracticeTitles:Record<number,string>={1:'SVM tuyến tính',2:'Lagrange, Dual và KKT',3:'Kernel và Soft Margin',4:'PCA và eigenvector',5:'PCA giảm chiều và SVD'};
+export const mlPracticeSourceCounts:Record<number,number>={1:28,2:27,3:27,4:30,5:24,6:26,7:23,8:21,9:48,10:49};
+export const mlPracticeTitles:Record<number,string>={1:'SVM tuyến tính',2:'Lagrange, Dual và KKT',3:'Kernel và Soft Margin',4:'PCA và eigenvector',5:'PCA giảm chiều và SVD',6:'Fisher LDA',7:'Ensemble và Bagging',8:'Boosting và AdaBoost',9:'Bayesian Network, Naive Bayes và Logistic',10:'Maximum Entropy, HMM, CRF và tổng ôn'};
 export const practiceTitle=(day:number,course='SP1007')=>(course==='CO3117'?mlPracticeTitles:course==='IM1019'?marketingPracticeTitles:course==='SP1037'?thoughtPracticeTitles:practiceTitles)[day];
 export const practiceSourceCount=(day:number,course='SP1007')=>(course==='CO3117'?mlPracticeSourceCounts:course==='IM1019'?marketingPracticeSourceCounts:course==='SP1037'?thoughtPracticeSourceCounts:practiceSourceCounts)[day];
 export const practiceFileName=(day:number,course='SP1007')=>course==='SP1007'&&day===6?'SP1007_NGAY_06_GO_VAN_DUNG_19_CAU_IMPORT.json':course+'_NGAY_'+String(day).padStart(2,'0')+'_GO_VAN_DUNG_IMPORT.json';
 export const practiceCode=(course:string)=>course==='CO3117'?'CO3117_PRACTICE':course==='IM1019'?'IM1019_PRACTICE':course==='SP1037'?'SP1037_PRACTICE':'SP1007_PRACTICE';
 export const practiceCourse=(materialCode?:string)=>materialCode==='CO3117_PRACTICE'?'CO3117':materialCode==='IM1019_PRACTICE'?'IM1019':materialCode==='SP1037_PRACTICE'?'SP1037':'SP1007';
-export const mlInteractiveByDay={1:['svm-margin'],2:['lagrange-line'],3:['kernel-map','soft-slack'],4:['pca-angle'],5:['pca-variance','pca-reconstruction']} as const;
+export const mlInteractiveByDay={1:['svm-margin'],2:['lagrange-line'],3:['kernel-map','soft-slack'],4:['pca-angle'],5:['pca-variance','pca-reconstruction'],6:['lda-angle'],7:['bootstrap-draw','ensemble-correlation','majority-prob'],8:['adaboost-alpha','adaboost-weights','weighted-vote'],9:['bayes-posterior','logistic-scores'],10:['entropy-binary','logistic-scores','hmm-paths','crf-scores']} as const;
 export type MLInteractive=typeof mlInteractiveByDay[keyof typeof mlInteractiveByDay][number];
 export function parseMLInteractive(v:unknown,course:string,day:number):MLInteractive{
  const allowed=mlInteractiveByDay[day as keyof typeof mlInteractiveByDay] as readonly string[]|undefined;
@@ -61,7 +61,7 @@ export function isCompactPracticePack(value:unknown){return (value as {schema_ve
 export type PracticeQuestion={id:string,typeId:string,title:string,round:number,totalRounds:number,refs:number[],start:number,end:number,labels:string[],diagrams?:StudyDiagram[][]};
 export function isPracticePack(value:unknown){return isCompactPracticePack(value)||(value as {schema_version?:unknown}|null)?.schema_version==='practice-1.0';}
 export function parsePracticePack(value:unknown){
- const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||typeof p.course!=='string'||typeof p.day!=='number'||!practiceDay(p.course,p.day)||(!compact&&(p.course!=='SP1007'||p.day!==6)))throw Error('Chọn gói Gõ vận dụng đúng môn và ngày: SP1007/SP1037 (06–10), IM1019 (05–10), CO3117 (01–05)');const day=p.day,course=p.course,sourceCount=practiceSourceCount(day,course),legacyDay6=course==='SP1007'&&day===6,needsSimulation=!legacyDay6;const sourceRefs=(v:unknown)=>arr(v,sourceCount).map(x=>num(x,1,sourceCount));
+ const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||typeof p.course!=='string'||typeof p.day!=='number'||!practiceDay(p.course,p.day)||(!compact&&(p.course!=='SP1007'||p.day!==6)))throw Error('Chọn gói Gõ vận dụng đúng môn và ngày: SP1007/SP1037 (06–10), IM1019 (05–10), CO3117 (01–10)');const day=p.day,course=p.course,sourceCount=practiceSourceCount(day,course),legacyDay6=course==='SP1007'&&day===6,needsSimulation=!legacyDay6;const sourceRefs=(v:unknown)=>arr(v,sourceCount).map(x=>num(x,1,sourceCount));
  const base=compact?undefined:parseReviewPack(p.base),passages:string[]=[],questions:PracticeQuestion[]=[],ids=new Set<string>(),texts=new Set<string>(),groups=new Map<string,PracticeQuestion[]>();
  for(const x of arr(p.questions,60)){
   const q=obj(x),id=str(q.id,100),typeId=str(q.typeId,100),title=str(q.title,200),round=num(q.round,1,compact?1:3),totalRounds=num(q.totalRounds,compact?1:2,compact?1:3),source=sourceRefs(q.refs),start=passages.length;
