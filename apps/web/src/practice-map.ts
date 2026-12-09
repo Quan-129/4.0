@@ -1,5 +1,5 @@
 import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
-import {practiceTitles,type PracticeQuestion} from './review-domain';
+import {practiceTitles,type PracticeQuestion} from './review-domain.ts';
 const inheritance=[
  ['Mở thừa kế & tài sản',['mo-thua-ke','nguoi-nhan','tai-san','di-san-rong']],
  ['Người hưởng & thế vị',['hang-thua-ke','hon-nhan','moc-chet','chia-the-vi','chia-theo-luat']],
