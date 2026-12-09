@@ -31,22 +31,32 @@ export function parseReviewPack(value:unknown){
 export function isReviewPack(value:unknown){return (value as {schema_version?:unknown}|null)?.schema_version==='review-1.0';}
 
 export const PRACTICE_CODE='SP1007_PRACTICE';
-export type PracticeQuestion={id:string,typeId:string,title:string,round:number,totalRounds:number,refs:number[],start:number,end:number,labels:string[]};
-export function isPracticePack(value:unknown){return (value as {schema_version?:unknown}|null)?.schema_version==='practice-1.0';}
+export type DiagramNode={name:string,note:string,dead:boolean,children:DiagramNode[]};
+export type StudyDiagram={kind:'flow'|'group',title:string,items:string[]}|{kind:'tree',title:string,root:DiagramNode}|{kind:'split',title:string,values:[string,number][]};
+export type SimulationDiagram={lesson:number,step:number,lessonTitle:string,stepTitle:string,diagrams:StudyDiagram[]};
+function diagramNode(v:unknown,depth=0):DiagramNode{if(depth>4)throw Error('Sơ đồ gia đình quá sâu');const n=obj(v);if(typeof n.dead!=='boolean')throw Error('Sai trạng thái sơ đồ');return {name:str(n.name,160),note:n.note===''?'':str(n.note,300),dead:n.dead,children:arr(n.children,12,0).map(x=>diagramNode(x,depth+1))};}
+function diagrams(v:unknown):StudyDiagram[]{if(v===undefined)return [];return arr(v,5,0).map(x=>{const d=obj(x),title=str(d.title,200);if(d.kind==='flow'||d.kind==='group')return {kind:d.kind,title,items:arr(d.items,16).map(t=>str(t,500))};if(d.kind==='tree')return {kind:'tree',title,root:diagramNode(d.root)};if(d.kind==='split'){const values=arr(d.values,16).map(x=>{const a=arr(x,2,2),n=a[1];if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>1e12)throw Error('Sai giá trị sơ đồ');return [str(a[0],160),n] as [string,number];});if(!values.some(v=>v[1]>0))throw Error('Sơ đồ không có tổng dương');return {kind:'split',title,values};}throw Error('Sai loại sơ đồ');});}
+export function isCompactPracticePack(value:unknown){return (value as {schema_version?:unknown}|null)?.schema_version==='practice-compact-1.0';}
+export type PracticeQuestion={id:string,typeId:string,title:string,round:number,totalRounds:number,refs:number[],start:number,end:number,labels:string[],diagrams?:StudyDiagram[][]};
+export function isPracticePack(value:unknown){return isCompactPracticePack(value)||(value as {schema_version?:unknown}|null)?.schema_version==='practice-1.0';}
 export function parsePracticePack(value:unknown){
- const p=obj(value);if(p.schema_version!=='practice-1.0'||p.course!=='SP1007'||p.day!==6)throw Error('Chọn gói Gõ vận dụng SP1007 Ngày 06');
- const base=parseReviewPack(p.base),passages:string[]=[],questions:PracticeQuestion[]=[],ids=new Set<string>(),texts=new Set<string>(),groups=new Map<string,PracticeQuestion[]>();
+ const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||p.course!=='SP1007'||p.day!==6)throw Error('Chọn gói Gõ vận dụng SP1007 Ngày 06');
+ const base=compact?undefined:parseReviewPack(p.base),passages:string[]=[],questions:PracticeQuestion[]=[],ids=new Set<string>(),texts=new Set<string>(),groups=new Map<string,PracticeQuestion[]>();
  for(const x of arr(p.questions,60)){
-  const q=obj(x),id=str(q.id,100),typeId=str(q.typeId,100),title=str(q.title,200),round=num(q.round,1,3),totalRounds=num(q.totalRounds,2,3),source=refs(q.refs),start=passages.length;
+  const q=obj(x),id=str(q.id,100),typeId=str(q.typeId,100),title=str(q.title,200),round=num(q.round,1,compact?1:3),totalRounds=num(q.totalRounds,compact?1:2,compact?1:3),source=refs(q.refs),start=passages.length;
   if(ids.has(id)||questions.at(-1)?.typeId===typeId||new Set(source).size!==source.length)throw Error('Câu trùng hoặc dạng lặp liền nhau');ids.add(id);
-  const labels:string[]=[];for(const x of arr(q.parts,10,4)){const a=obj(x);labels.push(str(a.label,100));passages.push(str(a.text));}
+  const labels:string[]=[],visuals:StudyDiagram[][]=[];for(const x of arr(q.parts,10,4)){const a=obj(x);labels.push(str(a.label,100));passages.push(str(a.text));visuals.push(compact?diagrams(a.diagrams):[]);}
   if(labels[0]!=='Câu hỏi'||labels.at(-2)!=='Giải thích'||labels.at(-1)!=='Mẹo nhớ'||texts.has(passages[start]))throw Error('Sai thứ tự bước hoặc trùng đề');texts.add(passages[start]);
-  const item={id,typeId,title,round,totalRounds,refs:source,start,end:passages.length,labels};const group=groups.get(typeId)??[];if(round!==group.length+1||group.some(g=>g.title!==title||g.totalRounds!==totalRounds))throw Error('Sai số lần gặp');group.push(item);groups.set(typeId,group);questions.push(item);
+  const item={id,typeId,title,round,totalRounds,refs:source,start,end:passages.length,labels,...(compact?{diagrams:visuals}:{})};const group=groups.get(typeId)??[];if(round!==group.length+1||group.some(g=>g.title!==title||g.totalRounds!==totalRounds))throw Error('Sai số lần gặp');group.push(item);groups.set(typeId,group);questions.push(item);
  }
- if(questions.length!==43||groups.size!==19||[...groups.values()].some(g=>g.length!==g[0].totalRounds)||new Set(questions.flatMap(q=>q.refs)).size!==78||passages.length>200)throw Error('Thiếu dạng, câu hoặc nguồn');
- const plan:MindPlan={version:'1.0',title:'Thừa kế · Gõ vận dụng',nodes:[],tasks:[],originals:[],simulation:base.plan.simulation,practice:questions};
+ if(questions.length!==(compact?19:43)||groups.size!==19||[...groups.values()].some(g=>g.length!==g[0].totalRounds)||new Set(questions.flatMap(q=>q.refs)).size!==78||passages.length>200)throw Error('Thiếu dạng, câu hoặc nguồn');
+ const simulationDiagrams:SimulationDiagram[]=compact?arr(p.simulationDiagrams??[],113,0).map(x=>{const a=obj(x);return {lesson:num(a.lesson,0,24),step:num(a.step,0,49),lessonTitle:str(a.lessonTitle,200),stepTitle:str(a.stepTitle,200),diagrams:diagrams(a.diagrams)};}):[];
+ if(new Set(simulationDiagrams.map(x=>x.lesson+':'+x.step)).size!==simulationDiagrams.length)throw Error('Trùng sơ đồ mô phỏng');
+ const plan:MindPlan={version:'1.0',title:'Thừa kế · Gõ vận dụng',nodes:[],tasks:[],originals:[],...(base?{simulation:base.plan.simulation}:{}),practice:questions,...(compact?{simulationDiagrams}:{})};
  if(new TextEncoder().encode(JSON.stringify(plan)).length>190000||new TextEncoder().encode(JSON.stringify(passages)).length>190000)throw Error('Gói quá lớn');
  return {passages,plan};
 }
 export function practiceAt(questions:PracticeQuestion[],ordinal:number){return questions.find(q=>ordinal>=q.start&&ordinal<q.end);}
 export function practiceCompleted(q:PracticeQuestion,done:Set<number>){for(let i=q.start;i<q.end;i++)if(!done.has(i))return false;return true;}
+
+export function compactPractice<T extends {mindmap?:MindPlan|null}>(material:T|undefined){return material?.mindmap?.practice?.length===19&&material.mindmap.practice.every(q=>q.totalRounds===1)?material:undefined;}

@@ -4,7 +4,7 @@ import {cloud} from './cloud';
 import {newUuid,timeoutSignal} from './compat';
 import {dayKey,parseTypingBatch,typingStats,type Material,type Draft,type Result} from './typing-domain';
 import {mindmapCourse,mindmapCode,parseMindmapBatch,sha256Text,copiedOriginalResults} from './mindmap-domain';
-import {REVIEW_CODE,PRACTICE_CODE,reviewDay,parseReviewPack,parsePracticePack,isPracticePack} from './review-domain';
+import {REVIEW_CODE,PRACTICE_CODE,reviewDay,parseReviewPack,parsePracticePack,isPracticePack,compactPractice} from './review-domain';
 type Cache={materials:Material[],results:Result[],drafts:Draft[],pendingResults:Result[],pendingDrafts:Draft[],device:string};
 const blank=():Cache=>({materials:[],results:[],drafts:[],pendingResults:[],pendingDrafts:[],device:''});
 const resultKey=(r:Result)=>r.material_id+':'+r.ordinal;
@@ -55,7 +55,7 @@ export function useTypingStore(account:string){
  await update(c=>({...c,materials:merge(c.materials,[...remote,material!],m=>m.id)}));void sync();return material;
  }
  const byDay=Object.fromEntries(cache.materials.map(m=>[dayKey(m.course_code,m.day_no),m]));
- const stats=(course:string,day:number)=>typingStats((reviewDay(course,day)?byDay[dayKey(PRACTICE_CODE,day)]??byDay[dayKey(REVIEW_CODE,day)]:undefined)??(mindmapCourse(course)?byDay[dayKey(mindmapCode(course),day)]:undefined)??byDay[dayKey(course,day)],cache.results,cache.drafts);
+ const stats=(course:string,day:number)=>typingStats(reviewDay(course,day)?compactPractice(byDay[dayKey(PRACTICE_CODE,day)]):(mindmapCourse(course)?byDay[dayKey(mindmapCode(course),day)]:undefined)??byDay[dayKey(course,day)],cache.results,cache.drafts);
  return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,importBatch,importMindmap,importReview,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
 }
 export type TypingStore=ReturnType<typeof useTypingStore>;
