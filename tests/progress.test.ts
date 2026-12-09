@@ -98,3 +98,9 @@ test('review edition is restricted to SP1007 day 6 and rejects incomplete covera
 test('simulation reveals only current and earlier steps and keeps exercise outline',async()=>{const {readFileSync}=await import('node:fs');const s=readFileSync(new URL('../apps/web/src/SimulationStudy.tsx',import.meta.url),'utf8');assert.ok(s.includes('l.steps.slice(0,pos.step)'));assert.ok(s.includes('Sườn giải'));assert.ok(s.includes("e.code==='Space'"));});
 
 test('completed simulation lessons show green status in desktop and mobile navigation',async()=>{const {readFileSync}=await import('node:fs');const s=readFileSync(new URL('../apps/web/src/SimulationStudy.tsx',import.meta.url),'utf8'),css=readFileSync(new URL('../apps/web/src/typing.css',import.meta.url),'utf8');assert.ok(s.includes("className={pos.seen.includes(i)?'simulation-lesson-done':undefined}"));assert.ok(s.includes("pos.seen.includes(pos.lesson)?' simulation-lesson-done'"));assert.ok(css.includes('.simulation-list button.simulation-lesson-done{color:var(--good)'));assert.ok(css.includes('.simulation-list button.simulation-lesson-done[aria-current=step]'));});
+
+import {isPracticePack,parsePracticePack,practiceAt,practiceCompleted} from '../apps/web/src/review-domain.ts';
+test('practice question completion requires all stages and next ordinal changes question',()=>{
+ const q={id:'a',typeId:'a',title:'A',round:1,totalRounds:2,refs:[1],start:0,end:4,labels:['Câu hỏi','Trả lời','Giải thích','Mẹo nhớ']},r={...q,id:'b',typeId:'b',start:4,end:8};
+ assert.equal(practiceAt([q,r],3)?.id,'a');assert.equal(practiceAt([q,r],4)?.id,'b');assert.equal(practiceCompleted(q,new Set([0,1,2])),false);assert.equal(practiceCompleted(q,new Set([0,1,2,3])),true);assert.equal(isPracticePack({schema_version:'practice-1.0'}),true);assert.throws(()=>parsePracticePack({schema_version:'practice-1.0',course:'SP1007',day:5}));
+});
