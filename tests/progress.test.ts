@@ -117,7 +117,7 @@ test('family tree lays siblings at the same depth and routes connectors to each 
  assert.equal(b.depth,c.depth);assert.equal(m.depth,n.depth);
  assert.deepEqual([a.start,a.span,b.start,b.span,c.start,c.span],[0,3,0,2,2,1]);
  const lines=familyConnector(a);assert.equal(lines.length,4);
- assert.equal(lines[2].x1,100/3);assert.ok(Math.abs(lines[3].x1-250/3)<1e-9);
+ assert.ok(Math.abs(lines[2].x1-100/3)<1e-9);assert.ok(Math.abs(lines[3].x1-250/3)<1e-9);
  assert.equal(lines[2].y2,100);assert.equal(lines[3].y2,100);
  assert.deepEqual(familyConnector(c),[]);
  const single=layoutFamily({...leaf('Root'),children:[leaf('Only')]});assert.equal(single.columns,1);assert.equal(familyConnector(single.cells[0])[2].x1,50);
