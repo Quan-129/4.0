@@ -1,9 +1,9 @@
 import type {Material,Result} from './typing-domain';
-import type {SimLesson,ReviewRef} from './review-domain';
+import type {SimLesson,ReviewRef,PracticeQuestion} from './review-domain';
 export const MINDMAP_COURSE='SP1007_MAP';
 export type MindNode={id:string,parent_id:string|null,order:number,title:string,kind:string,prepare:string,depth:number};
 export type MindTask={id:string,kind:'node'|'level'|'day',depth:number,nodeId?:string,title:string,start:number,end:number};
-export type MindPlan={version:'1.0',title:string,nodes:MindNode[],tasks:MindTask[],originals:{ordinal:number,index:number,sha256:string}[],simulation?:SimLesson[],reviewRefs?:ReviewRef[]};
+export type MindPlan={version:'1.0',title:string,nodes:MindNode[],tasks:MindTask[],originals:{ordinal:number,index:number,sha256:string}[],simulation?:SimLesson[],reviewRefs?:ReviewRef[],practice?:PracticeQuestion[]};
 type Obj=Record<string,unknown>;
 const obj=(v:unknown):Obj=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Dữ liệu cây không hợp lệ');return v as Obj;};
 const arr=(v:unknown,max:number)=>{if(!Array.isArray(v)||!v.length||v.length>max)throw Error('Danh sách cây không hợp lệ');return v as unknown[];};
