@@ -1,16 +1,18 @@
 import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
 export const REVIEW_CODE='SP1007_REVIEW';
 export const reviewDay=(course:string,day:number)=>course==='SP1007'&&day===6;
-export const practiceDay=(course:string,day:number)=>(course==='SP1007'||course==='SP1037')&&Number.isInteger(day)&&day>=6&&day<=10;
+export const practiceDay=(course:string,day:number)=>Number.isInteger(day)&&day<=10&&(course==='IM1019'?day>=5:(course==='SP1007'||course==='SP1037')&&day>=6);
 export const practiceSourceCounts:Record<number,number>={6:78,7:69,8:101,9:58,10:62};
 export const practiceTitles:Record<number,string>={6:'Thừa kế',7:'Pháp luật lao động',8:'Chấm dứt HĐLĐ & quyền lợi lao động',9:'Sở hữu trí tuệ',10:'Quyền con người & phòng chống tham nhũng'};
 export const thoughtPracticeSourceCounts:Record<number,number>={6:37,7:41,8:42,9:40,10:44};
 export const thoughtPracticeTitles:Record<number,string>={6:'Đảng Cộng sản Việt Nam',7:'Nhà nước của dân, do dân, vì dân',8:'Đại đoàn kết toàn dân tộc và đoàn kết quốc tế',9:'Văn hóa và đạo đức cách mạng',10:'Con người, rèn luyện đạo đức và tổng ôn'};
-export const practiceTitle=(day:number,course='SP1007')=>(course==='SP1037'?thoughtPracticeTitles:practiceTitles)[day];
-export const practiceSourceCount=(day:number,course='SP1007')=>(course==='SP1037'?thoughtPracticeSourceCounts:practiceSourceCounts)[day];
+export const marketingPracticeSourceCounts:Record<number,number>={5:51,6:52,7:57,8:51,9:53,10:56};
+export const marketingPracticeTitles:Record<number,string>={5:'Sản phẩm, thương hiệu và bao bì',6:'Sản phẩm mới, NPD, PLC và dị biệt hóa',7:'Định giá và bài tập tính toán',8:'Phân phối và quản trị kênh',9:'Truyền thông Marketing',10:'Tổng ôn và vận dụng STP – 4P'};
+export const practiceTitle=(day:number,course='SP1007')=>(course==='IM1019'?marketingPracticeTitles:course==='SP1037'?thoughtPracticeTitles:practiceTitles)[day];
+export const practiceSourceCount=(day:number,course='SP1007')=>(course==='IM1019'?marketingPracticeSourceCounts:course==='SP1037'?thoughtPracticeSourceCounts:practiceSourceCounts)[day];
 export const practiceFileName=(day:number,course='SP1007')=>course==='SP1007'&&day===6?'SP1007_NGAY_06_GO_VAN_DUNG_19_CAU_IMPORT.json':course+'_NGAY_'+String(day).padStart(2,'0')+'_GO_VAN_DUNG_IMPORT.json';
-export const practiceCode=(course:string)=>course==='SP1037'?'SP1037_PRACTICE':'SP1007_PRACTICE';
-export const practiceCourse=(materialCode?:string)=>materialCode==='SP1037_PRACTICE'?'SP1037':'SP1007';
+export const practiceCode=(course:string)=>course==='IM1019'?'IM1019_PRACTICE':course==='SP1037'?'SP1037_PRACTICE':'SP1007_PRACTICE';
+export const practiceCourse=(materialCode?:string)=>materialCode==='IM1019_PRACTICE'?'IM1019':materialCode==='SP1037_PRACTICE'?'SP1037':'SP1007';
 export type SimStep={title:string,text:string,formula?:string,visual?:string[]};
 export type SimLesson={kind:'theory'|'exercise',title:string,intro:string,refs:number[],steps:SimStep[]};
 export type ReviewRef={nodeId:string,lesson:number,sourceRefs:number[]};
@@ -50,7 +52,7 @@ export function isCompactPracticePack(value:unknown){return (value as {schema_ve
 export type PracticeQuestion={id:string,typeId:string,title:string,round:number,totalRounds:number,refs:number[],start:number,end:number,labels:string[],diagrams?:StudyDiagram[][]};
 export function isPracticePack(value:unknown){return isCompactPracticePack(value)||(value as {schema_version?:unknown}|null)?.schema_version==='practice-1.0';}
 export function parsePracticePack(value:unknown){
- const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||typeof p.course!=='string'||typeof p.day!=='number'||!practiceDay(p.course,p.day)||(!compact&&(p.course!=='SP1007'||p.day!==6)))throw Error('Chọn gói Gõ vận dụng SP1007 hoặc SP1037 Ngày 06–10');const day=p.day,course=p.course,sourceCount=practiceSourceCount(day,course),legacyDay6=course==='SP1007'&&day===6,needsSimulation=!legacyDay6;const sourceRefs=(v:unknown)=>arr(v,sourceCount).map(x=>num(x,1,sourceCount));
+ const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||typeof p.course!=='string'||typeof p.day!=='number'||!practiceDay(p.course,p.day)||(!compact&&(p.course!=='SP1007'||p.day!==6)))throw Error('Chọn gói Gõ vận dụng đúng môn và ngày: SP1007/SP1037 (06–10), IM1019 (05–10)');const day=p.day,course=p.course,sourceCount=practiceSourceCount(day,course),legacyDay6=course==='SP1007'&&day===6,needsSimulation=!legacyDay6;const sourceRefs=(v:unknown)=>arr(v,sourceCount).map(x=>num(x,1,sourceCount));
  const base=compact?undefined:parseReviewPack(p.base),passages:string[]=[],questions:PracticeQuestion[]=[],ids=new Set<string>(),texts=new Set<string>(),groups=new Map<string,PracticeQuestion[]>();
  for(const x of arr(p.questions,60)){
   const q=obj(x),id=str(q.id,100),typeId=str(q.typeId,100),title=str(q.title,200),round=num(q.round,1,compact?1:3),totalRounds=num(q.totalRounds,compact?1:2,compact?1:3),source=sourceRefs(q.refs),start=passages.length;

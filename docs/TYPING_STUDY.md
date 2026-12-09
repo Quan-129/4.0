@@ -45,3 +45,6 @@ The same private import and shared map/diagram renderer supports SP1007 days 6�
 
 ### SP1037 (Tư tưởng Hồ Chí Minh), days 06–10
 Same compact practice schema and renderer, independent private material key SP1037_PRACTICE, day-specific source counts 37/41/42/40/44. Both course and day checked before import. Simulation is required, including day 6, with validated step overlays. The grouped knowledge map uses topic prefixes for the thought course, each leaf maps to a single question and returns to the tree after completion. No extra typing or deletion of earlier materials. SP1007 parsing and stored hashes stay unchanged. Each private JSON is imported once per day; the public repository contains no private study content.
+
+### IM1019 (Tiếp thị căn bản), days 05–10
+Shared compact practice supports IM1019 days 5–10 with distinct private key IM1019_PRACTICE and day-specific source counts 51/52/57/51/53/56. Topic groups cover product, NPD/PLC, price, channels, promotion and integrated review. Import checks course and day; simulation required. No additional typing tasks, no public study content, no change to existing SP1007/SP1037 materials or hashes. Each new JSON is imported once for its day.
