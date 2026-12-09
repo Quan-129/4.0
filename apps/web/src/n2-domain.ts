@@ -40,3 +40,18 @@ export function revealOrder(text:string,random=Math.random){const a=Array.from(t
 export function masked(text:string,order:number[],initial:number,elapsed:number,interval:number){const shown=new Set(order.slice(0,Math.min(order.length,Math.ceil(order.length*initial/100)+Math.floor(elapsed/interval))));return Array.from(text.normalize('NFC')).map((c,i)=>/\s/u.test(c)||shown.has(i)?c:'＿').join('');}
 export function prefix(a:string,b:string){const x=Array.from(a.normalize('NFC')),y=Array.from(b.normalize('NFC'));let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;return i;}
 export const typingText=(parts:Part[])=>parts.map(p=>p.text).join(' ').normalize('NFC');
+
+export const N2_DAY_TOTALS:Record<N2Course,readonly number[]>={vocab:[20,20,20,20,20,20,20],kanji:[43,30,30,40,31,31,34],grammar:[4,4,4,4,27,4,5]};
+export type N2DayProgress={items:number;sim:number;typed:number;shot:number;imported:boolean;done:boolean};
+export function n2DayProgress(course:N2Course,day:number,digest:string|undefined,keys:Iterable<string>,actualCount?:number):N2DayProgress{
+ const items=actualCount??N2_DAY_TOTALS[course][day-1],ns='official-'+(digest??'v1')+':';let sim=0,typed=0,shot=0;
+ if(digest!==undefined)for(const key of new Set(keys)){
+  if(!key.startsWith(ns))continue;
+  const tail=key.slice(ns.length);
+  if(/^sim:[A-Za-z0-9_-]{1,60}$/.test(tail))sim++;
+  else if(/^type:[A-Za-z0-9_-]{1,60}:[0-3]$/.test(tail))typed++;
+  else if(/^hit:[A-Za-z0-9_-]{1,60}:(forward|reverse):[1-3]$/.test(tail))shot++;
+ }
+ sim=Math.min(items,sim);typed=Math.min(items*4,typed);shot=Math.min(items*6,shot);
+ return {items,sim,typed,shot,imported:digest!==undefined,done:digest!==undefined&&sim===items&&typed===items*4&&shot===items*6};
+}
