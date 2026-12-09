@@ -48,3 +48,6 @@ Same compact practice schema and renderer, independent private material key SP10
 
 ### IM1019 (Tiếp thị căn bản), days 05–10
 Shared compact practice supports IM1019 days 5–10 with distinct private key IM1019_PRACTICE and day-specific source counts 51/52/57/51/53/56. Topic groups cover product, NPD/PLC, price, channels, promotion and integrated review. Import checks course and day; simulation required. No additional typing tasks, no public study content, no change to existing SP1007/SP1037 materials or hashes. Each new JSON is imported once for its day.
+
+### Course dashboard progress
+The homepage orders Mô phỏng, Luyện gõ, Trắc nghiệm. Simulation counts unique fully revealed lessons using the same existing account/material localStorage position, with imported-day coverage shown if not all supported days are imported. No progress reset, no schema change, and no assumption that imported lessons represent all unimported days. Simulation progress remains browser-local; typing and quiz retain their existing sync behavior. Compact practice uses Gõ vận dụng inside the day.

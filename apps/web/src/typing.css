@@ -73,3 +73,8 @@ html[data-keyboard-open=true] .practice-question-grid{display:none}
  .study-split-table table{font-size:11px}
 }
 html[data-keyboard-open=true] .practice-context .study-diagrams{max-height:16vh}
+
+/* Course dashboard: simulation, typing, quiz in learning order. */
+.typing-meter.typing-simulation progress{accent-color:#38bdf8}
+.course-simulation-meter{display:grid;gap:2px;min-width:0}
+.course-simulation-meter .simulation-coverage-note{font-size:10px;line-height:1.35;text-align:left}

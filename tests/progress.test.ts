@@ -177,3 +177,20 @@ test('IM1019 days 5–10 have separate keys, source counts, simulation and group
  }
  assert.equal(practiceDay('IM1019',11),false);assert.equal(practiceDay('IM1025',5),false);assert.equal(practiceDay('SP1007',5),false);assert.equal(practiceDay('SP1037',5),false);
 });
+
+import {simulationKey,readSimulationPosition,parseSimulationPosition,simulationMaterial,simulationStats,courseSimulationStats} from '../apps/web/src/simulation-progress.ts';
+test('simulation progress reuses saved local positions, counts only unique completed lessons, and keeps course isolation',()=>{
+ const make=(code:string,day:number,id:string,steps:number[])=>({id,user_id:'user',course_code:code,day_no:day,passages:[],source_sha256:'',mindmap:{version:'1.0',title:'T',nodes:[],tasks:[],originals:[],simulation:steps.map((n,i)=>({kind:'theory' as const,title:'L'+i,intro:'Intro',refs:[1],steps:Array.from({length:n},()=>({title:'Step',text:'Text'}))}))}});
+ const legacy=make('SP1007_REVIEW',6,'legacy',[3,4]),compact=make('SP1007_PRACTICE',6,'compact',[2]),thought=make('SP1037_PRACTICE',6,'thought',[1,2,3]),marketing=make('IM1019_PRACTICE',5,'marketing',[2]);
+ const data=Object.fromEntries([legacy,compact,thought,marketing].map(m=>[m.course_code+':'+m.day_no,m]));
+ const stored:Record<string,string>={[simulationKey(legacy)]:JSON.stringify({lesson:1,step:2,seen:[0,0,-1,99]}),[simulationKey(thought)]:JSON.stringify({lesson:2,step:1,seen:[0,1]})};
+ const read=(m:Parameters<typeof readSimulationPosition>[0])=>readSimulationPosition(m,{getItem:key=>stored[key]??null});
+ assert.deepEqual(read(legacy),{lesson:1,step:2,seen:[0]});
+ assert.deepEqual(parseSimulationPosition({lesson:99,step:99,seen:[0,0,2,-1,'1']},[3,4]),{lesson:0,step:0,seen:[0]});
+ assert.equal(simulationMaterial('SP1007',6,data)?.id,'legacy');assert.equal(simulationMaterial('SP1037',6,data)?.id,'thought');assert.equal(simulationMaterial('IM1019',5,data)?.id,'marketing');
+ assert.deepEqual(courseSimulationStats('SP1007',[5,6,7,7,8],data,read),{completed:1,total:2,availableDays:1,completedDays:0,eligibleDays:3});
+ assert.deepEqual(courseSimulationStats('SP1037',[6,7],data,read),{completed:2,total:3,availableDays:1,completedDays:0,eligibleDays:2});
+ assert.deepEqual(simulationStats(marketing,read),{completed:0,total:1,done:false});
+ assert.deepEqual(simulationStats(undefined,read),{completed:0,total:0,done:false});
+ assert.equal(courseSimulationStats('IM1025',[6,7],data,read).eligibleDays,0);
+});
