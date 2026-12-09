@@ -1,5 +1,5 @@
 import {useEffect,useState,useRef} from 'react';
-import type {SimLesson,SimulationDiagram} from './review-domain';
+import {practiceTitles,type SimLesson,type SimulationDiagram} from './review-domain';
 import StudyDiagrams from './StudyDiagrams';
 import type {Material} from './typing-domain';
 type Saved={lesson:number,step:number,seen:number[]};
@@ -14,7 +14,7 @@ export default function SimulationStudy({material,exit,openReview,diagramOverrid
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(pos));}catch{}},[key,pos]);
  useEffect(()=>{if(pos.step===0)board.current?.scrollTo({top:0});else last.current?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},[pos.lesson,pos.step]);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,button,a,[contenteditable=true]'))return;if(e.code==='Space'||e.key==='ArrowRight'){e.preventDefault();next();}else if(e.key==='ArrowLeft'){e.preventDefault();prev();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[lessons]);
- return <section className="simulation-study"><div className="study-heading"><button onClick={exit} aria-label="Quay lại ngày học">←</button><h1>Mô phỏng · {material.day_no===7?'Pháp luật lao động':'Thừa kế'}</h1><button className="quiet" onClick={openReview}>Gõ để nhớ →</button></div>
+ return <section className="simulation-study"><div className="study-heading"><button onClick={exit} aria-label="Quay lại ngày học">←</button><h1>Mô phỏng · {practiceTitles[material.day_no]??'Kiến thức trọng tâm'}</h1><button className="quiet" onClick={openReview}>Gõ để nhớ →</button></div>
  <div className="simulation-meta"><span>{pos.seen.length}/{lessons.length} bài đã xem hết</span><span>Bài {pos.lesson+1}/{lessons.length} · {pos.step}/{l.steps.length} bước</span></div><progress max={lessons.length} value={pos.seen.length} aria-label="Tiến độ xem mô phỏng"/>
  <div className="simulation-layout"><aside className="simulation-list" aria-label="Danh mục bài học">{lessons.map((x,i)=><button key={i} className={pos.seen.includes(i)?'simulation-lesson-done':undefined} aria-current={i===pos.lesson?'step':undefined} aria-label={x.title+(pos.seen.includes(i)?' · Đã hoàn thành':'')} onClick={()=>select(i)}>{String(i+1).padStart(2,'0')} · {x.title}{pos.seen.includes(i)?' ✓':''}</button>)}</aside>
  <div className="simulation-main"><select className={'simulation-mobile-select'+(pos.seen.includes(pos.lesson)?' simulation-lesson-done':'')} aria-label="Chọn bài mô phỏng" value={pos.lesson} onChange={e=>select(Number(e.target.value))}>{lessons.map((x,i)=><option key={i} value={i} className={pos.seen.includes(i)?'simulation-lesson-done':undefined}>{i+1}. {x.title}{pos.seen.includes(i)?' ✓':''}</option>)}</select>

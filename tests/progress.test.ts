@@ -138,7 +138,18 @@ test('practice map keeps existing question ranges, colors branch only when every
 });
 test('day 7 compact practice requires all 69 refs and complete simulation and matches step diagrams',()=>{
  const refs=Array.from({length:69},(_,i)=>i+1),pack={schema_version:'practice-compact-1.0',course:'SP1007',day:7,questions:[{id:'q',typeId:'labor-test',title:'Q',round:1,totalRounds:1,refs,parts:[{label:'Câu hỏi',text:'Question'},{label:'Lời giải',text:'Answer'},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]}],simulation:[{kind:'theory',title:'Lesson',intro:'Intro',refs,steps:[{title:'Step',text:'Text'}]}],simulationDiagrams:[{lesson:0,step:0,lessonTitle:'Lesson',stepTitle:'Step',diagrams:[{kind:'flow',title:'Flow',items:['A','B']}]}]};
- assert.ok(practiceDay('SP1007',6));assert.ok(practiceDay('SP1007',7));assert.equal(practiceDay('SP1007',8),false);
+ assert.ok(practiceDay('SP1007',6));assert.ok(practiceDay('SP1007',7));assert.ok(practiceDay('SP1007',8));assert.equal(practiceDay('SP1007',11),false);
  assert.equal(practiceDay('SP1037',7),false);const p=parsePracticePack(pack);assert.equal(p.plan.simulation?.length,1);assert.ok(compactPractice({day_no:7,mindmap:p.plan}));
  assert.throws(()=>parsePracticePack({...pack,simulation:[]}));assert.throws(()=>parsePracticePack({...pack,questions:[{...pack.questions[0],refs:refs.slice(1)}]}));assert.throws(()=>parsePracticePack({...pack,simulationDiagrams:[{...pack.simulationDiagrams[0],stepTitle:'Wrong'}]}));
+});
+
+import {practiceSourceCounts,practiceTitles,practiceFileName} from '../apps/web/src/review-domain.ts';
+test('compact practice days 8–10 validate their own source coverage, simulation links and map groups',()=>{
+ for(const [day,prefix] of [[8,'exit-'],[9,'patent-'],[10,'rights-']] as const){
+  const refs=Array.from({length:practiceSourceCounts[day]},(_,i)=>i+1),q={id:'q',typeId:prefix+'test',title:'Q',round:1,totalRounds:1,refs,parts:[{label:'Câu hỏi',text:'Question'},{label:'Trả lời',text:'Answer'},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]},l={kind:'exercise',title:'Lesson',intro:'Intro',refs,steps:[{title:'Step',text:'Text'}]},pack={schema_version:'practice-compact-1.0',course:'SP1007',day,questions:[q],simulation:[l],simulationDiagrams:[{lesson:0,step:0,lessonTitle:'Lesson',stepTitle:'Step',diagrams:[{kind:'flow',title:'Flow',items:['A','B']}]}]};
+  assert.ok(practiceDay('SP1007',day));const p=parsePracticePack(pack);assert.ok(compactPractice({day_no:day,mindmap:p.plan}));assert.equal(p.passages.length,4);assert.equal(p.plan.title,practiceTitles[day]+' · Gõ vận dụng');assert.ok(practiceFileName(day).includes(String(day).padStart(2,'0')));
+  const tree=practiceMap(p.plan,day);assert.equal(tree.nodes[0].title,practiceTitles[day]);assert.equal(tree.nodes.length,3);assert.notEqual(tree.nodes[1].title,'Kiến thức khác');
+  assert.throws(()=>parsePracticePack({...pack,questions:[{...q,refs:refs.slice(1)}]}));assert.throws(()=>parsePracticePack({...pack,simulation:[{...l,refs:refs.slice(1)}]}));assert.throws(()=>parsePracticePack({...pack,simulationDiagrams:[{...pack.simulationDiagrams[0],step:5}]}));
+ }
+ assert.equal(practiceDay('SP1007',11),false);assert.equal(practiceDay('SP1037',8),false);
 });

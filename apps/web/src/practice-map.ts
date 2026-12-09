@@ -1,5 +1,5 @@
 import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
-import type {PracticeQuestion} from './review-domain';
+import {practiceTitles,type PracticeQuestion} from './review-domain.ts';
 const inheritance=[
  ['Mở thừa kế & tài sản',['mo-thua-ke','nguoi-nhan','tai-san','di-san-rong']],
  ['Người hưởng & thế vị',['hang-thua-ke','hon-nhan','moc-chet','chia-the-vi','chia-theo-luat']],
@@ -8,11 +8,12 @@ const inheritance=[
  ['Bài tổng hợp & thời hiệu',['di-chuc-mot-phan','bai-tong-hop','thoi-hieu']]
 ] as const;
 const labor=[['Quan hệ lao động','labor-'],['Học nghề & đào tạo','training-'],['Thử việc','probation-'],['Hợp đồng lao động','contract-'],['Tạm chuyển công việc','transfer-']] as const;
+const topicGroups:Record<number,readonly (readonly [string,string])[]>={7:labor,8:[['Chấm dứt & đơn phương','exit-'],['Bồi thường & trợ cấp','remedy-'],['Lương, thời giờ & nghỉ','wage-'],['Kỷ luật & trách nhiệm vật chất','discipline-']],9:[['Khái quát SHTT','ip-'],['Sáng chế & giải pháp hữu ích','patent-'],['Kiểu dáng công nghiệp','design-'],['Nhãn hiệu','mark-'],['Chuyển giao quyền','transfer-']],10:[['Nền tảng quyền','rights-'],['Quyền dân sự, chính trị','civil-'],['Quyền kinh tế, xã hội, văn hóa','social-'],['Cơ chế bảo vệ','protect-'],['Phòng chống tham nhũng','corruption-'],['Tổng ôn','recap-']]};
 export function practiceMap(plan:MindPlan,day:number):MindPlan{
  const questions=plan.practice??[],nodes:MindNode[]=[],tasks:MindTask[]=[];
  const root='practice:root';
- nodes.push({id:root,parent_id:null,order:0,title:day===7?'Pháp luật lao động':'Thừa kế',kind:'root',prepare:'',depth:1});
- const groups=day===7?labor.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
+ nodes.push({id:root,parent_id:null,order:0,title:practiceTitles[day]??plan.title,kind:'root',prepare:'',depth:1});
+ const groups=topicGroups[day]?topicGroups[day].map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
  const assigned=new Set<string>();
  const allGroups=[...groups,{title:'Kiến thức khác',match:(_:PracticeQuestion)=>true}];
  allGroups.forEach((g,i)=>{const list=questions.filter(q=>!assigned.has(q.id)&&g.match(q));if(!list.length)return;const parent='practice:group:'+i;nodes.push({id:parent,parent_id:root,order:i,title:g.title,kind:'group',prepare:'',depth:2});
