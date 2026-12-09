@@ -62,3 +62,18 @@ export function n2Settings(raw:unknown):N2Settings{
  const bounded=(x:unknown,min:number,max:number,fallback:number)=>typeof x==='number'&&Number.isFinite(x)?Math.max(min,Math.min(max,Math.round(x))):fallback;
  return {styles:Array.isArray(v.styles)&&v.styles.length===4&&v.styles.every(x=>typeof x==='boolean')?[...v.styles]:[true,true,true,true],quota:v.quota===2?2:3,gameMode:v.gameMode==='endless'?'endless':'finite',speed:bounded(v.speed,5,60,10),initial:bounded(v.initial,10,100,30),interval:typeof v.interval==='number'&&[150,300,500,1000].includes(v.interval)?v.interval:300,sound:v.sound!==false};
 }
+
+/** Select a complete, concise example from the current group; never synthesize or change study text. */
+export function n2PreviewParts(group:Group,style:number):Part[]{
+ if(!Number.isInteger(style)||style<0||style>=4)return [];
+ let best:Part[]=[];let length=Infinity;
+ for(const item of group.items){const parts=item.styles[style];if(!parts?.length)continue;const n=Array.from(typingText(parts)).length;if(n>0&&n<length){best=parts;length=n;}}
+ return best;
+}
+export function n2PreviewPosition(anchor:{left:number;top:number;bottom:number},popup:{width:number;height:number},viewport:{width:number;height:number}){
+ const margin=8,gap=8,maxX=Math.max(margin,viewport.width-popup.width-margin),maxY=Math.max(margin,viewport.height-popup.height-margin);
+ const left=Math.min(maxX,Math.max(margin,anchor.left));
+ const below=anchor.bottom+gap,above=anchor.top-gap-popup.height;
+ const top=below<=maxY?below:above>=margin?above:Math.min(maxY,Math.max(margin,below));
+ return {left,top};
+}
