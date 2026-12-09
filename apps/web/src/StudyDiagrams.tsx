@@ -1,4 +1,5 @@
 import type {DiagramNode,StudyDiagram} from './review-domain';
+import {MathText} from './StudyMath';
 import {layoutFamily,familyConnector} from './study-diagram-layout';
 
 function FamilyTree({root}:{root:DiagramNode}){
@@ -11,10 +12,10 @@ function FamilyTree({root}:{root:DiagramNode}){
  </div>;
 }
 const fmt=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:8});
-function Diagram({d}:{d:StudyDiagram}){
- if(d.kind==='tree')return <div className="study-diagram"><h4>{d.title}</h4><FamilyTree root={d.root}/></div>;
+function Diagram({d,math=false}:{d:StudyDiagram,math?:boolean}){
+ if(d.kind==='tree')return <div className="study-diagram"><h4><MathText text={d.title} enabled={math}/></h4><FamilyTree root={d.root}/></div>;
  if(d.kind==='split'){const sum=d.values.reduce((n,v)=>n+v[1],0);return <div className="study-diagram"><h4>{d.title} · triệu đồng</h4><div className="study-diagram-bar" aria-hidden="true">{d.values.filter(([,value])=>value>0).map(([name,value],i)=><span key={i} style={{flexGrow:value/sum,flexBasis:0}}>{value/sum>.16?name:''}</span>)}</div><div className="study-split-table"><table aria-label={d.title}><tbody>{d.values.map(([name,value],i)=><tr key={i}><th scope="row">{name}</th><td>{fmt(value)}</td></tr>)}</tbody></table></div></div>;}
- if(d.kind==='flow')return <div className="study-diagram"><h4>{d.title}</h4><ol className="study-timeline">{d.items.map((v,i)=><li key={i}>{i>0&&<span className="study-timeline-arrow" aria-hidden="true">→</span>}<span className="study-diagram-node">{v}</span></li>)}</ol></div>;
- return <div className="study-diagram"><h4>{d.title}</h4><div className="study-diagram-group">{d.items.map((v,i)=><span key={i} className="study-diagram-node">{v}</span>)}</div></div>;
+ if(d.kind==='flow')return <div className="study-diagram"><h4><MathText text={d.title} enabled={math}/></h4><ol className="study-timeline">{d.items.map((v,i)=><li key={i}>{i>0&&<span className="study-timeline-arrow" aria-hidden="true">→</span>}<span className="study-diagram-node"><MathText text={v} enabled={math}/></span></li>)}</ol></div>;
+ return <div className="study-diagram"><h4><MathText text={d.title} enabled={math}/></h4><div className="study-diagram-group">{d.items.map((v,i)=><span key={i} className="study-diagram-node"><MathText text={v} enabled={math}/></span>)}</div></div>;
 }
-export default function StudyDiagrams({diagrams}:{diagrams?:StudyDiagram[]}){return diagrams?.length?<div className="study-diagrams" aria-label="Sơ đồ minh họa">{diagrams.map((d,i)=><Diagram key={i} d={d}/>)}</div>:null;}
+export default function StudyDiagrams({diagrams,math=false}:{diagrams?:StudyDiagram[],math?:boolean}){return diagrams?.length?<div className="study-diagrams" aria-label="Sơ đồ minh họa">{diagrams.map((d,i)=><Diagram key={i} d={d} math={math}/>)}</div>:null;}

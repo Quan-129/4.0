@@ -216,3 +216,24 @@ test('ML interactive arithmetic and limiting cases',()=>{
  assert.deepEqual(pcaVariance(2),{ratio:.9,error:1});assert.deepEqual(pcaVariance(3),{ratio:1,error:0});
  assert.deepEqual(reconstructionDemo(0),{q:3,x:4,y:1,error:4});assert.ok(reconstructionDemo(Math.atan2(2,3)*180/Math.PI).error<1e-10);
 });
+
+import {studyMathSpans,parseStudyFormula,completeStudyFormula} from '../apps/web/src/study-math-domain.ts';
+test('CO3117 mathematical source spans preserve text and Tab fills an entire exact formula',()=>{
+ const target='Lề tổng quát gamma=min(t*y)/norm(w). Chia w,b cùng hệ số dương.';
+ const spans=studyMathSpans(target),f=spans.find(s=>s.raw==='gamma=min(t*y)/norm(w)');assert.ok(f);
+ assert.ok(JSON.stringify(f.node).includes('mfrac'));assert.ok(JSON.stringify(f.node).includes('γ'));
+ const prefix=Array.from(target).slice(0,f.start).join(''),r=completeStudyFormula(prefix,target,spans);
+ assert.equal(r?.text,prefix+f.raw);assert.equal(r?.added,Array.from(f.raw).length);
+ assert.equal(completeStudyFormula(prefix+'WRONG',target,spans),null);
+ assert.equal(completeStudyFormula(prefix+'gamma=',target,spans)?.text,prefix+f.raw);
+ assert.equal(studyMathSpans('Không tối đa khoảng cách trung bình.').length,0);
+ for(const raw of ['S=[[5,2],[2,2]]','q=U_hat^T*(x-mu)','u1=(2,1)/sqrt(5)','L*=sum(a)-0.5*norm(w)^2','0<=a<=C','xi=max(0,1-m)','lambda=sigma^2/N','K(u,v)=phi(u)^T*phi(v)']){
+  assert.ok(parseStudyFormula(raw),raw);assert.equal(studyMathSpans(raw)[0]?.raw,raw);
+ }
+ assert.ok(JSON.stringify(parseStudyFormula('S=[[5,2],[2,2]]')).includes('mtable'));
+ assert.ok(JSON.stringify(parseStudyFormula('u1=(2,1)/sqrt(5)')).includes('msqrt'));
+ assert.ok(JSON.stringify(parseStudyFormula('q=U_hat^T*(x-mu)')).includes('mover'));
+ assert.equal(studyMathSpans('R=sum(lambda giữ)/sum(lambda)')[0]?.raw,'R=sum(lambda giữ)/sum(lambda)');
+ const mixed='Độ dài d=2/sqrt(13)≈0.5547. Dữ liệu gốc.';
+ const cs=Array.from(mixed),ranges=studyMathSpans(mixed);for(const s of ranges)assert.equal(cs.slice(s.start,s.end).join(''),s.raw);
+});
