@@ -8,11 +8,15 @@ const obj=(v:unknown):Obj=>{if(!v||typeof v!=='object'||Array.isArray(v))throw E
 const arr=(v:unknown,max:number)=>{if(!Array.isArray(v)||!v.length||v.length>max)throw Error('Danh sách cây không hợp lệ');return v as unknown[];};
 const str=(v:unknown,max:number)=>{if(typeof v!=='string'||!v.trim()||v.trim()!==v||v.normalize('NFC')!==v||v.length>max)throw Error('Văn bản cây không hợp lệ');return v;};
 const int=(v:unknown,min:number,max:number)=>{if(typeof v!=='number'||!Number.isInteger(v)||v<min||v>max)throw Error('Chỉ số cây không hợp lệ');return v;};
-const expected=[54,56,57,69,66,78,69,101,58,62];
+export const mindmapSourceCounts:Record<string,number[]>={SP1007:[54,56,57,69,66,78,69,101,58,62],SP1037:[40,42,43,37,39,37,41,42,40,44],IM1019:[43,46,52,47,51,52,57,51,53,56],IM1025:[46,39,47,42,43,46,44,47,46,50],CO3117:[28,27,27,30,24,26,23,21,48,49]};
+export function mindmapCourse(course:string){return Object.prototype.hasOwnProperty.call(mindmapSourceCounts,course);}
+export function mindmapCode(course:string){return course+'_MAP';}
+export function isMindmapPack(value:unknown){const p=value as {schema_version?:unknown,packs?:unknown}|null;return p?.schema_version==='1.0'||(Array.isArray(p?.packs)&&p.packs.some(x=>x?.schema_version==='1.0'));}
+export function parseMindmapBatch(value:unknown,onlyCourse?:string){const p=obj(value),packs=Array.isArray(p.packs)?arr(p.packs,5):[p],seen=new Set<string>();return packs.map(v=>{const q=obj(v),course=str(q.course,20);if(!mindmapCourse(course)||seen.has(course)||(onlyCourse&&course!==onlyCourse))throw Error('Sai hoặc trùng môn '+course);seen.add(course);return {course,days:parseMindmapPack(q)};});}
 export async function sha256Text(s:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');}
 /** Validate structure and derive the immutable BFS task order from the authored JSON, never execute uploaded HTML. */
 export function parseMindmapPack(value:unknown){
- const p=obj(value);if(p.schema_version!=='1.0'||p.course!=='SP1007'||p.status!=='full')throw Error('Cần gói SP1007 full schema 1.0');
+ const p=obj(value),course=str(p.course,20);if(p.schema_version!=='1.0'||!mindmapCourse(course)||p.status!=='full')throw Error('Cần gói cây tri thức full schema 1.0');const expected=mindmapSourceCounts[course];
  const days=arr(p.days,10),seenDays=new Set<number>(),blockIds=new Set<string>();if(days.length!==10)throw Error('Cần đủ 10 ngày');
  return days.map(v=>{const d=obj(v),day=int(d.day,1,10),title=str(d.title,200),root=str(d.root_id,100);if(seenDays.has(day))throw Error('Trùng ngày');seenDays.add(day);
  const raw=arr(d.nodes,200),byId=new Map<string,{node:MindNode,blocks:unknown[]}>(),orders=new Set<string>();
@@ -35,7 +39,7 @@ export function taskAt(plan:MindPlan,ordinal:number){return plan.tasks.find(t=>o
 export function nodePath(plan:MindPlan,id:string|undefined){const result:MindNode[]=[];let n=plan.nodes.find(x=>x.id===id);while(n&&result.length<plan.nodes.length){result.unshift(n);n=plan.nodes.find(x=>x.id===n?.parent_id);}return result;}
 export function visibleNodes(plan:MindPlan,ordinal:number){const task=taskAt(plan,ordinal);return plan.nodes.filter(n=>!task||n.depth<=task.depth);}
 export function copiedOriginalResults(old:Material|undefined,next:Material,results:Result[]):Result[]{
- if(!old||!next.mindmap||old.user_id!==next.user_id||old.day_no!==next.day_no||old.course_code!=='SP1007')return [];
+ if(!old||!next.mindmap||old.user_id!==next.user_id||old.day_no!==next.day_no||!mindmapCourse(old.course_code)||next.course_code!==mindmapCode(old.course_code))return [];
  const oldResults=new Map(results.filter(r=>r.material_id===old.id&&r.user_id===next.user_id).map(r=>[r.ordinal,r]));
  const newResults=new Set(results.filter(r=>r.material_id===next.id).map(r=>r.ordinal));
  return next.mindmap.originals.flatMap(o=>{const r=oldResults.get(o.index),text=next.passages[o.ordinal];return r&&!newResults.has(o.ordinal)&&old.passages[o.index]===text&&r.submitted_text===text?[{...r,material_id:next.id,ordinal:o.ordinal}]:[];});

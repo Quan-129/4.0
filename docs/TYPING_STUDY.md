@@ -21,3 +21,6 @@ Private version `SP1007_MAP` retains all legacy rows. Import the original full S
 
 ### Knowledge canvas camera
 Map view uses a responsive SVG tree with non-overlapping sibling subtrees and compact stats/preparation. Default fit shows all unlocked nodes on each task return; wheel zoom at cursor, pointer drag, two-finger pinch/pan and Safari gesture events are scoped to the canvas. Controls: 0 fit, 1 active node, F app fullscreen, +/- zoom, Escape leaves fullscreen, Space starts the current task. Manual interaction cancels animated camera moves. No changes to scoring, data or unlock order. Fullscreen is an in-app overlay for mobile compatibility. Real touchpad/iOS hardware testing is separate from geometry tests.
+
+### Five-course tree import
+The existing schema 1.0 now accepts SP1007, SP1037, IM1019, IM1025 and CO3117, using separate immutable `_MAP` material keys. Home → Nhập bộ Gõ accepts either one tree pack or `{packs:[...]}` (up to five courses); all packs validate before insertion. Existing legacy data and SP1007 tree rows remain untouched. For a single-course import the selected course is enforced. Legacy results copy only when course/day/source ordinal/text match. All five share camera, Tab, sound, progress and offline cache. Import the private JSON through the authenticated browser; no public source text in Git.

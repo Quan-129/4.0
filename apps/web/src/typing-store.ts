@@ -3,7 +3,7 @@ import {db} from './db';
 import {cloud} from './cloud';
 import {newUuid,timeoutSignal} from './compat';
 import {dayKey,parseTypingBatch,typingStats,type Material,type Draft,type Result} from './typing-domain';
-import {MINDMAP_COURSE,parseMindmapPack,sha256Text,copiedOriginalResults} from './mindmap-domain';
+import {mindmapCourse,mindmapCode,parseMindmapBatch,sha256Text,copiedOriginalResults} from './mindmap-domain';
 type Cache={materials:Material[],results:Result[],drafts:Draft[],pendingResults:Result[],pendingDrafts:Draft[],device:string};
 const blank=():Cache=>({materials:[],results:[],drafts:[],pendingResults:[],pendingDrafts:[],device:''});
 const resultKey=(r:Result)=>r.material_id+':'+r.ordinal;
@@ -36,16 +36,16 @@ export function useTypingStore(account:string){
  await update(c=>({...c,materials:merge(c.materials,[...remote,...added],m=>m.id)}));void sync();return {days:total,passages,courses:packs.length,added:added.length};
  }
  async function importPack(file:File,course:string,allowed:number[]){return (await importBatch(file,{[course]:allowed})).days;}
- async function importMindmap(file:File){
+ async function importMindmap(file:File,onlyCourse?:string){
  if(!cloud||!navigator.onLine||account==='local-preview'||!loaded.current)throw Error('Cần đăng nhập và kết nối mạng');if(file.size>3000000)throw Error('Gói quá lớn');
- const days=parseMindmapPack(JSON.parse(await file.text()));const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');
+ const packs=parseMindmapBatch(JSON.parse(await file.text()),onlyCourse),days=packs.flatMap(p=>p.days.map(d=>({...d,course:p.course})));const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Sai tài khoản');
  const [remote,remoteResults]=await Promise.all([rows('typing_materials'),rows('typing_passage_results')]) as [Material[],Result[]];const incoming:Material[]=[],selected:Material[]=[];
- for(const d of days){for(const o of d.plan.originals)if(await sha256Text(d.passages[o.ordinal])!==o.sha256)throw Error('Sai SHA nguồn ngày '+d.day+' đoạn '+(o.index+1));const digest=await sha256Text(JSON.stringify([d.passages,d.plan]));const old=remote.find(m=>m.course_code===MINDMAP_COURSE&&m.day_no===d.day);if(old){if(old.source_sha256!==digest)throw Error('Ngày '+d.day+' đã có phiên bản cây khác; không ghi đè');selected.push(old);}else incoming.push({id:newUuid(),user_id:account,course_code:MINDMAP_COURSE,day_no:d.day,passages:d.passages,source_sha256:digest,mindmap:d.plan});}
+ for(const d of days){for(const o of d.plan.originals)if(await sha256Text(d.passages[o.ordinal])!==o.sha256)throw Error('Sai SHA nguồn ngày '+d.day+' đoạn '+(o.index+1));const digest=await sha256Text(JSON.stringify([d.passages,d.plan]));const code=mindmapCode(d.course),old=remote.find(m=>m.course_code===code&&m.day_no===d.day);if(old){if(old.source_sha256!==digest)throw Error(d.course+' · Ngày '+d.day+' đã có phiên bản cây khác; không ghi đè');selected.push(old);}else incoming.push({id:newUuid(),user_id:account,course_code:code,day_no:d.day,passages:d.passages,source_sha256:digest,mindmap:d.plan});}
  if(incoming.length){const r=await cloud.from('typing_materials').insert(incoming).select('*').abortSignal(timeoutSignal(60000));if(r.error)throw r.error;const added=(r.data??[]) as Material[];if(added.length!==incoming.length)throw Error('Chưa xác minh đủ ngày đã nhập');selected.push(...added);}
- let copied=0;await update(c=>{const all=merge(remoteResults,c.results,resultKey),migration=selected.flatMap(m=>copiedOriginalResults(remote.find(x=>x.course_code==='SP1007'&&x.day_no===m.day_no),m,all));copied=migration.length;return {...c,materials:merge(c.materials,[...remote,...selected],m=>m.id),results:merge(all,migration,resultKey),pendingResults:merge(c.pendingResults,migration,resultKey)};});void sync();return {days:days.length,passages:days.reduce((n,d)=>n+d.passages.length,0),copied};
+ let copied=0;await update(c=>{const all=merge(remoteResults,c.results,resultKey),migration=selected.flatMap(m=>copiedOriginalResults(remote.find(x=>mindmapCode(x.course_code)===m.course_code&&x.day_no===m.day_no),m,all));copied=migration.length;return {...c,materials:merge(c.materials,[...remote,...selected],m=>m.id),results:merge(all,migration,resultKey),pendingResults:merge(c.pendingResults,migration,resultKey)};});schedule();void sync();return {courses:packs.length,days:days.length,passages:days.reduce((n,d)=>n+d.passages.length,0),copied};
  }
  const byDay=Object.fromEntries(cache.materials.map(m=>[dayKey(m.course_code,m.day_no),m]));
- const stats=(course:string,day:number)=>typingStats((course==='SP1007'?byDay[dayKey(MINDMAP_COURSE,day)]:undefined)??byDay[dayKey(course,day)],cache.results,cache.drafts);
+ const stats=(course:string,day:number)=>typingStats((mindmapCourse(course)?byDay[dayKey(mindmapCode(course),day)]:undefined)??byDay[dayKey(course,day)],cache.results,cache.drafts);
  return {ready,status,device:cache.device,byDay,stats,draft,complete,importPack,importBatch,importMindmap,sync,flush:async()=>{await writes.current;await sync();return ref.current.pendingResults.length+ref.current.pendingDrafts.length;},results:cache.results,drafts:cache.drafts};
 }
 export type TypingStore=ReturnType<typeof useTypingStore>;
