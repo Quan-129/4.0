@@ -75,3 +75,18 @@ test('knowledge canvas fits complete tree, preserves pointer anchor and supports
  const c={x:40,y:30,scale:.5},p={x:100,y:140},z=zoomCamera(c,p,2);assert.equal((p.x-z.x)/z.scale,(p.x-c.x)/c.scale);assert.equal((p.y-z.y)/z.scale,(p.y-c.y)/c.scale);
  const g=gestureCamera(c,p,{x:130,y:160},2);assert.equal(g.x,z.x+30);assert.equal(g.y,z.y+20);assert.deepEqual(measurePointers([{x:10,y:20},{x:30,y:20}]),{x:20,y:20,distance:20});
 });
+
+import {mindmapCourse,mindmapCode,mindmapSourceCounts,parseMindmapBatch,isMindmapPack} from '../apps/web/src/mindmap-domain.ts';
+test('five knowledge tree courses, versioned keys and batch validation',()=>{
+ assert.equal(mindmapCourse('CO3117'),true);assert.equal(mindmapCourse('NMAI'),false);assert.equal(mindmapCourse('constructor'),false);
+ assert.equal(mindmapCode('IM1025'),'IM1025_MAP');
+ assert.deepEqual(Object.values(mindmapSourceCounts).map(a=>a.reduce((s,n)=>s+n,0)),[670,405,508,450,303]);
+ assert.equal(isMindmapPack({packs:[{schema_version:'1.0'}]}),true);assert.equal(isMindmapPack({packs:[{course:'SP1007'}]}),false);
+ assert.throws(()=>parseMindmapBatch({packs:[{course:'NMAI'}]}));assert.throws(()=>parseMindmapBatch({course:'SP1037'},'IM1019'));
+});
+test('all course packs parse full breadth-first curriculum and reject duplicate packs',()=>{
+ const pack=(course:string)=>({course,schema_version:'1.0',status:'full',days:mindmapSourceCounts[course].map((count,i)=>{const day=i+1,ref={day,index:0,sha256:'a'.repeat(64)},block=(id:string)=>({id:'d'+day+id,text:'summary',origin:'editorial',source_refs:[ref]});return {day,title:'Day '+day,root_id:'root',nodes:[{id:'root',parent_id:null,order:0,title:'Root',kind:'concept',blocks:Array.from({length:count},(_,index)=>({id:'d'+day+'p'+index,text:'text '+index,origin:'original',source_refs:[{...ref,index}]}))}],level_summaries:[{depth:1,blocks:[block('level')]}],day_summary:[block('day')]};})});
+ const packs=['SP1037','IM1019','IM1025','CO3117'].map(pack),parsed=parseMindmapBatch({packs});assert.equal(parsed.length,4);assert.equal(parsed.reduce((n,p)=>n+p.days.length,0),40);assert.equal(parsed.reduce((n,p)=>n+p.days.reduce((m,d)=>m+d.plan.originals.length,0),0),1666);assert.throws(()=>parseMindmapBatch({packs:[packs[0],packs[0]]}));
+ const old={id:'old',user_id:'u',course_code:'CO3117',day_no:1,passages:['SVM'],source_sha256:'x'},next={...old,id:'new',course_code:'CO3117_MAP',passages:['intro','SVM'],mindmap:{version:'1.0' as const,title:'T',nodes:[],tasks:[],originals:[{ordinal:1,index:0,sha256:'x'}]}};
+ const r={user_id:'u',material_id:'old',ordinal:0,submitted_text:'SVM',correct_keys:3,total_keys:3,active_ms:100};assert.equal(copiedOriginalResults(old,next,[r])[0].ordinal,1);assert.equal(copiedOriginalResults(old,{...next,course_code:'IM1019_MAP'},[r]).length,0);
+});
