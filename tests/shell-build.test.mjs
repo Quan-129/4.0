@@ -12,3 +12,5 @@ test('cloud build has all HTML entry assets and a safe service worker',async()=>
  assert.equal(vm.runInContext("missing().status",context),404);
  const wr=JSON.parse(await readFile('wrangler.jsonc','utf8'));assert.equal(wr.assets.not_found_handling,'none');
 });
+
+test('N2 uses one selected group with the shared day picker and learning track',async()=>{const s=await readFile('apps/web/src/N2Study.tsx','utf8');assert.ok(s.includes('kind="Cụm học"'));assert.ok(s.includes('g=groups[group]'));assert.ok(s.includes('study-flow-track'));assert.ok(!s.includes('pack.groups.map((g,i)=>'));assert.ok(s.includes("open('endless')"));const p=await readFile('apps/web/src/DayPicker.tsx','utf8');assert.ok(p.includes("kind='Ngày học'"));assert.ok(p.includes('study-group-menu'));});
