@@ -1,0 +1,29 @@
+import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
+import type {PracticeQuestion} from './review-domain';
+const inheritance=[
+ ['Mở thừa kế & tài sản',['mo-thua-ke','nguoi-nhan','tai-san','di-san-rong']],
+ ['Người hưởng & thế vị',['hang-thua-ke','hon-nhan','moc-chet','chia-the-vi','chia-theo-luat']],
+ ['Di chúc',['hieu-luc-di-chuc','hinh-thuc-di-chuc','di-chuc-mieng']],
+ ['Quyền hưởng & suất bắt buộc',['tu-choi-truat-quyen','suat-bat-buoc','mot-nguoi-nhan-di-chuc','nhieu-nguoi-nhan-di-chuc']],
+ ['Bài tổng hợp & thời hiệu',['di-chuc-mot-phan','bai-tong-hop','thoi-hieu']]
+] as const;
+const labor=[['Quan hệ lao động','labor-'],['Học nghề & đào tạo','training-'],['Thử việc','probation-'],['Hợp đồng lao động','contract-'],['Tạm chuyển công việc','transfer-']] as const;
+export function practiceMap(plan:MindPlan,day:number):MindPlan{
+ const questions=plan.practice??[],nodes:MindNode[]=[],tasks:MindTask[]=[];
+ const root='practice:root';
+ nodes.push({id:root,parent_id:null,order:0,title:day===7?'Pháp luật lao động':'Thừa kế',kind:'root',prepare:'',depth:1});
+ const groups=day===7?labor.map(([title,prefix])=>({title,match:(q:PracticeQuestion)=>q.typeId.startsWith(prefix)})):inheritance.map(([title,ids])=>({title,match:(q:PracticeQuestion)=>(ids as readonly string[]).includes(q.typeId)}));
+ const assigned=new Set<string>();
+ const allGroups=[...groups,{title:'Kiến thức khác',match:(_:PracticeQuestion)=>true}];
+ allGroups.forEach((g,i)=>{const list=questions.filter(q=>!assigned.has(q.id)&&g.match(q));if(!list.length)return;const parent='practice:group:'+i;nodes.push({id:parent,parent_id:root,order:i,title:g.title,kind:'group',prepare:'',depth:2});
+  list.forEach((q,j)=>{assigned.add(q.id);const id='practice:question:'+q.id,number=questions.indexOf(q)+1;nodes.push({id,parent_id:parent,order:j,title:String(number).padStart(2,'0')+' · '+q.title,kind:'question',prepare:'Gõ câu hỏi, lời giải, giải thích và mẹo nhớ. Xong câu sẽ quay về cây.',depth:3});tasks.push({id,kind:'node',nodeId:id,depth:3,title:'Câu '+number+'/'+questions.length+' · '+q.title,start:q.start,end:q.end});});
+ });
+ tasks.sort((a,b)=>a.start-b.start);
+ return {...plan,nodes,tasks};
+}
+export function practiceNodeDone(plan:MindPlan,nodeId:string,done:Set<number>){
+ const descendants=new Set([nodeId]);
+ for(const n of plan.nodes){if(n.parent_id&&descendants.has(n.parent_id))descendants.add(n.id);}
+ const tasks=plan.tasks.filter(t=>t.nodeId&&descendants.has(t.nodeId));
+ return tasks.length>0&&tasks.every(t=>Array.from({length:t.end-t.start},(_,i)=>done.has(t.start+i)).every(Boolean));
+}

@@ -1,6 +1,7 @@
 import type {MindPlan,MindNode,MindTask} from './mindmap-domain';
 export const REVIEW_CODE='SP1007_REVIEW';
 export const reviewDay=(course:string,day:number)=>course==='SP1007'&&day===6;
+export const practiceDay=(course:string,day:number)=>course==='SP1007'&&(day===6||day===7);
 export type SimStep={title:string,text:string,formula?:string,visual?:string[]};
 export type SimLesson={kind:'theory'|'exercise',title:string,intro:string,refs:number[],steps:SimStep[]};
 export type ReviewRef={nodeId:string,lesson:number,sourceRefs:number[]};
@@ -40,23 +41,26 @@ export function isCompactPracticePack(value:unknown){return (value as {schema_ve
 export type PracticeQuestion={id:string,typeId:string,title:string,round:number,totalRounds:number,refs:number[],start:number,end:number,labels:string[],diagrams?:StudyDiagram[][]};
 export function isPracticePack(value:unknown){return isCompactPracticePack(value)||(value as {schema_version?:unknown}|null)?.schema_version==='practice-1.0';}
 export function parsePracticePack(value:unknown){
- const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||p.course!=='SP1007'||p.day!==6)throw Error('Chọn gói Gõ vận dụng SP1007 Ngày 06');
+ const p=obj(value),compact=isCompactPracticePack(p);if(!isPracticePack(p)||p.course!=='SP1007'||(p.day!==6&&(!compact||p.day!==7)))throw Error('Chọn gói Gõ vận dụng SP1007 Ngày 06 hoặc 07');const day=p.day as number,sourceCount=day===7?69:78;const sourceRefs=(v:unknown)=>arr(v,sourceCount).map(x=>num(x,1,sourceCount));
  const base=compact?undefined:parseReviewPack(p.base),passages:string[]=[],questions:PracticeQuestion[]=[],ids=new Set<string>(),texts=new Set<string>(),groups=new Map<string,PracticeQuestion[]>();
  for(const x of arr(p.questions,60)){
-  const q=obj(x),id=str(q.id,100),typeId=str(q.typeId,100),title=str(q.title,200),round=num(q.round,1,compact?1:3),totalRounds=num(q.totalRounds,compact?1:2,compact?1:3),source=refs(q.refs),start=passages.length;
+  const q=obj(x),id=str(q.id,100),typeId=str(q.typeId,100),title=str(q.title,200),round=num(q.round,1,compact?1:3),totalRounds=num(q.totalRounds,compact?1:2,compact?1:3),source=sourceRefs(q.refs),start=passages.length;
   if(ids.has(id)||questions.at(-1)?.typeId===typeId||new Set(source).size!==source.length)throw Error('Câu trùng hoặc dạng lặp liền nhau');ids.add(id);
   const labels:string[]=[],visuals:StudyDiagram[][]=[];for(const x of arr(q.parts,10,4)){const a=obj(x);labels.push(str(a.label,100));passages.push(str(a.text));visuals.push(compact?diagrams(a.diagrams):[]);}
   if(labels[0]!=='Câu hỏi'||labels.at(-2)!=='Giải thích'||labels.at(-1)!=='Mẹo nhớ'||texts.has(passages[start]))throw Error('Sai thứ tự bước hoặc trùng đề');texts.add(passages[start]);
   const item={id,typeId,title,round,totalRounds,refs:source,start,end:passages.length,labels,...(compact?{diagrams:visuals}:{})};const group=groups.get(typeId)??[];if(round!==group.length+1||group.some(g=>g.title!==title||g.totalRounds!==totalRounds))throw Error('Sai số lần gặp');group.push(item);groups.set(typeId,group);questions.push(item);
  }
- if(questions.length!==(compact?19:43)||groups.size!==19||[...groups.values()].some(g=>g.length!==g[0].totalRounds)||new Set(questions.flatMap(q=>q.refs)).size!==78||passages.length>200)throw Error('Thiếu dạng, câu hoặc nguồn');
- const simulationDiagrams:SimulationDiagram[]=compact?arr(p.simulationDiagrams??[],113,0).map(x=>{const a=obj(x);return {lesson:num(a.lesson,0,24),step:num(a.step,0,49),lessonTitle:str(a.lessonTitle,200),stepTitle:str(a.stepTitle,200),diagrams:diagrams(a.diagrams)};}):[];
+ if((day===6&&(questions.length!==(compact?19:43)||groups.size!==19))||(day===7&&groups.size!==questions.length)||[...groups.values()].some(g=>g.length!==g[0].totalRounds)||new Set(questions.flatMap(q=>q.refs)).size!==sourceCount||passages.length>200)throw Error('Thiếu dạng, câu hoặc nguồn');
+ const simulation:SimLesson[]|undefined=day===7?arr(p.simulation,60).map(x=>{const l=obj(x),kind=l.kind;if(kind!=='theory'&&kind!=='exercise')throw Error('Sai loại mô phỏng');return {kind,title:str(l.title,200),intro:str(l.intro),refs:sourceRefs(l.refs),steps:arr(l.steps,50).map(x=>{const s=obj(x);return {title:str(s.title,200),text:str(s.text),...(s.formula!==undefined?{formula:str(s.formula)}:{}),...(s.visual!==undefined?{visual:arr(s.visual,20,0).map(v=>str(v,500))}:{})};})};}):base?.plan.simulation;
+ if(day===7&&(!simulation||new Set(simulation.flatMap(l=>l.refs)).size!==sourceCount))throw Error('Mô phỏng thiếu nguồn Ngày 07');
+ const simulationDiagrams:SimulationDiagram[]=compact?arr(p.simulationDiagrams??[],day===7?200:113,0).map(x=>{const a=obj(x);return {lesson:num(a.lesson,0,day===7?(simulation?.length??1)-1:24),step:num(a.step,0,49),lessonTitle:str(a.lessonTitle,200),stepTitle:str(a.stepTitle,200),diagrams:diagrams(a.diagrams)};}):[];
+ if(day===7&&simulationDiagrams.some(d=>simulation?.[d.lesson]?.title!==d.lessonTitle||simulation?.[d.lesson]?.steps[d.step]?.title!==d.stepTitle))throw Error('Sơ đồ không khớp bài và bước mô phỏng');
  if(new Set(simulationDiagrams.map(x=>x.lesson+':'+x.step)).size!==simulationDiagrams.length)throw Error('Trùng sơ đồ mô phỏng');
- const plan:MindPlan={version:'1.0',title:'Thừa kế · Gõ vận dụng',nodes:[],tasks:[],originals:[],...(base?{simulation:base.plan.simulation}:{}),practice:questions,...(compact?{simulationDiagrams}:{})};
+ const plan:MindPlan={version:'1.0',title:day===7?'Pháp luật lao động · Gõ vận dụng':'Thừa kế · Gõ vận dụng',nodes:[],tasks:[],originals:[],...(simulation?{simulation}:{}),practice:questions,...(compact?{simulationDiagrams}:{})};
  if(new TextEncoder().encode(JSON.stringify(plan)).length>190000||new TextEncoder().encode(JSON.stringify(passages)).length>190000)throw Error('Gói quá lớn');
  return {passages,plan};
 }
 export function practiceAt(questions:PracticeQuestion[],ordinal:number){return questions.find(q=>ordinal>=q.start&&ordinal<q.end);}
 export function practiceCompleted(q:PracticeQuestion,done:Set<number>){for(let i=q.start;i<q.end;i++)if(!done.has(i))return false;return true;}
 
-export function compactPractice<T extends {mindmap?:MindPlan|null}>(material:T|undefined){return material?.mindmap?.practice?.length===19&&material.mindmap.practice.every(q=>q.totalRounds===1)?material:undefined;}
+export function compactPractice<T extends {mindmap?:MindPlan|null,day_no?:number}>(material:T|undefined){const q=material?.mindmap?.practice,day=material?.day_no??6;return q?.length&&(day===6?q.length===19:day===7&&!!material?.mindmap?.simulation?.length)&&q.every(x=>x.totalRounds===1&&x.round===1)?material:undefined;}

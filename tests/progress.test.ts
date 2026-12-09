@@ -122,3 +122,23 @@ test('family tree lays siblings at the same depth and routes connectors to each 
  assert.deepEqual(familyConnector(c),[]);
  const single=layoutFamily({...leaf('Root'),children:[leaf('Only')]});assert.equal(single.columns,1);assert.equal(familyConnector(single.cells[0])[2].x1,50);
 });
+
+import {practiceDay} from '../apps/web/src/review-domain.ts';
+import {practiceMap,practiceNodeDone} from '../apps/web/src/practice-map.ts';
+test('practice map keeps existing question ranges, colors branch only when every question is done',()=>{
+ const questions=[{id:'a',typeId:'mo-thua-ke',title:'A',round:1,totalRounds:1,refs:[1],start:0,end:4,labels:['Q','A','E','T']},{id:'b',typeId:'nguoi-nhan',title:'B',round:1,totalRounds:1,refs:[2],start:4,end:8,labels:['Q','A','E','T']}];
+ const plan=practiceMap({version:'1.0',title:'T',nodes:[],tasks:[],originals:[],practice:questions},6);
+ assert.equal(plan.nodes.length,4);assert.deepEqual(plan.tasks.map(t=>[t.start,t.end]),[[0,4],[4,8]]);
+ assert.equal(taskAt(plan,0)?.id,taskAt(plan,3)?.id);assert.notEqual(taskAt(plan,3)?.id,taskAt(plan,4)?.id);
+ assert.equal(practiceNodeDone(plan,'practice:question:a',new Set([0,1,2])),false);
+ assert.equal(practiceNodeDone(plan,'practice:question:a',new Set([0,1,2,3])),true);
+ assert.equal(practiceNodeDone(plan,'practice:group:0',new Set([0,1,2,3])),false);
+ assert.equal(practiceNodeDone(plan,'practice:root',new Set([0,1,2,3,4,5,6,7])),true);
+ assert.equal(practiceNodeDone(plan,'practice:root',new Set()),false);
+});
+test('day 7 compact practice requires all 69 refs and complete simulation and matches step diagrams',()=>{
+ const refs=Array.from({length:69},(_,i)=>i+1),pack={schema_version:'practice-compact-1.0',course:'SP1007',day:7,questions:[{id:'q',typeId:'labor-test',title:'Q',round:1,totalRounds:1,refs,parts:[{label:'Câu hỏi',text:'Question'},{label:'Lời giải',text:'Answer'},{label:'Giải thích',text:'Explain'},{label:'Mẹo nhớ',text:'Tip'}]}],simulation:[{kind:'theory',title:'Lesson',intro:'Intro',refs,steps:[{title:'Step',text:'Text'}]}],simulationDiagrams:[{lesson:0,step:0,lessonTitle:'Lesson',stepTitle:'Step',diagrams:[{kind:'flow',title:'Flow',items:['A','B']}]}]};
+ assert.ok(practiceDay('SP1007',6));assert.ok(practiceDay('SP1007',7));assert.equal(practiceDay('SP1007',8),false);
+ assert.equal(practiceDay('SP1037',7),false);const p=parsePracticePack(pack);assert.equal(p.plan.simulation?.length,1);assert.ok(compactPractice({day_no:7,mindmap:p.plan}));
+ assert.throws(()=>parsePracticePack({...pack,simulation:[]}));assert.throws(()=>parsePracticePack({...pack,questions:[{...pack.questions[0],refs:refs.slice(1)}]}));assert.throws(()=>parsePracticePack({...pack,simulationDiagrams:[{...pack.simulationDiagrams[0],stepTitle:'Wrong'}]}));
+});
