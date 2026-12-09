@@ -8,3 +8,6 @@ test('official vocabulary import requires exactly 20, four styles and matching d
 
 import {n2DayProgress,N2_DAY_TOTALS} from '../apps/web/src/n2-domain.ts';
 test('N2 course dashboard ignores demo, misses and mismatched pack and deduplicates hits',()=>{const keys=['official-abc:sim:a','official-abc:type:a:0','official-abc:hit:a:forward:1','official-abc:hit:a:forward:1','official-other:sim:b','demo-v1:sim:b','official-abc:miss:x'];const x=n2DayProgress('vocab',1,'abc',keys);assert.deepEqual(x,{items:20,sim:1,typed:1,shot:1,imported:true,done:false});assert.equal(n2DayProgress('vocab',1,undefined,keys).shot,0);assert.equal(N2_DAY_TOTALS.kanji.reduce((a,b)=>a+b),239);assert.equal(N2_DAY_TOTALS.grammar.reduce((a,b)=>a+b),52);});
+
+import {n2Settings} from '../apps/web/src/n2-domain.ts';
+test('unified N2 settings defaults, bounds and persisted selections',()=>{assert.deepEqual(n2Settings(null),{styles:[true,true,true,true],quota:3,gameMode:'finite',speed:10,initial:30,interval:300,sound:true});const x=n2Settings({styles:[true,false,true,false],quota:2,gameMode:'endless',speed:90,initial:0,interval:500,sound:false});assert.deepEqual(x,{styles:[true,false,true,false],quota:2,gameMode:'endless',speed:60,initial:10,interval:500,sound:false});assert.deepEqual(n2Settings(JSON.parse(JSON.stringify(x))),x);assert.equal(n2Settings({interval:0}).interval,300);});

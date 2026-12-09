@@ -55,3 +55,10 @@ export function n2DayProgress(course:N2Course,day:number,digest:string|undefined
  sim=Math.min(items,sim);typed=Math.min(items*4,typed);shot=Math.min(items*6,shot);
  return {items,sim,typed,shot,imported:digest!==undefined,done:digest!==undefined&&sim===items&&typed===items*4&&shot===items*6};
 }
+
+export type N2Settings={styles:boolean[];quota:2|3;gameMode:'finite'|'endless';speed:number;initial:number;interval:number;sound:boolean};
+export function n2Settings(raw:unknown):N2Settings{
+ const v=raw&&typeof raw==='object'?raw as Partial<N2Settings>:{};
+ const bounded=(x:unknown,min:number,max:number,fallback:number)=>typeof x==='number'&&Number.isFinite(x)?Math.max(min,Math.min(max,Math.round(x))):fallback;
+ return {styles:Array.isArray(v.styles)&&v.styles.length===4&&v.styles.every(x=>typeof x==='boolean')?[...v.styles]:[true,true,true,true],quota:v.quota===2?2:3,gameMode:v.gameMode==='endless'?'endless':'finite',speed:bounded(v.speed,5,60,10),initial:bounded(v.initial,10,100,30),interval:typeof v.interval==='number'&&[150,300,500,1000].includes(v.interval)?v.interval:300,sound:v.sound!==false};
+}
