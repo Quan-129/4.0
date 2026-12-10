@@ -28,3 +28,5 @@ test('smart music helpers: shuffle avoids repeat, link preview detects source, a
  assert.equal(formatMusicTime(3665),'1:01:05');
  assert.equal(formatMusicTime(Number.NaN),'0:00');
 });
+
+test('closed header music launcher is an accessible stationary vinyl icon, not a text button',()=>{const app=readFileSync(new URL('../apps/web/src/main.tsx',import.meta.url),'utf8'),css=readFileSync(new URL('../apps/web/src/mobile.css',import.meta.url),'utf8');assert.ok(app.includes('className="music-header-launch music-vinyl-button" aria-label="Mở nhạc nền" title="Nhạc nền"'));assert.ok(app.includes('<span className="music-vinyl" aria-hidden="true"><span className="music-vinyl-label">♫</span></span>'));assert.ok(!app.includes('<span className="music-header-label">Nhạc nền</span>'));assert.ok(css.includes('.header .music-header-launch .music-vinyl'));});
