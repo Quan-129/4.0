@@ -10,3 +10,6 @@ private-source/
 __pycache__/
 
 private-seed/
+
+# Supabase CLI scratch metadata
+supabase/.temp/

@@ -8,7 +8,7 @@ export const chars=(s:string)=>Array.from(s.normalize('NFC'));
 export const dayKey=(code:string,day:number)=>code+':'+day;
 /** CO3117 typing material covers ten days independently of read-only PDF publication. */
 export function typingDayNumbers(code:string,manifestDays:number[]){return code==='CO3117'?Array.from({length:10},(_,i)=>i+1):typingCourse(code)?[...new Set(manifestDays.filter(n=>Number.isInteger(n)&&n>=1&&n<=365))].sort((a,b)=>a-b):[];}
-export function courseDayNumbers(code:string,manifestDays:number[]){return [...new Set([...manifestDays,...typingDayNumbers(code,manifestDays)])].sort((a,b)=>a-b);}
+export function courseDayNumbers(code:string,manifestDays:number[]){return [...new Set([...manifestDays,...typingDayNumbers(code,manifestDays),...(code==='IM1025'?[11]:[])])].sort((a,b)=>a-b);}
 export function parseTypingBatch(value:unknown,allowed:Record<string,number[]>){
  const packs=value&&typeof value==='object'&&Array.isArray((value as {packs?:unknown}).packs)?(value as {packs:unknown[]}).packs:[value];
  if(!packs.length||packs.length>typingCourses.length)throw Error('Số môn không hợp lệ');
