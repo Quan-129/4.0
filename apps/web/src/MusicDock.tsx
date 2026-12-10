@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import {useEffect,useMemo,useRef,useState,type DragEvent} from 'react';
 import {cloud} from './cloud';
 import {useStudyPreferences} from './StudyPreferences';
@@ -170,6 +171,7 @@ export default function MusicDock({account,online,close,expanded,setExpanded}:{a
  const sourceBadge=sourceType==='audio'?(current?.storagePath?'MP3 riêng':'Audio'):sourceType==='youtube'?'YouTube':'Trống';
  const canAppendMp3=!!selected&&(sourceType==='audio'||sourceType==='empty')&&selected.tracks.length<100;
 
+ const headerSlot=document.getElementById('music-header-slot');
  return <aside className={'music-dock '+(expanded?'music-expanded':'music-compact')+(queue?' music-has-video':'')+(!expanded&&!queue?' music-vinyl-only':'')+(!expanded&&queue?' music-vinyl-youtube':'')} aria-label="Nhạc nền">
   <audio ref={audioRef} preload="none"
    onPlaying={()=>{if(audioQueueRef.current){setPlaying(true);setStatus('Đang phát');}}}
@@ -179,23 +181,21 @@ export default function MusicDock({account,online,close,expanded,setExpanded}:{a
    onEnded={audioEnded}
    onError={()=>{if(audioQueueRef.current){setPlaying(false);setStatus('Không phát được audio. Kiểm tra kết nối hoặc link.');}}}/>
 
-  {!expanded&&!queue&&<div className="music-mini-pill">
-   <button className="music-vinyl-button" aria-label={'Mở trình phát nhạc · '+(playing?'đang phát':'tạm dừng')} title={(current?.title??selected?.name??'Nhạc nền')+' · Bấm để mở'} onClick={()=>setExpanded(true)}>
+  {headerSlot&&createPortal(<div className="music-header-player"><div className="music-mini-pill">
+   <button className="music-vinyl-button" aria-label={'Mở trình phát nhạc · '+(playing?'đang phát':'tạm dừng')} title={(current?.title??selected?.name??'Nhạc nền')+' · Bấm để mở'} onClick={()=>setExpanded(!expanded)}>
     <span className={'music-vinyl'+(playing?' music-vinyl-spinning':'')} aria-hidden="true"><span className="music-vinyl-label">♫</span></span>
     <span className="music-vinyl-arrow" aria-hidden="true">‹</span>
     <span className={'music-vinyl-dot'+(playing?' music-vinyl-dot-on':'')} aria-hidden="true"/>
    </button>
    <div className="music-mini-actions">
-    <button className="music-mini-meta" onClick={()=>setExpanded(true)} title={current?.title??selected?.name??'Mở trình phát nhạc'}>
+    <button className="music-mini-meta" onClick={()=>setExpanded(!expanded)} title={current?.title??selected?.name??'Mở trình phát nhạc'}>
      <strong>{current?.title??selected?.name??'Nhạc nền'}</strong>
      <small>{sleepLeft>0?`⏱ ${formatMusicTime(sleepLeft)}`:playing?'Đang phát':'Chạm mở'}</small>
     </button>
     <button className="music-mini-btn music-mini-play" aria-label={playing?'Tạm dừng':'Phát nhạc'} title={playing?'Tạm dừng':'Phát nhạc'} disabled={!canPlay} onClick={togglePlay}>{playing?'Ⅱ':'▶'}</button>
-    <button className="music-mini-btn" aria-label="Bài tiếp theo" title="Bài tiếp theo" disabled={!audioQueue||!online} onClick={()=>shiftAudio(1)}>›</button>
+    <button className="music-mini-btn" aria-label="Bài tiếp theo" title="Bài tiếp theo" disabled={(!audioQueue&&!queue)||!online} onClick={()=>audioQueueRef.current?shiftAudio(1):player.current?.nextVideo()}>›</button>
    </div>
-  </div>}
-
-  {!expanded&&queue&&<button className="music-vinyl-button" aria-label={'Mở trình phát nhạc · '+(playing?'đang phát':'tạm dừng')} title={(current?.title??selected?.name??'Nhạc nền')+' · Mở rộng'} onClick={()=>setExpanded(true)}><span className={'music-vinyl'+(playing?' music-vinyl-spinning':'')} aria-hidden="true"><span className="music-vinyl-label">♫</span></span><span className="music-vinyl-arrow" aria-hidden="true">‹</span><span className={'music-vinyl-dot'+(playing?' music-vinyl-dot-on':'')} aria-hidden="true"/></button>}
+  </div></div>,headerSlot)}
 
   <div className="music-top">
    <span className={'music-mark'+(playing?' music-mark-playing':'')} aria-hidden="true">{playing?<span className="music-eq"><i/><i/><i/></span>:'♫'}</span>
