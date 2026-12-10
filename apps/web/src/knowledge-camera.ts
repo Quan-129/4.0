@@ -20,3 +20,6 @@ export function fitCamera(bounds:Box,view:Size,padding=20,maxScale=1.25):Camera{
 export function zoomCamera(c:Camera,point:Point,factor:number,min=.015,max=4):Camera{const scale=Math.max(Math.min(min,max),Math.min(max,c.scale*factor));return {scale,x:point.x-(point.x-c.x)*scale/c.scale,y:point.y-(point.y-c.y)*scale/c.scale};}
 export function gestureCamera(c:Camera,previous:Point,current:Point,factor=1,min=.015):Camera{const z=zoomCamera(c,previous,factor,min);return {...z,x:z.x+current.x-previous.x,y:z.y+current.y-previous.y};}
 export function measurePointers(points:Point[]){if(!points.length)return null;if(points.length===1)return {...points[0],distance:0};const [a,b]=points;return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)};}
+
+/** Recap focus uses a calm 90% zoom, fitting down only for very small viewports. */
+export function fitRecapNodeCamera(bounds:Box,view:Size):Camera{return fitCamera(bounds,view,24,.9);}
