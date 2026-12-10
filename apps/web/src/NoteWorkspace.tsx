@@ -14,7 +14,7 @@ export function useNoteWorkspace(account:string){
  function send(type:string,extra:Record<string,unknown>={}){frame.current?.contentWindow?.postMessage({type,...extra},'*');}
  function report(s:string){lastStatus.current=s;if(alive.current)setStatus(s);if(frameReady.current)send('note:status',{status:s});}
  function publish(){if(!ready.current||!frameReady.current)return;send('note:init',{payload:cached.current.payload});send('note:status',{status:lastStatus.current});if(wantOpen.current){wantOpen.current=false;send('note:toggle');}if(alive.current)setLoading(false);}
- function saveCache(next:NoteCache){cached.current=next;const snapshot=structuredClone(next);const task=writes.current.catch(()=>{}).then(()=>db.meta.put({key:noteKey(account),value:snapshot}));writes.current=task;void task.catch(()=>report('Chưa lưu được trên thiết bị'));return task;}
+ function saveCache(next:NoteCache){cached.current=next;const snapshot=JSON.parse(JSON.stringify(next)) as NoteCache;const task=writes.current.catch(()=>{}).then(()=>db.meta.put({key:noteKey(account),value:snapshot}));writes.current=task;void task.catch(()=>report('Chưa lưu được trên thiết bị'));return task;}
  function schedule(){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>void flush(),600);}
  async function flush(){
   if(!isCloud||!cloud||!ready.current||busy.current||blocked.current||!cached.current.dirty)return;
@@ -24,9 +24,9 @@ export function useNoteWorkspace(account:string){
    await writes.current;
    const snapshot=cached.current;if(!snapshot.write||!snapshot.dirty)return;
    const query=cloud.from('note_workspaces'),record={revision:snapshot.write,payload:snapshot.payload,updated_at:new Date().toISOString()};
-   const result=snapshot.base===null?await query.insert({user_id:account,...record}).select('revision').maybeSingle().abortSignal(timeoutSignal(15000)):await query.update(record).eq('user_id',account).eq('revision',snapshot.base).select('revision').maybeSingle().abortSignal(timeoutSignal(15000));
+   const result=snapshot.base===null?await query.insert({user_id:account,...record}).select('revision').abortSignal(timeoutSignal(15000)).maybeSingle():await query.update(record).eq('user_id',account).eq('revision',snapshot.base).select('revision').abortSignal(timeoutSignal(15000)).maybeSingle();
    if(result.error||result.data?.revision!==snapshot.write){
-    const check=await cloud.from('note_workspaces').select('revision').eq('user_id',account).maybeSingle().abortSignal(timeoutSignal(10000));
+    const check=await cloud.from('note_workspaces').select('revision').eq('user_id',account).abortSignal(timeoutSignal(10000)).maybeSingle();
     if(check.error)throw check.error;
     if(check.data?.revision!==snapshot.write){
      if((check.data?.revision??null)!==snapshot.base){blocked.current=true;report('Xung đột · giữ bản cục bộ');return;}
@@ -41,14 +41,24 @@ export function useNoteWorkspace(account:string){
   try{const row=await db.meta.get(noteKey(account)),v=row?.value as NoteCache|undefined;if(v&&validNotes(v.payload))cached.current=v;}catch{report('Chưa đọc được bộ nhớ cục bộ');}
   if(!alive.current)return;
   if(isCloud&&cloud&&navigator.onLine&&!cached.current.dirty){
-   try{const remote=await cloud.from('note_workspaces').select('revision,payload').eq('user_id',account).maybeSingle().abortSignal(timeoutSignal(12000));if(remote.error)throw remote.error;
+   try{const remote=await cloud.from('note_workspaces').select('revision,payload').eq('user_id',account).abortSignal(timeoutSignal(12000)).maybeSingle();if(remote.error)throw remote.error;
     if(remote.data){if(!validNotes(remote.data.payload))throw Error('Dữ liệu note không hợp lệ');await saveCache({payload:remote.data.payload,base:remote.data.revision,dirty:false,write:null});}
     report('Đã đồng bộ');
    }catch{report('Offline · bản cục bộ');}
   }else report(isCloud?(cached.current.dirty?'Chờ đồng bộ':'Offline · bản cục bộ'):'Đã lưu cục bộ');
   if(!alive.current)return;ready.current=true;publish();if(cached.current.dirty)void flush();
  }
- function toggle(){if(!ready.current||!frameReady.current){wantOpen.current=!wantOpen.current;setLoading(wantOpen.current);return;}send('note:toggle');}
+ async function refreshAndOpen(){
+  if(!cloud||!isCloud||!navigator.onLine||cached.current.dirty||busy.current){send('note:toggle');return;}
+  busy.current=true;setLoading(true);
+  try{const r=await cloud.from('note_workspaces').select('revision,payload').eq('user_id',account).abortSignal(timeoutSignal(7000)).maybeSingle();
+   if(r.error)throw r.error;
+   if(r.data&&r.data.revision!==cached.current.base&&!cached.current.dirty&&validNotes(r.data.payload)){await saveCache({payload:r.data.payload,base:r.data.revision,dirty:false,write:null});send('note:init',{payload:cached.current.payload});}
+   report('Đã đồng bộ');
+  }catch{report('Bản cục bộ · chưa đồng bộ');}
+  finally{busy.current=false;if(alive.current){setLoading(false);send('note:toggle');}}
+ }
+ function toggle(){if(!ready.current||!frameReady.current){wantOpen.current=!wantOpen.current;setLoading(wantOpen.current);return;}if(!viewRef.current.note&&!viewRef.current.library){if(!busy.current)void refreshAndOpen();else if(cached.current.dirty)send('note:toggle');}else send('note:toggle');}
  useEffect(()=>{
   alive.current=true;
   const onMessage=(e:MessageEvent)=>{if(e.source!==frame.current?.contentWindow||!e.data||typeof e.data!=='object')return;const m=e.data;
