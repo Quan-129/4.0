@@ -1,3 +1,5 @@
+import {courseDayProgress} from './day-track-domain';
+import type {CSSProperties} from 'react';
 import {n2LiveTelex} from './n2-live-telex';
 import {followTypingCaret} from './typing-scroll';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -23,8 +25,8 @@ const tally=(items:Item[],ns:string,records:Store['records'],q:number)=>items.re
 export function N2CourseCards({account,navigate}:{account:string,navigate:(s:string)=>void}){
  const overview=useN2Overview(account);
  return <>{N2_COURSES.map(c=>{
-  const days=overview[c],total=days.reduce((s,d)=>s+d.items,0),sim=days.reduce((s,d)=>s+d.sim,0),typed=days.reduce((s,d)=>s+d.typed,0),shot=days.reduce((s,d)=>s+d.shot,0),complete=days.every(d=>d.done);
-  return <button key={'n2-'+c} className={complete?'course course-complete':'course'} onClick={()=>navigate('/n2/'+c+'/'+(complete?1:days.findIndex(d=>!d.done)+1))}><div className="line"><span className="course-icon">{complete?'✓':glyphs[c]}</span><span className="muted">{c==='vocab'?'N2-GOI':c==='kanji'?'N2-KANJI':'N2-BUNPOU'}</span></div><h2>{N2_NAMES[c]} N2</h2><div className="course-two-meters"><TypingMeter label={'Mô phỏng · '+sim+'/'+total} value={sim} total={total} tone="simulation"/><TypingMeter label={'Luyện gõ · '+typed+'/'+total*4+' đoạn'} value={typed} total={total*4} green/><TypingMeter label={'Gõ bắn · '+shot+'/'+total*6+' lượt'} value={shot} total={total*6}/></div></button>;
+  const days=overview[c],total=days.reduce((s,d)=>s+d.items,0),sim=days.reduce((s,d)=>s+d.sim,0),typed=days.reduce((s,d)=>s+d.typed,0),shot=days.reduce((s,d)=>s+d.shot,0),complete=days.every(d=>d.done),fill=courseDayProgress(days.map(d=>[{label:'Mô phỏng',value:d.sim,total:d.items},{label:'Gõ để nhớ',value:d.typed,total:d.items*4},{label:'Gõ bắn',value:d.shot,total:d.items*6}])),fillComplete=fill===100;
+  return <button key={'n2-'+c} className={fillComplete?'course course-day-fill course-complete':'course course-day-fill'} style={{'--course-fill':fill+'%'} as CSSProperties} title={'Tiến độ theo ngày: '+Math.floor(fill)+'%'} onClick={()=>navigate('/n2/'+c+'/'+(complete?1:days.findIndex(d=>!d.done)+1))}><div className="line"><span className="course-icon">{fillComplete?'✓':glyphs[c]}</span><span className="muted">{c==='vocab'?'N2-GOI':c==='kanji'?'N2-KANJI':'N2-BUNPOU'}</span></div><h2>{N2_NAMES[c]} N2</h2><div className="course-two-meters"><TypingMeter label={'Mô phỏng · '+sim+'/'+total} value={sim} total={total} tone="simulation"/><TypingMeter label={'Luyện gõ · '+typed+'/'+total*4+' đoạn'} value={typed} total={total*4} green/><TypingMeter label={'Gõ bắn · '+shot+'/'+total*6+' lượt'} value={shot} total={total*6}/></div></button>;
  })}</>;
 }
 export default function N2Study({account,course,day,navigate}:{account:string,course:N2Course,day:number,navigate:(s:string)=>void}){
