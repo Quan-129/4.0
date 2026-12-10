@@ -1,7 +1,7 @@
 import {n2LiveTelex} from './n2-live-telex';
 import {followTypingCaret} from './typing-scroll';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {N2_COURSES,N2_NAMES,N2_STYLES,n2Settings,type N2Settings,scope,validatePack,typingText,prefix,answers,cue,matches,pending,hits,hitKey,revealOrder,masked,type N2Course,type Item,type Pack,type Target,type Group} from './n2-domain';
+import {N2_COURSES,N2_NAMES,N2_STYLES,n2DayProgress,n2Settings,type N2Settings,scope,validatePack,typingText,prefix,answers,cue,matches,pending,hits,hitKey,revealOrder,masked,type N2Course,type Item,type Pack,type Target,type Group} from './n2-domain';
 import {demoPack} from './n2-demo';
 import {useN2Records} from './n2-store';
 import {shuffled,targetX,START_FRONT,DANGER,nextTargetFront} from './moving-target-domain';
@@ -46,8 +46,8 @@ export default function N2Study({account,course,day,navigate}:{account:string,co
  const nextStep=current?(current.sim<current.total?0:current.typed<current.total*selected.length?1:2):0;
  return <section className="n2-study">
  <div className="study-heading"><button className="quiet" aria-label="Về trang chủ" onClick={()=>navigate('/')}>←</button><h1>{N2_NAMES[course]} N2</h1></div>
- <aside className="day-list n2-pickers"><DayPicker days={overview[course].map((p,i)=>({dayNo:i+1,done:p.done,answered:0,correct:0,total:0}))} value={day} onChange={n=>navigate('/n2/'+course+'/'+n)}/>
- {groups.length>0&&<DayPicker kind="Cụm học" triggerLabel={'Cụm '+num(group+1)+'/'+num(groups.length)} days={groups.map((x,i)=>({dayNo:i+1,label:'Cụm '+num(i+1)+' · '+x.title,detail:counts[i].total+' '+unit+' · '+(counts[i].done?'Hoàn thành':'Mô phỏng '+counts[i].sim+'/'+counts[i].total+' · Gõ '+counts[i].typed+'/'+counts[i].total*selected.length+' · Bắn '+counts[i].hit+'/'+counts[i].total*quota*2),done:counts[i].done,answered:0,correct:0,total:0}))} value={group+1} onChange={n=>setGroup(n-1)}/>}
+ <aside className="day-list n2-pickers"><DayPicker days={overview[course].map((p,i)=>{const live=i+1===day&&real&&store.records.pack?n2DayProgress(course,day,String(store.records.pack.digest??'v1'),Object.keys(store.records),real.groups.reduce((sum,g)=>sum+g.items.length,0)):p;return {dayNo:i+1,done:live.done,answered:0,correct:0,total:0,tracks:[{label:'Mô phỏng',value:live.sim,total:live.items},{label:'Gõ để nhớ',value:live.typed,total:live.items*4},{label:'Gõ bắn',value:live.shot,total:live.items*6}]};})} value={day} onChange={n=>navigate('/n2/'+course+'/'+n)}/>
+ {groups.length>0&&<DayPicker kind="Cụm học" triggerLabel={'Cụm '+num(group+1)+'/'+num(groups.length)} days={groups.map((x,i)=>({dayNo:i+1,label:'Cụm '+num(i+1)+' · '+x.title,detail:counts[i].total+' '+unit+' · '+(counts[i].done?'Hoàn thành':'Mô phỏng '+counts[i].sim+'/'+counts[i].total+' · Gõ '+counts[i].typed+'/'+counts[i].total*selected.length+' · Bắn '+counts[i].hit+'/'+counts[i].total*quota*2),done:counts[i].done,answered:0,correct:0,total:0,tracks:[{label:'Mô phỏng',value:counts[i].sim,total:counts[i].total},{label:'Gõ để nhớ',value:counts[i].typed,total:counts[i].total*selected.length},{label:'Gõ bắn',value:counts[i].hit,total:counts[i].total*quota*2}]}))} value={group+1} onChange={n=>setGroup(n-1)}/>}
  <button className="quiet" onClick={()=>void store.sync()}>↻ Đồng bộ</button></aside>
  <div className="line wrap n2-day-summary"><small className="muted">Ngày {num(day)} · {scope(course,day)}{pack?' · '+counts.filter(c=>c.done).length+'/'+groups.length+' cụm xong':''}</small><small role="status">{store.status}</small></div>
  {error&&<p role="alert">{error}</p>}
