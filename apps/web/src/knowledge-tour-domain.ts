@@ -35,3 +35,6 @@ export function tourBounds(boxes:Box[]):Box|undefined{
  return {x:x-28,y:y-24,width:Math.max(...boxes.map(b=>b.x+b.width))-x+56,height:Math.max(...boxes.map(b=>b.y+b.height))-y+48};
 }
 export const tourIndex=(i:number,n:number)=>Math.max(0,Math.min(Math.max(0,n-1),i));
+
+/** Reading time includes the camera move; keep long notes on screen longer. */
+export function tourDelay(text:string,speed:number){const words=text.trim().split(/\s+/u).filter(Boolean).length;const s=Number.isFinite(speed)?Math.max(.5,Math.min(2.5,speed)):1;return Math.round(Math.min(14000,Math.max(3000,1200+words*180))/s);}
