@@ -47,17 +47,14 @@
 /* Closed music launcher uses the same stationary vinyl as the header player. */
 .header .music-header-launch.music-vinyl-button{width:44px;height:44px;min-width:44px;min-height:44px!important;flex:none}.header .music-header-launch .music-vinyl{width:34px;height:34px;animation-play-state:paused}.header .music-header-launch .music-vinyl-label{width:16px;height:16px;font-size:10px}.header .music-header-launch:hover .music-vinyl{box-shadow:0 0 0 2px var(--accent),0 3px 10px #0005}.header .music-header-launch:focus-visible{outline:2px solid var(--accent);outline-offset:1px}@media(max-width:700px){.header .music-header-launch.music-vinyl-button{width:40px;height:40px;min-width:40px;min-height:40px!important}.header .music-header-launch .music-vinyl{width:30px;height:30px}}
 
-/* Three independent progress bands, matching the course meters (simulation/read, typing, practice/game). */
+/* One green fill follows the best stage; the three mini meters retain distinct colors. */
 .study-day-tracked{--day-stage-0:#38bdf8;--day-stage-1:var(--good);--day-stage-2:var(--accent)}
 html[data-theme=light] .study-day-tracked{--day-stage-0:#0369a1}
 .study-day-option.study-day-tracked{position:relative;isolation:isolate;overflow:hidden;background:var(--surface);color:var(--text);min-height:42px}
 .study-day-option.study-day-tracked.study-day-selected{border-color:var(--accent);background:var(--raised)}
-.day-track-background{position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));z-index:-1;pointer-events:none;gap:1px}
+.day-max-fill{position:absolute;inset:0 auto 0 0;width:var(--day-max-fill);background:color-mix(in srgb,var(--good) 18%,transparent);z-index:-1;pointer-events:none}.study-day-option.study-day-max-done .day-full-label,.study-day-option.study-day-max-done .day-short-label{color:var(--good);font-weight:650}.study-day-max-done .study-day-check{color:var(--good);font-weight:800}
 .day-track-band{display:block;min-width:0;overflow:hidden;position:relative;--day-color:var(--day-stage-0)}
 .day-track-band.track-1{--day-color:var(--day-stage-1)}.day-track-band.track-2{--day-color:var(--day-stage-2)}
-.day-track-background .day-track-band{background:color-mix(in srgb,var(--day-color) 4%,var(--surface))}
-.day-track-background .day-track-band i{display:block;width:var(--day-fill);height:100%;background:color-mix(in srgb,var(--day-color) 19%,transparent)}
-.day-track-background .unavailable{background:transparent}
 .day-track-mini{display:grid;grid-template-columns:repeat(3,17px);gap:3px;flex:none;pointer-events:none}
 .day-track-mini .day-track-band{height:5px;border-radius:3px;background:var(--border)}
 .day-track-mini .day-track-band i{display:block;width:var(--day-fill);height:100%;background:var(--day-color);border-radius:3px}
