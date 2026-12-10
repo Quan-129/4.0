@@ -5,3 +5,6 @@ export function dayTracks(first:DayTrack,typing:{covered:number;total:number},la
 
 /** Visual completion of a day: any available stage can reach 100%. No progress mutation. */
 export function dayMaxProgress(tracks:DayTrack[]):number{return Math.max(0,...tracks.map(dayTrackPercent));}
+
+/** Each day carries equal weight, using the same maximum stage fill as the day picker. Missing/unstarted days contribute zero. */
+export function courseDayProgress(days:DayTrack[][]):number{if(!days.length)return 0;const values=days.map(dayMaxProgress);if(values.every(v=>v===100))return 100;return Math.min(99.999999,values.reduce((sum,v)=>sum+v,0)/days.length);}
