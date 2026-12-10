@@ -4,7 +4,7 @@ export type Gantt={names:string[],dur:number[],es:number[],ef:number[],max:numbe
 export type Step={id?:string,title:string,formula:string,fields:Field[],hint?:string,refs?:string,visual?:string[]|null,demo?:string,graph?:Graph,gantt?:Gantt,aon?:{names:string[],dur:number[],phase:string,es?:number[],ef?:number[],edges?:string[]},aoa?:{nodes:string[],activities:{name:string,duration:number,from:string,to:string}[]},matrix?:{labels:string[],cols:(number|string)[][],index:number},tables?:{headers:string[],rows:(string|number)[][]}[]};
 export type Lesson={title:string,intro:string,kind:string,steps:Step[],refs?:string,headers?:string[],rows?:(string|number)[][],schedule?:Gantt,network?:Graph,notice?:string};
 export type Quiz={quiz:string,no:number,stem:string,opts:string[],answer:number,explanation?:string,refs?:string,group?:string,image?:string};
-export type Data={version:string,lessons:Lesson[],questions:Quiz[],exam:Quiz[],contexts:Record<string,string>,contextImages?:Record<string,string>,sourceNotes?:string[]};
+export type Data={version:string,lessons:Lesson[],questions:Quiz[],exam:Quiz[],contexts:Record<string,string>,contextImages?:Record<string,string>,contextLead?:Record<string,string>,contextTables?:Record<string,{headers:string[],rows:(string|number)[][]}[]>,sourceNotes?:string[]};
 export type ExamSession={id:string,started:number,deadline:number,submitted?:number};
 export type Saved={lesson:number,step:number,values:Record<string,string>,done:Record<string,boolean>,quiz:Record<string,number>,q:number,exam?:ExamSession,examAnswers:Record<string,number>};
 export const empty=():Saved=>({lesson:0,step:0,values:{},done:{},quiz:{},q:0,examAnswers:{}});
