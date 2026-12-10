@@ -1,3 +1,4 @@
+import {followTypingCaret} from './typing-scroll';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {N2_STYLES,type Group,type Item,type N2Course,type Part} from './n2-domain';
 import {pilotLayout,pilotMatch,pilotExample,pilotGroupRemaining,type Kind} from './n2-pilot-domain';
@@ -41,7 +42,8 @@ export function PilotTyping({group,ns,store,exit,course,styles}:Shared&{styles:n
  useEffect(()=>{const a=new BubbleAudio();audio.current=a;return()=>{a.close();audio.current=null;clearTimeout(settle.current);};},[]);
  useEffect(()=>audio.current?.configure(prefs.values.typing_sound,prefs.values.typing_volume),[prefs.values.typing_sound,prefs.values.typing_volume]);
  useEffect(()=>{if(!started)return;const tick=window.setInterval(()=>setElapsed(performance.now()-started),250);return()=>clearInterval(tick);},[started]);
- useLayoutEffect(()=>{locked.current=false;field.current?.focus({preventScroll:true});const row=board.current?.querySelector('.n2p-row-active');if(row){const r=row.getBoundingClientRect();if(r.top<0||r.bottom>window.innerHeight)row.scrollIntoView({block:'nearest'});}},[seg,task]);
+ useLayoutEffect(()=>{locked.current=false;field.current?.focus({preventScroll:true});},[seg,task]);
+ useLayoutEffect(()=>{const el=board.current;followTypingCaret(el,el?.querySelector<HTMLElement>('.n2p-caret')??el?.querySelector<HTMLElement>('.n2p-segment-active')??null);},[seg,task,input]);
  function next(){if(!active||!t||locked.current)return;locked.current=true;clearTimeout(settle.current);setInput('');setHint(false);
   if(seg+1<layout.segments.length){setSeg(v=>v+1);return;}
   audio.current?.play('complete');store.record(ns+':type:'+t.item.id+':'+t.style);setTask(v=>v+1);setSeg(0);setStarted(0);setElapsed(0);setEntered(0);setErrors(0);setAssisted(0);
@@ -55,7 +57,7 @@ export function PilotTyping({group,ns,store,exit,course,styles}:Shared&{styles:n
  }
  function fill(){if(!active)return;const a=ch(active.text);let end=m.good;while(end<a.length&&!/\s/.test(a[end]))end++;while(end<a.length&&/\s/.test(a[end]))end++;change(a.slice(0,end||a.length).join(''),true);field.current?.focus();}
  const reset=()=>{clearTimeout(settle.current);locked.current=false;setSeg(0);setInput('');setStarted(0);setElapsed(0);setEntered(0);setErrors(0);setAssisted(0);setHint(false);field.current?.focus();};
- return <section className="n2-study n2-pilot"><div className="study-heading"><button onClick={exit}>←</button><h1>Gõ để nhớ · {group.title}</h1></div>{!t?<div className="panel">✓ Hoàn thành các đoạn đã chọn. <button onClick={exit}>Về cụm</button></div>:<>
+ return <section className="n2-study n2-pilot n2-follow-typing"><div className="study-heading"><button onClick={exit}>←</button><h1>Gõ để nhớ · {group.title}</h1></div>{!t?<div className="panel">✓ Hoàn thành các đoạn đã chọn. <button onClick={exit}>Về cụm</button></div>:<>
  <div className="line wrap"><strong>{name(course,t.style)} · {task+1}/{tasks.length} đoạn</strong><small>Chỉ cần bàn phím tiếng Anh</small></div>
  <div className="n2p-stats">{[['Tốc độ (WPM)',elapsed?Math.round(Math.max(0,done-assisted)/5/(elapsed/60000)):0],['Chính xác',(entered?Math.max(0,Math.round((entered-errors)/entered*100)):100)+'%'],['Đoạn hiện tại',Math.round(done/Math.max(1,total)*100)+'%']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><progress value={done} max={Math.max(1,total)}/>
  <div className="panel n2p-typing-board" data-style={t.style} ref={board}><div className="line wrap"><strong className="n2p-word"><Ruby jp={t.item.jp} furigana={t.item.furigana}/></strong><div><strong className="n2p-vi">{t.item.meaning}</strong><small>{t.item.hanviet}</small></div></div>
