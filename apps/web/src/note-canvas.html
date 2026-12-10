@@ -216,7 +216,7 @@ const fileSvg='<svg class="explorer-icon file-svg" viewBox="0 0 20 20" aria-hidd
 function folderPath(id){const out=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const f=data.folders.find(x=>x.id===id);if(!f)break;out.unshift(f);id=f.parent;}return out;}
 function validParent(id){return data.folders.some(f=>f.id===id)?id:null;}
 function closeExplorerMenus(){$('noteContext').hidden=true;contextItem=null;}
-function openContext(item,row,e){closeExplorerMenus();contextItem=item;const menu=$('noteContext');$('moveNote').hidden=item.kind==='folder';$('deleteNote').hidden=item.kind==='folder';menu.hidden=false;const r=row.getBoundingClientRect();menu.style.left=Math.max(6,Math.min(e?.clientX??r.left,innerWidth-menu.offsetWidth-6))+'px';menu.style.top=Math.max(6,Math.min(e?.clientY??r.bottom,innerHeight-menu.offsetHeight-6))+'px';}
+function openContext(item,row,e){closeExplorerMenus();contextItem=item;const menu=$('noteContext');$('moveNote').hidden=item.kind==='folder';$('deleteNote').hidden=false;$('deleteNote').textContent=item.kind==='folder'?'Xóa thư mục':'Xóa note';menu.hidden=false;const r=row.getBoundingClientRect();menu.style.left=Math.max(6,Math.min(e?.clientX??r.left,innerWidth-menu.offsetWidth-6))+'px';menu.style.top=Math.max(6,Math.min(e?.clientY??r.bottom,innerHeight-menu.offsetHeight-6))+'px';}
 function selectExplorer(row,item){explorerSelected=item;for(const r of $('folderList').querySelectorAll('.explorer-row')){const on=r===row;r.classList.toggle('chosen',on);r.setAttribute('aria-selected',String(on));}}
 function openFolder(id){finishRename();closeExplorerMenus();folderTarget=validParent(id);explorerSelected=null;renderLibrary();}
 function openItem(item){finishRename();if(item.kind==='folder'){openFolder(item.obj.id);return;}closeExplorerMenus();selectNote(item.obj.id);showNote(true);$('library').classList.remove('show');}
@@ -232,9 +232,35 @@ $('newFolder').onclick=()=>createExplorerItem('folder');$('newNote').onclick=()=
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#noteContext'))closeExplorerMenus();if($('library').classList.contains('show')&&!e.target.closest('#library,#headerNotes,#dialogBack,#noteContext')){finishRename();$('library').classList.remove('show')}});
 function dialog(title,html,fn){$('dialogTitle').textContent=title;$('dialogField').innerHTML=html;$('dialogBack').classList.add('show');$('dialog').onsubmit=e=>{e.preventDefault();const field=$('dialogField').querySelector('input,select'),v=field?.value.trim();if(field&&field.tagName==='INPUT'&&!v)return;$('dialogBack').classList.remove('show');fn(v)};requestAnimationFrame(()=>$('dialogField').querySelector('input,select')?.focus())}
 function withContext(fn){const item=contextItem;closeExplorerMenus();if(item)fn(item);}
+function folderDeletePlan(payload,id){
+ if(!payload.folders.some(f=>f.id===id))return null;
+ const ids=new Set([id]);let changed=true;
+ while(changed){changed=false;for(const f of payload.folders){if(ids.has(f.parent)&&!ids.has(f.id)){ids.add(f.id);changed=true;}}}
+ return {ids,noteIds:new Set(payload.notes.filter(n=>ids.has(n.folder)).map(n=>n.id))};
+}
+function deleteFolder(id){
+ finishRename();
+ const folder=data.folders.find(f=>f.id===id),plan=folderDeletePlan(data,id);
+ if(!folder||!plan)return;
+ const count=plan.ids.size-1,notes=plan.noteIds.size;
+ dialog('Xóa thư mục?', '<small>Thư mục <b>'+esc(folder.name)+'</b> cùng '+count+' thư mục con và '+notes+' note bên trong sẽ bị xóa vĩnh viễn. Không thể hoàn tác bằng Ctrl+Z.</small>',()=>{
+  const current=folderDeletePlan(data,id);
+  if(!current)return;
+  if(current.ids.size!==plan.ids.size||current.noteIds.size!==plan.noteIds.size||[...current.ids].some(x=>!plan.ids.has(x))||[...current.noteIds].some(x=>!plan.noteIds.has(x))){toast('Nội dung thư mục đã thay đổi. Hãy kiểm tra và xác nhận lại.');return;}
+  const removeOpen=!!note&&current.noteIds.has(note.id);
+  const keepLibrary=$('library').classList.contains('show');
+  if(removeOpen)finishEdit();
+  if(current.ids.has(folderTarget))folderTarget=validParent(data.folders.find(f=>f.id===id)?.parent);
+  data.notes=data.notes.filter(n=>!current.noteIds.has(n.id));
+  data.folders=data.folders.filter(f=>!current.ids.has(f.id));
+  if(current.noteIds.has(data.active))data.active=null;
+  if(removeOpen){edit=null;note=null;selected=selectedEdge=null;past=[];future=[];renderedNote=null;pageIndex=0;showNote(false);if(keepLibrary)$('library').classList.add('show');}
+  explorerSelected=null;persist();renderLibrary();toast('Đã xóa thư mục');
+ });
+}
 $('renameNote').onclick=()=>withContext(item=>startRename(item));
 $('moveNote').onclick=()=>withContext(({obj})=>dialog('Di chuyển note','<select aria-label="Thư mục"><option value="">Vở ghi</option>'+data.folders.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===obj.folder?' selected':'')+'>'+esc(folderPath(f.id).map(x=>x.name).join(' / '))+'</option>').join('')+'</select>',v=>{obj.folder=v||null;if(note?.id===obj.id)$('noteFolder').textContent=folderPath(obj.folder).map(x=>x.name).join(' / ')||'Vở ghi';persist();renderLibrary()}));
-$('deleteNote').onclick=()=>withContext(({obj})=>dialog('Xóa note?', '<small>Note này và các khung trong đó sẽ bị xóa khỏi vở ghi.</small>',()=>{if(note?.id===obj.id)finishEdit();data.notes=data.notes.filter(n=>n.id!==obj.id);if(note?.id===obj.id){edit=null;note=null;data.active=null;selected=selectedEdge=null;showNote(false)}persist();renderLibrary()}));$('dialogCancel').onclick=()=>$('dialogBack').classList.remove('show');
+$('deleteNote').onclick=()=>withContext(({kind,obj})=>kind==='folder'?deleteFolder(obj.id):dialog('Xóa note?', '<small>Note này và các khung trong đó sẽ bị xóa khỏi vở ghi.</small>',()=>{if(note?.id===obj.id)finishEdit();data.notes=data.notes.filter(n=>n.id!==obj.id);if(note?.id===obj.id){edit=null;note=null;data.active=null;selected=selectedEdge=null;showNote(false)}persist();renderLibrary()}));$('dialogCancel').onclick=()=>$('dialogBack').classList.remove('show');
 function showNote(v){closeExplorerMenus();closeRailMenu();$('notePane').classList.toggle('hidden',!v);$('splitter').classList.toggle('hidden',!v);$('shell').classList.toggle('note-closed',!v);$('headerNotes').classList.toggle('active',v);if(v)requestAnimationFrame(fit);else{$('library').classList.remove('show');$('shell').classList.remove('max');finishEdit()}}
 // Context menus keep the original editing controls and never consume canvas width.
 let railMenu=null;const railMenus={kindMenu:'kindPanel',colorMenu:'colorPanel',typeMenu:'typePanel'};
