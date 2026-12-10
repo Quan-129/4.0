@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {nodePath,taskAt,visibleNodes} from './mindmap-domain';
 import {practiceNodeDone} from './practice-map';
-import {fitCamera,gestureCamera,layoutKnowledge,measurePointers,zoomCamera,type Camera,type Point,type Size} from './knowledge-camera';
+import {fitCamera,fitRecapNodeCamera,gestureCamera,layoutKnowledge,measurePointers,zoomCamera,type Camera,type Point,type Size} from './knowledge-camera';
 import TourModePicker from './TourModePicker';
 import {buildTour,tourBounds,tourIndex,tourDelay,semanticKinds,type TourMode} from './knowledge-tour-domain';
 import {recapLabels} from './knowledge-recap-domain';
@@ -31,13 +31,13 @@ export default function KnowledgeMap({m,results,ordinal,start,focusOnReturn=fals
  function animate(to:Camera,duration=240,after?:()=>void){cancel();if(reduce()){paint(to);after?.();return;}const from=camera.current,t=performance.now();function tick(now:number){const p=Math.min(1,(now-t)/duration),e=1-Math.pow(1-p,3);paint({x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,scale:from.scale+(to.scale-from.scale)*e});if(p<1)motion.current=requestAnimationFrame(tick);else{motion.current=0;after?.();}}motion.current=requestAnimationFrame(tick);}
  function leaveTour(){if(recap){setPlaying(false);setTourOn(false);}}
  function fit(animated=true){leaveTour();manual.current=false;const to=fitCamera(layout.bounds,size.current);if(animated)animate(to);else move(to);}
- function focusCamera(){return active?fitCamera({x:active.x-90,y:active.y-65,width:active.width+180,height:active.height+130},size.current,24,2):fitCamera(layout.bounds,size.current);}
+ function focusCamera(){if(!active)return fitCamera(layout.bounds,size.current);if(recap)return fitRecapNodeCamera(tourBounds([active])!,size.current);return fitCamera({x:active.x-90,y:active.y-65,width:active.width+180,height:active.height+130},size.current,24,2);}
  function focus(){leaveTour();manual.current=true;animate(focusCamera());}
  function minZoom(){return Math.min(.04,fitCamera(layout.bounds,size.current).scale);}
  function zoom(factor:number,p:Point={x:size.current.width/2,y:size.current.height/2}){leaveTour();manual.current=true;move(zoomCamera(camera.current,p,factor,minZoom()));}
  function goTour(i:number){if(!tour.length)return;setPlaying(false);setTourOn(true);setTourStep(tourIndex(i,tour.length));}
  function togglePlay(){if(!tour.length)return;if(playing){setPlaying(false);return;}if(tourStep>=tour.length-1)setTourStep(0);setTourOn(true);setPlaying(true);}
- function tourCamera(){const bounds=tourBounds(layout.nodes.filter(n=>step?.ids.includes(n.id)));return fitCamera(bounds??layout.bounds,size.current,24,bounds?2.5:1.25);}
+ function tourCamera(){const bounds=tourBounds(layout.nodes.filter(n=>step?.ids.includes(n.id)));return bounds?fitRecapNodeCamera(bounds,size.current):fitCamera(layout.bounds,size.current,24,1.25);}
  function measure(){const el=viewport.current;if(!el||el.clientWidth<2||el.clientHeight<2)return null;return {width:el.clientWidth,height:el.clientHeight};}
  // Always use the current step and dimensions, not the values captured when ResizeObserver was created.
  resizeAction.current=(force=false)=>{const s=measure();if(!s)return;const old=size.current;if(!force&&s.width===old.width&&s.height===old.height)return;size.current=s;if(recap&&tourOn&&step){manual.current=true;move(tourCamera());}else if(!manual.current){move(focusOnReturn&&active?focusCamera():fitCamera(layout.bounds,s));}else{const c=camera.current;move({...c,x:c.x+(s.width-old.width)/2,y:c.y+(s.height-old.height)/2});}};
