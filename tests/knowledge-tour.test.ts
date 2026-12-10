@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildTour,tourBounds,tourIndex} from '../apps/web/src/knowledge-tour-domain.ts';
+import type {MindNode} from '../apps/web/src/mindmap-domain.ts';
+const n=(id:string,parent_id:string|null,order:number,kind:string,depth:number):MindNode=>({id,parent_id,order,kind,depth,title:id,prepare:''});
+const nodes=[n('r',null,0,'root',1),n('a','r',0,'group',2),n('b','r',1,'group',2),n('rt','r',2,'recap-trap',2),n('rk','r',3,'recap-key',2),n('rn','r',4,'recap-note',2),n('ak','a',0,'recap-key',3),n('at','a',1,'recap-trap',3),n('bn','b',0,'recap-note',3)];
+const ids=(mode:'semantic'|'bfs'|'dfs',enabled?:string[])=>buildTour(nodes,mode,enabled).flatMap(s=>s.ids);
+test('three traversal orders differ, visit every node once, end at overview',()=>{assert.deepEqual(ids('semantic'),['r','rk','rt','rn','a','ak','at','b','bn']);assert.deepEqual(ids('bfs'),['r','a','b','rt','rk','rn','ak','at','bn']);assert.deepEqual(ids('dfs'),['r','a','ak','at','b','bn','rt','rk','rn']);for(const mode of ['semantic','bfs','dfs'] as const){assert.equal(new Set(ids(mode)).size,nodes.length);assert.equal(buildTour(nodes,mode).at(-1)?.kind,'overview');}});
+test('filters omit only disabled colors and keep structural nodes',()=>{assert.deepEqual(ids('semantic',['recap-trap']),['r','rt','a','at','b']);assert.deepEqual(ids('dfs',[]),['r','a','b']);assert.deepEqual(buildTour([],'bfs'),[]);assert.equal(tourIndex(100,4),3);assert.equal(tourIndex(-1,4),0);});
+test('camera target bounds include every selected box',()=>{assert.deepEqual(tourBounds([{x:10,y:20,width:100,height:50},{x:140,y:80,width:50,height:30}]),{x:-18,y:-4,width:236,height:138});assert.equal(tourBounds([]),undefined);});
