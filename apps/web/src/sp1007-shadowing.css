@@ -15,3 +15,10 @@
 .shadow-saved-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #6664}
 .shadow-saved-row>button:first-child{flex:1;display:grid;gap:4px;text-align:left;white-space:normal}
 .shadow-legacy{border-top:1px solid #6665;padding-top:12px}.shadow-legacy summary{cursor:pointer}.shadow-legacy-group{padding:10px 0}
+
+.shadow-current-stack .shadow-stack>.shadow-step{flex:1;min-width:0;position:relative;display:grid;place-items:center;min-height:34px;padding:2px;border:1px solid #7775;border-radius:5px;background:#7773;color:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.shadow-current-stack .shadow-stack>.shadow-step.done{background:#a78bfa;color:#1e1530}
+.shadow-current-stack .shadow-stack>.shadow-step.active{border:2px solid #a78bfa;box-shadow:0 0 0 2px #a78bfa35}
+.shadow-current-stack .shadow-stack>.shadow-step.active:not(.done){background:#a78bfa35;color:inherit}
+.shadow-current-stack .shadow-stack>.shadow-step:disabled{opacity:.45;cursor:default}
+@media(max-width:700px){.shadow-current-stack .shadow-stack>.shadow-step{min-height:44px}}
