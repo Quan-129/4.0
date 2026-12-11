@@ -10,11 +10,12 @@ const closed:View={note:false,library:false,max:false};
 export function useNoteWorkspace(account:string){
  const frame=useRef<HTMLIFrameElement>(null),shell=useRef<HTMLDivElement>(null),[view,setView]=useState<View>(closed),[width,setWidth]=useState(40),[dragging,setDragging]=useState(false),[status,setStatus]=useState('Đang tải vở ghi…'),[loading,setLoading]=useState(false);
  const viewRef=useRef(closed),cached=useRef<NoteCache>({payload:blankNotes(),base:null,dirty:false,write:null}),ready=useRef(false),frameReady=useRef(false),wantOpen=useRef(false),alive=useRef(true),busy=useRef(false),blocked=useRef(false),writes=useRef<Promise<unknown>>(Promise.resolve()),timer=useRef<number>(),lastStatus=useRef(status);
+ const requestedSave=useRef(0),savedSave=useRef(0);
  const isCloud=!!cloud&&account!=='local-preview';
  function send(type:string,extra:Record<string,unknown>={}){frame.current?.contentWindow?.postMessage({type,...extra},'*');}
- function report(s:string){lastStatus.current=s;if(alive.current)setStatus(s);if(frameReady.current)send('note:status',{status:s});}
- function publish(){if(!ready.current||!frameReady.current)return;send('note:init',{payload:cached.current.payload});send('note:status',{status:lastStatus.current});if(wantOpen.current){wantOpen.current=false;send('note:toggle');}if(alive.current)setLoading(false);}
- function saveCache(next:NoteCache){cached.current=next;const snapshot=JSON.parse(JSON.stringify(next)) as NoteCache;const task=writes.current.catch(()=>{}).then(()=>db.meta.put({key:noteKey(account),value:snapshot}));writes.current=task;void task.catch(()=>report('Chưa lưu được trên thiết bị'));return task;}
+ function report(s:string,failed=false){if(!failed&&savedSave.current<requestedSave.current)s='Đang lưu…';lastStatus.current=s;if(alive.current)setStatus(s);if(frameReady.current)send('note:status',{status:s,saveId:savedSave.current,failed});}
+ function publish(){if(!ready.current||!frameReady.current)return;send('note:init',{payload:cached.current.payload});send('note:status',{status:lastStatus.current,saveId:savedSave.current});if(wantOpen.current){wantOpen.current=false;send('note:toggle');}if(alive.current)setLoading(false);}
+ function saveCache(next:NoteCache){cached.current=next;const snapshot=JSON.parse(JSON.stringify(next)) as NoteCache;const task=writes.current.catch(()=>{}).then(()=>db.meta.put({key:noteKey(account),value:snapshot}));writes.current=task;void task.catch(()=>report('Chưa lưu được trên thiết bị',true));return task;}
  function schedule(){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>void flush(),600);}
  async function flush(){
   if(!isCloud||!cloud||!ready.current||busy.current||blocked.current||!cached.current.dirty)return;
@@ -66,10 +67,12 @@ export function useNoteWorkspace(account:string){
    if(!ready.current||!frameReady.current)return;
    if(m.type==='note:view'){const v={note:m.note===true,library:m.library===true,max:m.note===true&&m.max===true};viewRef.current=v;setView(v);if(!v.note&&!v.library)void flush();return;}
    if(m.type==='note:save'){
-    if(!validNotes(m.payload)){report('Note quá lớn hoặc không hợp lệ · chưa lưu');return;}
-    if(sameNotes(cached.current.payload,m.payload))return;
+    const saveId=Number.isSafeInteger(m.saveId)&&m.saveId>0?m.saveId:0;requestedSave.current=Math.max(requestedSave.current,saveId);
+    if(!validNotes(m.payload)){report('Note quá lớn hoặc không hợp lệ · chưa lưu',true);return;}
+    const acknowledged=()=>{savedSave.current=Math.max(savedSave.current,saveId);report(blocked.current?'Xung đột · giữ bản cục bộ':isCloud?(cached.current.dirty?'Đã lưu cục bộ · chờ đồng bộ':'Đã đồng bộ'):'Đã lưu cục bộ');if(isCloud&&cached.current.dirty)schedule();};
+    if(sameNotes(cached.current.payload,m.payload)){void writes.current.then(acknowledged).catch(()=>report('Chưa lưu được trên thiết bị',true));return;}
     const next={payload:m.payload,base:cached.current.base,dirty:isCloud,write:isCloud?newUuid():null};
-    void saveCache(next).then(()=>{report(blocked.current?'Xung đột · giữ bản cục bộ':isCloud?'Đã lưu cục bộ · chờ đồng bộ':'Đã lưu cục bộ');if(isCloud)schedule();}).catch(()=>{});
+    report('Đang lưu…');void saveCache(next).then(acknowledged).catch(()=>{});
    }
   };
   const outside=(e:PointerEvent)=>{if(viewRef.current.library&&!viewRef.current.note&&!(e.target instanceof Element&&e.target.closest('.notes-launch,.notes-host')))send('note:close-library');};

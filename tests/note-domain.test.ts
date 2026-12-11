@@ -21,3 +21,31 @@ test('note dialog uses sandbox-safe click and cancel, above the library',()=>{
  field={tagName:'INPUT',value:' ',focus:()=>{focused='input'}};dialog('Rename','',()=>called++);els.dialogConfirm.onclick();assert.equal(called,1);assert.equal(classes.has('show'),true);
  field.value='Valid';els.dialogConfirm.onclick();assert.equal(called,2);
 });
+
+test('Notepad mode is optional and validates plain text without changing canvas data',()=>{
+ const legacy={id:'n1',name:'Ngày 1',paper:'blank',nodes:[],links:[]};
+ const payload={folders:[],notes:[{...legacy,editorMode:'text',plainText:'Tiếng Việt\n漢字 <script>literal</script>'}],active:'n1'};
+ assert.ok(validNotes({folders:[],notes:[legacy],active:'n1'}));assert.ok(validNotes(payload));
+ for(const editorMode of ['rich','',false,1])assert.equal(validNotes({...payload,notes:[{...legacy,editorMode}]}),false);
+ for(const plainText of [5,{},[],null,'x'.repeat(100001)])assert.equal(validNotes({...payload,notes:[{...legacy,plainText}]}),false);
+ assert.ok(validNotes({...payload,notes:[{...legacy,editorMode:'canvas',plainText:'x'.repeat(100000)}]}));
+ assert.equal(sameNotes(payload,{...payload,notes:[{...payload.notes[0],plainText:'Nội dung mới'}]}),false);
+ assert.equal(sameNotes(payload,{...payload,notes:[{...payload.notes[0],editorMode:'canvas'}]}),false);
+});
+
+test('undo of a canvas snapshot cannot erase newer plain text or the selected editor mode',()=>{
+ const html=readFileSync(new URL('../apps/web/src/note-canvas.html',import.meta.url),'utf8'),start=html.indexOf('function page(){'),end=html.indexOf('function preparePageChange(');
+ const code=html.slice(start,end);
+ const result=runInNewContext(`let note={id:'n',paper:'blank',nodes:[{id:'a',text:'Original'}],links:[],plainText:'Old',editorMode:'canvas'},pageIndex=0;const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));${code};const before=snap();note.nodes=[];note.plainText='New text written later';note.editorMode='text';restorePageSnapshot(before);({text:note.plainText,mode:note.editorMode,node:note.nodes[0].text});`);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{text:'New text written later',mode:'text',node:'Original'});
+});
+
+test('out-of-order save status cannot claim the latest keystroke is durable',()=>{
+ const html=readFileSync(new URL('../apps/web/src/note-canvas.html',import.meta.url),'utf8'),source=html.split('\n').find(l=>l.startsWith('function applyNoteStatus(m)'))!;
+ assert.ok(source);const elements:Record<string,any>={saveStatus:{textContent:'Đang lưu…'},libraryStatus:{textContent:'Đang lưu…'}};
+ const apply=runInNewContext('let saveSequence=3;'+source+';applyNoteStatus',{$:(id:string)=>elements[id]});
+ apply({saveId:2,status:'Đã lưu cục bộ'});assert.equal(elements.saveStatus.textContent,'Đang lưu…');
+ apply({saveId:3,status:'Đã lưu cục bộ'});assert.equal(elements.saveStatus.textContent,'Đã lưu cục bộ');
+ apply({saveId:1,status:'Đã đồng bộ'});assert.equal(elements.saveStatus.textContent,'Đã lưu cục bộ');
+ apply({saveId:1,status:'Không lưu được',failed:true});assert.equal(elements.saveStatus.textContent,'Không lưu được');
+});
