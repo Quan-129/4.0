@@ -29,7 +29,7 @@ export const clusters:Cluster[]=[
       },
       {
         "title": "Ba nguồn lý luận",
-        "text": "Đó là kết quả vận dụng và phát triển sáng tạo chủ nghĩa Mác - Lênin, kế thừa và phát triển truyền thống tốt đẹp của dân tộc, tiếp thu tinh hoa văn hóa nhân loại.",
+        "text": "Đó là kết quả vận dụng và phát triển sáng tạo chủ nghĩa Mác - Lênin vào điều kiện cụ thể của nước ta, kế thừa và phát triển truyền thống tốt đẹp của dân tộc, tiếp thu tinh hoa văn hóa nhân loại.",
         "visual": [
           [
             "Mác - Lênin",
