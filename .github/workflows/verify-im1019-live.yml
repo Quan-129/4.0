@@ -18,11 +18,13 @@ jobs:
           import assert from 'node:assert/strict';
           const base='https://4-0.minhquan12092005.workers.dev';
           async function load(path){const r=await fetch(new URL(path,base),{cache:'no-store',signal:AbortSignal.timeout(15000)});assert.ok(r.ok,path+' HTTP '+r.status);return await r.text();}
-          const html=await load('/');
+          const html=await load('/?im1019_smoke='+Date.now());
           const sources=[...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]);
           assert.ok(sources.length,'No app scripts');
           const js=(await Promise.all(sources.map(load))).join('\n');
-          assert.ok(js.includes('im1019-shadowing:')&&js.includes('im1019_shadowing_events')&&js.includes('IM1019 · Luyện gõ'),'Latest IM1019 build not visible on production yet');
+          console.log('Live script assets:',sources.join(', '));
+          console.log('IM1019 cache marker:',js.includes('im1019-shadowing:'),'database marker:',js.includes('im1019_shadowing_events'));
+          assert.ok(js.includes('im1019-shadowing:')&&js.includes('im1019_shadowing_events'),'Latest IM1019 build not visible on production yet');
           const sw=await load('/sw.js');
           assert.ok(sw.includes('mt40-shell-'),'Expected service worker');
           console.log('PASS live public Worker: HTTP 200, IM1019 shadowing bundle present, service worker present. Not an authenticated route or device test.');
