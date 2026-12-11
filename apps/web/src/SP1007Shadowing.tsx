@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {cloud} from './cloud';
 import {db} from './db';
 import {newUuid,timeoutSignal} from './compat';
-import {clusters,days,clusterState,matches,norm,type ShadowEvent,type EventKind,type Cluster} from './sp1007-shadowing-domain';
+import {clusters,days,clustersForDay,clusterState,matches,norm,type ShadowEvent,type EventKind,type Cluster} from './sp1007-shadowing-domain';
 import DayPicker from './DayPicker';
 import './sp1007-shadowing.css';
 
@@ -28,32 +28,33 @@ export function useShadowing(account:string){
  return {ready,status,state,add,sync,flush,stars:clusters.filter(c=>state(c.id).star).length,done:clusters.filter(c=>state(c.id).completed).length};
 }
 export type ShadowStore=ReturnType<typeof useShadowing>;
-export function shadowPickerDays(code:string,base:{dayNo:number,label?:string,done:boolean,answered:number,correct:number,total:number}[],store:ShadowStore){if(code!=='SP1007')return base;return [...base,...days.map((title,i)=>({dayNo:111+i,label:'Ngày 11.'+(i+1),detail:i===0?title+' · '+store.done+'/3 cụm':title+' · Chưa phát hành',done:i===0&&store.done===3,answered:0,correct:0,total:0})),{dayNo:121,label:'★ Cụm đã đánh dấu sao',detail:store.stars+' cụm',done:false,answered:0,correct:0,total:0}];}
+export function shadowPickerDays(code:string,base:{dayNo:number,label?:string,done:boolean,answered:number,correct:number,total:number}[],store:ShadowStore){if(code!=='SP1007')return base;return [...base,...days.map((title,i)=>{const list=clustersForDay(111+i),done=list.filter(c=>store.state(c.id).completed).length;return {dayNo:111+i,label:'Ngày 11.'+(i+1),detail:list.length?title+' · '+done+'/'+list.length+' cụm':title+' · Chưa phát hành',done:list.length>0&&done===list.length,answered:0,correct:0,total:0};}),{dayNo:121,label:'★ Cụm đã đánh dấu sao',detail:store.stars+' cụm',done:false,answered:0,correct:0,total:0}];}
 type Item={cluster:Cluster,index:number};
 export default function SP1007Shadowing({day,store,navigate,exit,baseDays}:{day:number,store:ShadowStore,navigate:(n:number)=>void,exit:()=>void,baseDays:number[]}){
  const [replay,setReplay]=useState<Item[]|null>(null),[cursor,setCursor]=useState(0),[recordReplay,setRecordReplay]=useState(false),[raw,setRaw]=useState(''),[error,setError]=useState(''),[saving,setSaving]=useState(false);
  const input=useRef<HTMLTextAreaElement>(null),composing=useRef(false),lock=useRef(false);
- const starred=day===121,available=day===111,selected=clusters.filter(c=>starred?store.state(c.id).star:available);
+ const starred=day===121,dayClusters=clustersForDay(day),available=dayClusters.length>0,selected=starred?clusters.filter(c=>store.state(c.id).star):dayClusters;
  const allItems=selected.flatMap(cluster=>cluster.parts.map((_,index)=>({cluster,index})));
  const outstanding=allItems.filter(x=>!store.state(x.cluster.id).completed&&!store.state(x.cluster.id).done.has(x.index));
- const queue=replay??(starred?[]:outstanding),item=queue[replay?cursor:0],target=item?.cluster.parts[item.index],completed=available&&store.done===3;
+ const queue=replay??(starred?[]:outstanding),item=queue[replay?cursor:0],target=item?.cluster.parts[item.index],completed=available&&dayClusters.every(c=>store.state(c.id).completed);
  const [activeKey,setActiveKey]=useState('');
  useEffect(()=>{const k=item?item.cluster.id+':'+item.index:'';if(k!==activeKey){setRaw('');setActiveKey(k);}},[item?.cluster.id,item?.index,activeKey]);
  function start(items:Item[],record=false){setRecordReplay(record);setReplay(items);setCursor(0);setRaw('');setError('');}
  async function change(value:string,isComposing=false){setRaw(value);if(!item||!target||composing.current||isComposing||lock.current||!matches(value,target.text))return;lock.current=true;setSaving(true);setError('');try{if(!replay||recordReplay&&!store.state(item.cluster.id).completed&&!store.state(item.cluster.id).done.has(item.index))await store.add(item.cluster.id,'segment',item.index);if(replay)setCursor(x=>x+1);setRaw('');}catch(e){setError(String(e));}finally{lock.current=false;setSaving(false);}}
  async function star(c:Cluster){try{await store.add(c.id,'star',store.state(c.id).star?0:1);}catch(e){setError(String(e));}}
  const menu=shadowPickerDays('SP1007',baseDays.map(n=>({dayNo:n,done:false,answered:0,correct:0,total:0})),store);
- const doneCount=store.done;
+ const entered=Array.from(norm(raw));
+ const doneCount=dayClusters.filter(c=>store.state(c.id).completed).length, dayLabel='Ngày 11.'+(day-110);
  return <section className="shadowing-study">
  <header className="shadow-top"><button className="quiet" onClick={exit} aria-label="Quay lại">←</button><div><small>SP1007 · Luyện gõ</small><h1>{starred?'Cụm đã đánh dấu sao':'Ngày 11.'+(day-110)+' · '+days[day-111]}</h1></div><DayPicker days={menu} value={day} onChange={navigate}/></header>
- <div className="shadow-meta"><span>{starred?store.stars+' cụm đã lưu':available?doneCount+'/3 cụm hoàn thành':'Chưa phát hành'}</span><span role="status">{store.status}</span><button className="quiet" onClick={()=>void store.sync()}>Đồng bộ</button></div>
- {available&&<progress aria-label="Tiến độ ngày 11.1" max={3} value={doneCount}/>}
+ <div className="shadow-meta"><span>{starred?store.stars+' cụm đã lưu':available?doneCount+'/'+dayClusters.length+' cụm hoàn thành':'Chưa phát hành'}</span><span role="status">{store.status}</span><button className="quiet" onClick={()=>void store.sync()}>Đồng bộ</button></div>
+ {available&&<progress aria-label={'Tiến độ '+dayLabel} max={dayClusters.length} value={doneCount}/>}
  {!store.ready?<p>Đang mở dữ liệu…</p>:!available&&!starred?<div className="shadow-card"><p>Nội dung ngày này chưa được phát hành.</p><button onClick={()=>navigate(111)}>Về Ngày 11.1</button></div>:<>
  <div className="shadow-tabs">{selected.map(c=><div key={c.id} className={'shadow-tab'+(item?.cluster.id===c.id?' active':'')}><button onClick={()=>start(c.parts.map((_,index)=>({cluster:c,index})),!starred&&!store.state(c.id).completed)}><small>Cụm {c.id}{store.state(c.id).completed?' · ✓':''}</small><strong>{c.title}</strong></button><button className="shadow-star" aria-label={(store.state(c.id).star?'Bỏ sao ':'Đánh dấu sao ')+c.title} aria-pressed={store.state(c.id).star} onClick={()=>void star(c)}>{store.state(c.id).star?'★':'☆'}</button></div>)}</div>
- {starred&&!replay?<div className="shadow-card"><p>{selected.length?'Gõ lại các cụm đã lưu, theo thứ tự. Tiến độ ngày học chính không thay đổi.':'Chưa có cụm đánh dấu sao. Bấm ☆ khi học để lưu.'}</p>{selected.length>0&&<button className="primary" onClick={()=>start(allItems)}>Gõ lại tất cả</button>}</div>:!item||!target?<div className="shadow-card"><h2>{completed&&!replay?'✓ Đã hoàn thành Ngày 11.1':'✓ Đã hoàn thành lượt gõ lại'}</h2>{completed&&!replay&&clusters.some(c=>store.state(c.id).selfReported)&&<p>Đã ghi nhận theo xác nhận của bạn. Không tạo số liệu tốc độ hoặc độ chính xác giả.</p>}<button className="primary" onClick={()=>start(allItems)}>Gõ lại {starred?'các cụm sao':'Ngày 11.1'}</button>{!starred&&<button onClick={()=>navigate(121)}>★ Cụm đã đánh dấu sao</button>}</div>:<div className="shadow-card">
+ {starred&&!replay?<div className="shadow-card"><p>{selected.length?'Gõ lại các cụm đã lưu, theo thứ tự. Tiến độ ngày học chính không thay đổi.':'Chưa có cụm đánh dấu sao. Bấm ☆ khi học để lưu.'}</p>{selected.length>0&&<button className="primary" onClick={()=>start(allItems)}>Gõ lại tất cả</button>}</div>:!item||!target?<div className="shadow-card"><h2>{completed&&!replay?'✓ Đã hoàn thành '+dayLabel:'✓ Đã hoàn thành lượt gõ lại'}</h2>{completed&&!replay&&dayClusters.some(c=>store.state(c.id).selfReported)&&<p>Đã ghi nhận theo xác nhận của bạn. Không tạo số liệu tốc độ hoặc độ chính xác giả.</p>}<button className="primary" onClick={()=>start(allItems)}>Gõ lại {starred?'các cụm sao':dayLabel}</button>{!starred&&<button onClick={()=>navigate(121)}>★ Cụm đã đánh dấu sao</button>}</div>:<div className="shadow-card">
  <div className="shadow-meta"><small>{item.cluster.title} · Đoạn {item.index+1}/{item.cluster.parts.length}{replay?' · Gõ lại':''}</small><button className="shadow-star" aria-label="Đánh dấu sao cụm hiện tại" aria-pressed={store.state(item.cluster.id).star} onClick={()=>void star(item.cluster)}>{store.state(item.cluster.id).star?'★':'☆'}</button></div>
  <h2>{target.title}</h2><div className="shadow-grid">
- <div><div className="shadow-text" onClick={()=>input.current?.focus()} aria-hidden="true">{Array.from(target.text).map((ch,i)=>{const typed=Array.from(norm(raw))[i];return <span key={i} className={typed===undefined?'':typed===norm(ch)?'correct':'wrong'}>{ch}</span>;})}</div>
+ <div><div className="shadow-text" onClick={()=>input.current?.focus()} aria-hidden="true">{Array.from(target.text).map((ch,i)=>{const typed=entered[i];return <span key={i} className={typed===undefined?'':typed===norm(ch)?'correct':'wrong'}>{ch}</span>;})}</div>
  <textarea ref={input} aria-label={'Gõ lại: '+target.text} value={raw} rows={3} placeholder="Gõ lại đoạn văn ở trên…" autoCapitalize="off" autoCorrect="off" spellCheck={false} onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={e=>{composing.current=false;void change(e.currentTarget.value);}} onChange={e=>void change(e.currentTarget.value,(e.nativeEvent as InputEvent).isComposing===true)} onPaste={e=>e.preventDefault()} onDrop={e=>e.preventDefault()}/>
  <div className="shadow-meta"><small>{saving?'Đang lưu…':'Gõ đúng để tự chuyển đoạn'}</small><button className="quiet" onClick={()=>{setRaw('');input.current?.focus();}}>Gõ lại đoạn</button>{replay&&<button className="quiet" onClick={()=>{setReplay(null);setRaw('');}}>Thoát lượt gõ lại</button>}</div></div>
  <aside className={'shadow-visual'+(target.flow?' flow':'')} aria-label="Minh họa kiến thức">{target.visual.map(([a,b],i)=><div key={i}><strong>{a}</strong>{b&&<small>{b}</small>}</div>)}</aside>
