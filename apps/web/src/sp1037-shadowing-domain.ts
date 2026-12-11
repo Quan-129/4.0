@@ -1,6 +1,6 @@
-// SP1037: Days 11.1–11.2. Sources: lecture slides 8–77; CĐR 15/01/2026.
-export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành và phát triển","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
-export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean};
+// SP1037: Days 11.1–11.3. Sources: lecture slides 8–111; CĐR 15/01/2026.
+export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
+export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
 export const clusters:Cluster[]=[
   {
@@ -722,6 +722,498 @@ export const clusters:Cluster[]=[
       }
     ]
   }
+,
+
+  {
+    "id": 11,
+    "day": 113,
+    "reviewOf": 112,
+    "title": "Ôn Ngày 11.2 (+1 ngày)",
+    "parts": [
+      {
+        "title": "Ba nhóm cơ sở",
+        "text": "Cơ sở thực tiễn gồm Việt Nam và thế giới. Cơ sở lý luận gồm truyền thống dân tộc, tinh hoa văn hóa nhân loại và chủ nghĩa Mác - Lênin. Nhân tố chủ quan gồm phẩm chất và tài năng hoạt động, tổng kết thực tiễn.",
+        "visual": [
+          [
+            "Thực tiễn",
+            "Việt Nam + thế giới"
+          ],
+          [
+            "Lý luận",
+            "Dân tộc + nhân loại + Mác - Lênin"
+          ],
+          [
+            "Chủ quan",
+            "Phẩm chất + tài năng"
+          ]
+        ],
+        "sourceSlides": [
+          33,
+          51,
+          69,
+          77
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Phân biệt vai trò",
+        "text": "Chủ nghĩa yêu nước là động lực ban đầu đưa Hồ Chí Minh đến với Lênin và Quốc tế III. Chủ nghĩa Mác - Lênin là cơ sở lý luận quyết định bước phát triển mới về chất.",
+        "visual": [
+          [
+            "Yêu nước",
+            "Động lực ban đầu"
+          ],
+          [
+            "Mác - Lênin",
+            "Cơ sở lý luận quyết định"
+          ]
+        ],
+        "sourceSlides": [
+          52,
+          64,
+          65,
+          68
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "day": 113,
+    "title": "Giai đoạn 1 — Hình thành chí hướng",
+    "parts": [
+      {
+        "title": "Đến 5/6/1911",
+        "text": "Từ ngày 5/6/1911 trở về trước, Hồ Chí Minh hình thành tư tưởng yêu nước và chí hướng tìm con đường cứu nước mới, tiếp thu truyền thống quê hương, gia đình và dân tộc.",
+        "visual": [
+          [
+            "Quê hương, gia đình, dân tộc",
+            "Truyền thống tốt đẹp"
+          ],
+          [
+            "Yêu nước",
+            "Chí hướng tìm đường mới"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          80,
+          81
+        ],
+        "visualType": "flow",
+        "flow": true,
+        "stage": 1
+      },
+      {
+        "title": "Tự tìm con đường mới",
+        "text": "Năm 1908, Người tham gia phong trào chống thuế ở Trung Kỳ; năm 1910 dạy học ở trường Dục Thanh. Người khâm phục tinh thần yêu nước của các bậc tiền bối nhưng không tán thành khuynh hướng cứu nước của họ.",
+        "visual": [
+          [
+            "1908",
+            "Chống thuế ở Trung Kỳ"
+          ],
+          [
+            "1910",
+            "Trường Dục Thanh"
+          ],
+          [
+            "Nhận thức",
+            "Phê phán phương pháp cứu nước cũ"
+          ]
+        ],
+        "sourceSlides": [
+          82,
+          83
+        ],
+        "visualType": "timeline",
+        "flow": true,
+        "stage": 1
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "day": 113,
+    "title": "Giai đoạn 2 — Tìm ra con đường cứu nước",
+    "parts": [
+      {
+        "title": "6/6/1911–30/12/1920",
+        "text": "Từ 6/6/1911 đến 30/12/1920, Người hình thành tư tưởng giải phóng dân tộc theo con đường cách mạng vô sản. Qua thực tiễn nhiều nước, Người nhận rõ bản chất chủ nghĩa thực dân và sự đồng cảnh của nhân dân lao động.",
+        "visual": [
+          [
+            "1911–1917",
+            "Khảo sát nhiều nước"
+          ],
+          [
+            "Nhận thức mới",
+            "Nhân dân lao động bị bóc lột có thể là bạn của nhau"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          84,
+          85
+        ],
+        "visualType": "flow",
+        "flow": true,
+        "stage": 2
+      },
+      {
+        "title": "1917–1919: quyền tự do, dân chủ",
+        "text": "Năm 1917, Người trở lại Pháp; năm 1919 gia nhập Đảng Xã hội Pháp. Ngày 18/6/1919, Nguyễn Ái Quốc gửi Yêu sách của nhân dân An Nam đến Hội nghị Vécxây, đòi quyền tự do, dân chủ.",
+        "visual": [
+          [
+            "1917",
+            "Trở lại Pháp"
+          ],
+          [
+            "1919",
+            "Đảng Xã hội Pháp"
+          ],
+          [
+            "18/6/1919",
+            "Yêu sách của nhân dân An Nam"
+          ]
+        ],
+        "sourceSlides": [
+          86,
+          87
+        ],
+        "visualType": "timeline",
+        "flow": true,
+        "stage": 2
+      },
+      {
+        "title": "1920: bước ngoặt",
+        "text": "Năm 1920, nghiên cứu Luận cương của Lênin về vấn đề dân tộc và thuộc địa, Người tìm thấy con đường cách mạng vô sản; tán thành Quốc tế Cộng sản và tham gia sáng lập Đảng Cộng sản Pháp.",
+        "visual": [
+          [
+            "Luận cương Lênin",
+            "Tìm thấy con đường cứu nước"
+          ],
+          [
+            "Bước ngoặt",
+            "Yêu nước kết hợp lập trường vô sản"
+          ],
+          [
+            "Quốc tế III",
+            "Tham gia sáng lập Đảng Cộng sản Pháp"
+          ]
+        ],
+        "sourceSlides": [
+          88,
+          89
+        ],
+        "visualType": "flow",
+        "flow": true,
+        "stage": 2
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "day": 113,
+    "title": "Giai đoạn 3 — Hình thành cơ bản đường lối",
+    "parts": [
+      {
+        "title": "31/12/1920–3/2/1930",
+        "text": "Từ 31/12/1920 đến 3/2/1930, Người hình thành những nội dung cơ bản tư tưởng về cách mạng Việt Nam; truyền bá chủ nghĩa Mác - Lênin, sáng lập Hội Việt Nam Cách mạng Thanh niên, chuẩn bị thành lập Đảng lấy Mác - Lênin làm cốt.",
+        "visual": [
+          [
+            "Lý luận",
+            "Truyền bá Mác - Lênin"
+          ],
+          [
+            "Chính trị, tổ chức",
+            "Hội Việt Nam Cách mạng Thanh niên"
+          ],
+          [
+            "Đích đến",
+            "Thành lập Đảng"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          90,
+          91,
+          92
+        ],
+        "visualType": "flow",
+        "flow": true,
+        "stage": 3
+      },
+      {
+        "title": "Cương lĩnh đầu tiên",
+        "text": "Năm 1930, Người chủ trì Hội nghị thành lập Đảng, thông qua Chánh cương vắn tắt, Sách lược vắn tắt, Điều lệ tóm tắt và Chương trình tóm tắt.",
+        "visual": [
+          [
+            "Hội nghị thành lập Đảng",
+            "Năm 1930"
+          ],
+          [
+            "Văn kiện",
+            "Chánh cương, Sách lược, Điều lệ, Chương trình"
+          ]
+        ],
+        "sourceSlides": [
+          93
+        ],
+        "visualType": "compare",
+        "flow": false,
+        "stage": 3
+      },
+      {
+        "title": "Nội dung và ý nghĩa",
+        "text": "Làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản; giương cao độc lập dân tộc và chủ nghĩa xã hội; liên minh công nông là lực lượng cách mạng; cách mạng Việt Nam là bộ phận cách mạng thế giới. Đảng ra đời chấm dứt khủng hoảng đường lối và tổ chức lãnh đạo.",
+        "visual": [
+          [
+            "Mục tiêu",
+            "Đi tới xã hội cộng sản"
+          ],
+          [
+            "Lực lượng",
+            "Liên minh công nông"
+          ],
+          [
+            "Quan hệ",
+            "Cách mạng Việt Nam là bộ phận cách mạng thế giới"
+          ],
+          [
+            "Ý nghĩa",
+            "Chấm dứt khủng hoảng đường lối, tổ chức"
+          ]
+        ],
+        "sourceSlides": [
+          92,
+          94,
+          95
+        ],
+        "visualType": "compare",
+        "flow": false,
+        "stage": 3
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "day": 113,
+    "title": "Giai đoạn 4 và 5 — Thử thách, hoàn thiện",
+    "parts": [
+      {
+        "title": "4/2/1930–28/1/1941",
+        "text": "Từ 4/2/1930 đến 28/1/1941, Người vượt qua thử thách, giữ vững đường lối đúng đắn, sáng tạo. Quan điểm giáo điều tả khuynh dẫn tới hiểu lầm; Người bị giam ở Hồng Kông (1931 - 1933), trở lại Liên Xô năm 1934.",
+        "visual": [
+          [
+            "10/1930",
+            "Quan điểm tả khuynh, hiểu lầm"
+          ],
+          [
+            "1931–1933",
+            "Nhà tù ở Hồng Kông"
+          ],
+          [
+            "1934–1938",
+            "Hoạt động và học tập tại Liên Xô"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          96,
+          97
+        ],
+        "visualType": "timeline",
+        "flow": true,
+        "stage": 4
+      },
+      {
+        "title": "Trở về Tổ quốc",
+        "text": "Ngày 28/1/1941, Người trở về Tổ quốc. Hội nghị đặt giải phóng dân tộc lên hàng đầu, tạm gác khẩu hiệu cách mạng điền địa, chủ trương lập Mặt trận Việt Minh; hoàn chỉnh thêm một bước chuyển hướng chiến lược.",
+        "visual": [
+          [
+            "28/1/1941",
+            "Trở về Tổ quốc"
+          ],
+          [
+            "Ưu tiên",
+            "Giải phóng dân tộc"
+          ],
+          [
+            "Chuyển hướng",
+            "Tạm gác điền địa, lập Việt Minh"
+          ]
+        ],
+        "sourceSlides": [
+          98,
+          99
+        ],
+        "visualType": "flow",
+        "flow": true,
+        "stage": 4
+      },
+      {
+        "title": "1941–1969: phát triển hoàn thiện",
+        "text": "Thời kỳ 1941 - 1969, tư tưởng Hồ Chí Minh và đường lối của Đảng cơ bản thống nhất. Năm 1945 - 1946 vượt qua tình thế hiểm nghèo; 1945 - 1954 kháng chiến chống Pháp; 1954 - 1969 thực hiện hai nhiệm vụ chiến lược.",
+        "visual": [
+          [
+            "1945–1946",
+            "Vượt qua tình thế hiểm nghèo"
+          ],
+          [
+            "1945–1954",
+            "Kháng chiến chống Pháp"
+          ],
+          [
+            "1954–1969",
+            "Hai nhiệm vụ chiến lược"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          100,
+          101
+        ],
+        "visualType": "timeline",
+        "flow": true,
+        "stage": 5
+      },
+      {
+        "title": "Giá trị tiếp nối",
+        "text": "Người nêu chân lý: Không có gì quý hơn độc lập, tự do; để lại Di chúc. Từ năm 1975, tư tưởng Hồ Chí Minh tiếp tục được Đảng vận dụng và phát triển trong thực tiễn cách mạng Việt Nam.",
+        "visual": [
+          [
+            "Độc lập, tự do",
+            "Chân lý"
+          ],
+          [
+            "Di chúc",
+            "Văn kiện lịch sử"
+          ],
+          [
+            "Từ 1975",
+            "Tiếp tục vận dụng và phát triển"
+          ]
+        ],
+        "sourceSlides": [
+          102
+        ],
+        "visualType": "flow",
+        "flow": true,
+        "stage": 5
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "day": 113,
+    "title": "Giá trị đối với Việt Nam và nhân loại",
+    "parts": [
+      {
+        "title": "Hai giá trị đối với Việt Nam",
+        "text": "Tư tưởng Hồ Chí Minh đưa cách mạng giải phóng dân tộc đến thắng lợi, bắt đầu xây dựng xã hội mới; đồng thời là nền tảng tư tưởng, kim chỉ nam cho cách mạng Việt Nam, soi đường thực hiện dân giàu, nước mạnh, dân chủ, công bằng, văn minh.",
+        "visual": [
+          [
+            "Giá trị 1",
+            "Thắng lợi giải phóng dân tộc, xây dựng xã hội mới"
+          ],
+          [
+            "Giá trị 2",
+            "Nền tảng tư tưởng, kim chỉ nam"
+          ]
+        ],
+        "sourceSlides": [
+          104,
+          105,
+          106
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Hai giá trị đối với nhân loại",
+        "text": "Tư tưởng Hồ Chí Minh góp phần mở ra con đường giải phóng dân tộc gắn với tiến bộ xã hội; đóng góp vào cuộc đấu tranh vì độc lập dân tộc, dân chủ, hòa bình, hợp tác và phát triển.",
+        "visual": [
+          [
+            "Giá trị 1",
+            "Giải phóng dân tộc gắn với tiến bộ xã hội"
+          ],
+          [
+            "Giá trị 2",
+            "Độc lập, dân chủ, hòa bình, hợp tác, phát triển"
+          ]
+        ],
+        "sourceSlides": [
+          107,
+          108,
+          109
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Nguyên tắc hợp tác quốc tế",
+        "text": "Hợp tác quốc tế không chỉ giành độc lập mà còn xóa bỏ nghèo nàn, lạc hậu; giữ vững độc lập chủ quyền, tôn trọng các dân tộc, bình đẳng cùng có lợi; kết hợp sức mạnh nội lực với sức mạnh thời đại.",
+        "visual": [
+          [
+            "Mục tiêu",
+            "Độc lập và phát triển"
+          ],
+          [
+            "Nguyên tắc",
+            "Chủ quyền, bình đẳng cùng có lợi"
+          ],
+          [
+            "Nguồn lực",
+            "Nội lực + sức mạnh thời đại"
+          ]
+        ],
+        "sourceSlides": [
+          109,
+          110
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Chốt năm giai đoạn",
+        "text": "Nhớ năm bước: hình thành chí hướng yêu nước; tìm ra con đường cứu nước; hình thành cơ bản tư tưởng về cách mạng Việt Nam; vượt qua thử thách, giữ vững đường lối; phát triển và hoàn thiện.",
+        "visual": [
+          [
+            "Đến 5/6/1911",
+            "Chí hướng"
+          ],
+          [
+            "6/6/1911–30/12/1920",
+            "Con đường"
+          ],
+          [
+            "31/12/1920–3/2/1930",
+            "Hình thành cơ bản"
+          ],
+          [
+            "4/2/1930–28/1/1941",
+            "Vượt thử thách"
+          ],
+          [
+            "1941–1969",
+            "Phát triển, hoàn thiện"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          80,
+          84,
+          90,
+          96,
+          100
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  }
 
 ];
 export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
@@ -760,3 +1252,6 @@ export const reviewOffsets=[1,3,7] as const;
 export const reviewDueDays=(sourceDay:number)=>reviewOffsets.map(offset=>sourceDay+offset);
 export const reviewProgressForDay=(day:number,state:(id:number)=>ReturnType<typeof clusterState>)=>segmentProgress(clustersForDay(day).filter(c=>c.reviewOf!==undefined),state);
 export const newProgressForDay=(day:number,state:(id:number)=>ReturnType<typeof clusterState>)=>segmentProgress(clustersForDay(day).filter(c=>c.reviewOf===undefined),state);
+
+/** Exact five periods from lecture slide 79; highlight only the current passage's period. */
+export const formationStages=[{id:1,date:'Đến 5/6/1911',label:'Chí hướng yêu nước'},{id:2,date:'6/6/1911–30/12/1920',label:'Con đường cứu nước'},{id:3,date:'31/12/1920–3/2/1930',label:'Hình thành cơ bản'},{id:4,date:'4/2/1930–28/1/1941',label:'Vượt thử thách'},{id:5,date:'1941–1969',label:'Phát triển, hoàn thiện'}] as const;
