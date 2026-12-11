@@ -17,7 +17,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       # Real-source tests require the private local-content bundle; do not upload it to CI.
-      - run: node --experimental-strip-types --test tests/sync.test.ts tests/progress.test.ts tests/compat.test.ts tests/quiz-recovery.test.ts tests/quiz-retry.test.ts tests/gacha.test.ts tests/hunt.test.ts tests/target-game.test.ts tests/music.test.ts tests/n2-live-telex.test.ts tests/knowledge-recap.test.ts tests/knowledge-tour.test.ts tests/day-track.test.ts tests/note-domain.test.ts tests/im1025-day11.test.ts tests/calculator.test.ts tests/sp1007-shadowing.test.ts tests/sp1037-shadowing.test.ts tests/im1019-shadowing.test.ts
+      - run: node --experimental-strip-types --test tests/sync.test.ts tests/progress.test.ts tests/compat.test.ts tests/quiz-recovery.test.ts tests/quiz-retry.test.ts tests/gacha.test.ts tests/hunt.test.ts tests/target-game.test.ts tests/music.test.ts tests/n2-live-telex.test.ts tests/knowledge-recap.test.ts tests/knowledge-tour.test.ts tests/day-track.test.ts tests/note-domain.test.ts tests/im1025-day11.test.ts tests/calculator.test.ts tests/sp1007-shadowing.test.ts tests/sp1037-shadowing.test.ts tests/co3117-shadowing.test.ts tests/im1019-shadowing.test.ts
       - run: npm run build
       - run: node --test tests/shell-build.test.mjs
       - uses: actions/upload-artifact@v4
@@ -25,3 +25,16 @@ jobs:
           name: cloud-build
           path: apps/web/dist
           if-no-files-found: error
+  im1019-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx vite build --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs
+      - run: node tests/im1019-browser.mjs
