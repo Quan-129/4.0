@@ -41,7 +41,8 @@ try{
  await page.getByRole('heading',{name:'Tính công tác A',exact:true}).waitFor();
  await input.fill(await target());
  await page.getByRole('heading',{name:'Tính công tác B',exact:true}).waitFor();
- assert.equal(await page.locator('.im1025-chart-scroll svg rect').count(),1);
+ assert.equal(await page.locator('svg[aria-label="Gantt lịch bắt đầu sớm, đơn vị tuần"] rect').count(),1);
+ await page.getByRole('img',{name:'AON bảy trường theo mẫu Bài 2, lượt tính xuôi'}).waitFor();
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);}
  const before=await page.locator('progress').getAttribute('value');
  await go(121);await page.getByRole('button',{name:/Gõ lại tất cả/}).click();await input.fill(first);

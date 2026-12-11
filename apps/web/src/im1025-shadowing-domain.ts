@@ -1,9 +1,21 @@
 // IM1025 pilot: original study notes, numerical datasets transcribed from Bài 2 and Quiz 08.
 // No original PDF, quiz options, attempts or personal information in this public repository.
 export const days=['Hoạch định và Gantt','AON và CPM','PERT cơ bản','PERT nâng cao','Rút ngắn tiến độ','Tối ưu chi phí','EVM cơ bản','Chỉ số và dự báo','EVM nâng cao','Kết thúc và tổng ôn'];
-export type Task={id:string,t:number,before:string[]};
+export type Task={id:string,t:number,before:string[],label?:string};
 export const bai2:Task[]=[{id:'A',t:5,before:[]},{id:'B',t:3,before:[]},{id:'C',t:8,before:['A']},{id:'D',t:7,before:['A','B']},{id:'E',t:7,before:[]},{id:'F',t:4,before:['C','D','E']},{id:'G',t:5,before:['F']}];
 export const quiz08:Task[]=[{id:'A',t:4,before:[]},{id:'B',t:6,before:[]},{id:'C',t:3,before:[]},{id:'D',t:5,before:['A']},{id:'E',t:4,before:['A','B']},{id:'F',t:6,before:['C']},{id:'G',t:3,before:['D','E']},{id:'H',t:5,before:['E','F']},{id:'I',t:4,before:['G','H']},{id:'J',t:2,before:['I']}];
+// Slide 4-28: dự án lắp đặt thiết bị lọc không khí. Bảng 4-30 cho % hoàn thành.
+export const airFilter:Task[]=[
+ {id:'A',t:2,before:[],label:'Bộ phận bên trong'},
+ {id:'B',t:3,before:[],label:'Mái và sàn'},
+ {id:'C',t:2,before:['A'],label:'Ống gom khói'},
+ {id:'D',t:4,before:['B'],label:'Bê tông và khung'},
+ {id:'E',t:4,before:['C'],label:'Cửa lò chịu nhiệt'},
+ {id:'F',t:3,before:['C'],label:'Hệ thống kiểm soát'},
+ {id:'G',t:5,before:['D','E'],label:'Thiết bị lọc khí'},
+ {id:'H',t:2,before:['F','G'],label:'Kiểm tra và thử nghiệm'}
+];
+export const airProgress:Record<string,number>={A:100,B:100,C:100,D:100,E:60,F:0,G:0,H:0};
 export const variant=quiz08.map(t=>({...t,t:t.id==='D'?9:t.t}));
 export type Row=Task&{es:number,ef:number,ls:number,lf:number,sl:number};
 export function schedule(tasks:Task[]){
@@ -14,7 +26,7 @@ export function schedule(tasks:Task[]){
  for(const r of [...rows].reverse()){const after=rows.filter(x=>x.before.includes(r.id));r.lf=after.length?Math.min(...after.map(x=>x.ls)):duration;r.ls=r.lf-r.t;r.sl=r.ls-r.es;}
  return {rows,duration};
 }
-export type Gantt={tasks:Task[],active:string[],known:string[],marker?:number,showLate?:boolean};
+export type Gantt={tasks:Task[],active:string[],known:string[],marker?:number,showLate?:boolean,progress?:Record<string,number>,reveal?:string[][],network?:boolean};
 export type Part={title:string,text:string,visual:string[][],cues:number[],source:string,chart?:Gantt,table?:undefined,math?:string};
 export type Cluster={id:number,day:number,title:string,parts:Part[]};
 function p(title:string,text:string,source:string,visual:string[][],chart?:Gantt,math?:string):Part{return {title,text,source,visual,cues:visual.map((_,i)=>Array.from(text.normalize('NFC')).length),chart,math};}
@@ -26,7 +38,7 @@ function forward(tasks:Task[],source:string){const {rows,duration}=schedule(task
  const expr=predecessor.length>1?'max('+predecessor.join(', ')+')':String(predecessor[0]??0);
  const es='ES('+r.id+') = '+expr+(predecessor.length>1?' = '+r.es:'');
  const ef='EF('+r.id+') = '+r.es+' + '+r.t+' = '+r.ef;
- const part=p('Tính công tác '+r.id,es+'; '+ef,source,[[r.before.length?'Chờ '+r.before.join(', '):'Không có công tác trước',es],['Kết thúc sớm',ef]],{tasks,active:[r.id],known:rows.slice(0,i).map(x=>x.id)},es+'; '+ef);part.cues[0]=es.length;return part;
+ const part=p('Tính công tác '+r.id,es+'; '+ef,source,[[r.before.length?'Chờ '+r.before.join(', '):'Không có công tác trước',es],['Kết thúc sớm',ef]],{tasks,active:[r.id],known:rows.slice(0,i).map(x=>x.id),network:tasks===bai2},es+'; '+ef);part.cues[0]=es.length;return part;
  });}
 function c(id:number,title:string,parts:Part[]):Cluster{return {id,day:111,title,parts};}
 export const clusters:Cluster[]=[
@@ -58,21 +70,67 @@ export const clusters:Cluster[]=[
  p('Đọc mốc','Tại thời điểm x, công tác đã xong nếu EF <= x; đang làm nếu ES <= x < EF.',q8,[['Hoàn thành','EF <= x'],['Đang thực hiện','ES <= x < EF']])
  ]),
  c(11105,'Bài 2 · lịch sớm',[
- p('Dữ kiện','Tính lịch sớm theo quan hệ trước sau và thời lượng tính bằng tuần; bắt đầu tại 0.',source2,[['Bảng dữ kiện','Công tác | trước | t']],{tasks:bai2,active:[],known:[]}),
+ p('Dữ kiện','Tính lịch sớm theo quan hệ trước sau và thời lượng tính bằng tuần; bắt đầu tại 0.',source2,[['Bảng dữ kiện','Công tác | trước | t']],{tasks:bai2,active:[],known:[],network:true}),
  ...forward(bai2,source2),
- p('Thời gian dự án','T = max(EF) = 22 tuần; tuyến A-C-F-G dài 22 tuần.',source2,[['Thời gian dự án','22 tuần'],['Tuyến dài nhất','A-C-F-G']],{tasks:bai2,active:['A','C','F','G'],known:bai2.map(t=>t.id)},'T = 5 + 8 + 4 + 5 = 22'),
- p('Bẫy','F phải chờ cả C, D và E. Không cộng thời lượng mọi công tác song song.',source2,[['C / D / E','F chờ max(13,12,7)']],{tasks:bai2,active:['C','D','E','F'],known:bai2.map(t=>t.id)})
+ p('Thời gian dự án','T = max(EF) = 22 tuần; tuyến A-C-F-G dài 22 tuần.',source2,[['Thời gian dự án','22 tuần'],['Tuyến dài nhất','A-C-F-G']],{tasks:bai2,active:['A','C','F','G'],known:bai2.map(t=>t.id),network:true},'T = 5 + 8 + 4 + 5 = 22'),
+ p('Bẫy','F phải chờ cả C, D và E. Không cộng thời lượng mọi công tác song song.',source2,[['C / D / E','F chờ max(13,12,7)']],{tasks:bai2,active:['C','D','E','F'],known:bai2.map(t=>t.id),network:true})
  ]),
  c(11106,'Quiz 08 · luyện gõ lịch sớm',[
  p('Dữ kiện','Lập Gantt lịch sớm cho mạng 10 công tác theo bảng; thời gian tính bằng tuần.',q8,[['Đọc bảng','Công tác | trước | t']],{tasks:quiz08,active:[],known:[]}),
  ...forward(quiz08,q8),
  p('Mốc 9','Tại mốc 9, A, B, C, D, F đã hoàn thành, kể cả D và F kết thúc đúng mốc 9. Có 5 công tác.',q8+' · câu 3',[['EF <= 9','A, B, C, D, F'],['Kết quả','5 công tác']],{tasks:quiz08,active:['A','B','C','D','F'],known:quiz08.map(t=>t.id),marker:9}),
  p('Thời gian dự án','T = EF(J) = 21 tuần. Tuyến B-E-H-I-J dài 21 tuần.',q8+' · câu 1, 5, 7, 10',[['Tuyến dài nhất','B-E-H-I-J'],['T','21 tuần']],{tasks:quiz08,active:['B','E','H','I','J'],known:quiz08.map(t=>t.id)},'T = 6 + 4 + 5 + 4 + 2 = 21'),
- p('Thay đổi D','Nếu D tăng từ 5 lên 9 tuần thì EF(D) = 13; ES(G) = max(13, 10) = 13; EF(G) = 16.',q8+' · câu 9',[['D','EF = 13'],['G','ES = 13; EF = 16']],{tasks:variant,active:['D','G'],known:variant.map(t=>t.id)}),
- p('Tính lại phần sau','ES(I) = max(16, 15) = 16; EF(I) = 20; EF(J) = 22. Dự án tăng 1 tuần.',q8+' · câu 9',[['I','ES 16; EF 20'],['J','EF 22']],{tasks:variant,active:['G','I','J'],known:variant.map(t=>t.id)}),
+ p('Thay đổi D','Nếu D tăng từ 5 lên 9 tuần thì EF(D) = 13; ES(G) = max(13, 10) = 13; EF(G) = 16.',q8+' · câu 9',[['D','EF = 13'],['G','ES = 13; EF = 16']],{tasks:variant,active:['D','G'],known:variant.filter(t=>!['D','G','I','J'].includes(t.id)).map(t=>t.id)}),
+ p('Tính lại phần sau','ES(I) = max(16, 15) = 16; EF(I) = 20; EF(J) = 22. Dự án tăng 1 tuần.',q8+' · câu 9',[['I','ES 16; EF 20'],['J','EF 22']],{tasks:variant,active:['G','I','J'],known:variant.filter(t=>!['I','J'].includes(t.id)).map(t=>t.id)}),
  p('Chuyển sang 11.2','Dự trữ và công tác không găng cần lượt tính ngược. Các câu 2, 4, 8 sẽ học cùng LS, LF, SL ở Ngày 11.2.',q8,[['Lịch sớm','Đã tính ES/EF'],['Lịch muộn','Học tiếp 11.2']])
  ])
 ];
+
+// Keep existing ordinals stable. Additional audited segments are appended, not inserted.
+const byId=(id:number)=>clusters.find(c=>c.id===id)!;
+const s=(img:number,slide:string)=>'Mục 01 · IMG_'+img+' · slide '+slide;
+byId(11101).parts.push(
+ p('Chín lợi ích','Kế hoạch giúp đạt mục tiêu, đúng trình tự, xác định thời gian, chi phí, chất lượng, dùng nguồn lực hiệu quả, kiểm soát, phối hợp, động viên, huy động vốn và cung cấp dữ liệu.',s(7796,'4-5, 4-7'),[['Lập kế hoạch','Mục tiêu → phối hợp → kiểm soát']]),
+ p('Đối tác dự án','Nhà thầu dùng tiến độ để điều phối và dự báo nguồn lực; khách hàng theo dõi mốc và hiệu quả; kiến trúc sư, kỹ sư và các bên liên quan phối hợp theo giai đoạn.',s(7796,'4-8'),[['Nhà thầu','Điều phối'],['Khách hàng','Mốc và hiệu quả'],['Kỹ sư, đối tác','Phối hợp']]),
+ p('Chi phí hoạch định','Theo ví dụ trên slide: hóa dầu và thiết kế hay thay đổi 2-4%; công nghiệp hoặc xây dựng phức tạp 1-2%; thiết kế ít đổi sau hợp đồng 0,5%.',s(7796,'4-9'),[['Nhiều thay đổi','2–4%'],['Phức tạp','1–2%'],['Ít thay đổi','0,5%']]),
+ p('Ai lập kế hoạch?','Cấp quản lý chiến lược lập tổng quan chương trình; nhà quản lý dự án phối hợp thiết kế và xây dựng; nhà thầu, đội trưởng lập kế hoạch công việc chi tiết.',s(7796,'4-10'),[['Cấp cao','Tổng quan'],['Quản lý dự án','Phối hợp'],['Đội thi công','Chi tiết']])
+);
+byId(11102).parts.push(
+ p('Phạm vi và nghiệm thu','Xác định phạm vi, hoạt động chính, kết quả kỹ thuật, thời gian, ngân sách, nguồn lực và tiêu chuẩn nghiệm thu.',s(7797,'4-13'),[['Phạm vi','Việc cần làm'],['Nghiệm thu','Kết quả cần đạt']]),
+ p('Hai cách vẽ WBS','WBS có thể vẽ sơ đồ khối theo cấp hoặc liệt kê có mã phân cấp. Ví dụ nhà gồm xây dựng, hệ thống nước và hệ thống điện.',s(7797,'4-15, 4-16'),[['Ngôi nhà','Xây dựng | nước | điện'],['Danh sách','Mã phân cấp']])
+);
+byId(11103).parts.push(
+ p('Công cụ tổ chức','Dùng biểu đồ trách nhiệm, biểu đồ tổ chức và sơ đồ dòng thông tin để phân công, phối hợp, báo cáo.',s(7797,'4-17, 4-18'),[['Trách nhiệm','Ai làm và chịu trách nhiệm'],['Dòng thông tin','Ai cần báo cáo']]),
+ p('Tài chính và nguồn lực','Dự kiến nguồn lực từng hoạt động, lập ngân sách và kiểm soát tài chính, dự toán dòng tiền và chi tiêu bất ngờ.',s(7797,'4-19'),[['Nguồn lực','Ngân sách'],['Chi tiêu','Dòng tiền và dự phòng']]),
+ p('Kế hoạch kiểm soát','Đặt mốc kiểm tra, xác định ai kiểm tra khi nào và bằng cách nào, chuẩn chất lượng, nhận diện và phân tích rủi ro, lập đối sách.',s(7798,'4-21'),[['Mốc','Ai, khi nào, thế nào'],['Chất lượng','Chuẩn đánh giá'],['Rủi ro','Đối sách']]),
+ p('Lỗi hoạch định','Mục tiêu không rõ, dữ liệu thiếu, ước tính tài chính thiếu, không biết nhu cầu nhân sự và mốc quan trọng làm kế hoạch khó kiểm soát.',s(7798,'4-24'),[['Lỗi đầu vào','Mục tiêu, dữ liệu, nguồn lực'],['Hậu quả','Thiếu chuẩn kiểm soát']])
+);
+byId(11104).parts.push(
+ p('Ba công cụ','Gantt dễ đọc với dự án ít phức tạp; kỹ thuật đường cân bằng dùng cho công việc lặp lại; CPM và PERT mô tả mạng quan hệ nhiều bước.',s(7798,'4-25'),[['Gantt','Thanh thời gian'],['LOB','Công việc lặp'],['CPM / PERT','Mạng']]),
+ p('Đầu vào và đầu ra','Đầu vào gồm WBS, quan hệ trước sau, thời gian và nguồn lực. Đầu ra gồm thời gian dự án, công tác găng, dự trữ, nguồn lực và tiến triển.',s(7798,'4-26'),[['Đầu vào','WBS, quan hệ, thời lượng, nguồn lực'],['Xử lý','Gantt / CPM / PERT'],['Đầu ra','Tiến độ, găng, dự trữ']])
+);
+const airSource='Mục 01 · IMG_7798, IMG_7799 · slide 4-27–4-30';
+const air=schedule(airFilter);
+clusters.push(c(11107,'Ví dụ slide · lắp thiết bị lọc khí',[
+ p('Đề và dữ kiện','Dự án lọc khí có tám công tác. Hãy đọc bảng và lập lịch sớm từ mốc 0; yêu cầu hoàn thành trong 16 tuần.',airSource,[['Dữ kiện','8 công tác · tuần']],{tasks:airFilter,active:[],known:[]}),
+ ...forward(airFilter,airSource),
+ p('Kết luận kế hoạch','T = 2 + 2 + 4 + 5 + 2 = 15 tuần; tuyến A-C-E-G-H. Lịch sớm đáp ứng giới hạn 16 tuần.',airSource,[['Tuyến dài nhất','A-C-E-G-H'],['T = 15','Còn 1 tuần so với giới hạn']],{tasks:airFilter,active:['A','C','E','G','H'],known:air.rows.map(x=>x.id)}),
+ p('Đọc Gantt kiểm soát','Theo bảng trên slide 4-30: A, B, C, D hoàn thành 100%; E hoàn thành 60%; F, G, H bằng 0%. Không đồng nhất phần đã làm với phần thời gian kế hoạch.',s(7799,'4-30'),[['Kế hoạch','Thanh nền'],['Thực tế','Phần trăm hoàn thành; không phải phần trăm thời gian']],{tasks:airFilter,active:[],known:air.rows.map(x=>x.id),progress:airProgress})
+]));
+// Provide precise citations in the original pilot for the first-pass segments.
+const precise:Record<string,string>={'Bản chất':s(7795,'4-4'),'Mục đích':s(7796,'4-6'),'Câu hỏi hoạch định':s(7795,'4-4'),'Lợi ích và bẫy':s(7795,'4-4')+'; '+s(7796,'4-5, 4-11'),'Sáu bước':s(7796,'4-11'),'SMART':s(7796,'4-12'),'WBS':s(7797,'4-13'),'Gói công việc':s(7797,'4-14'),'Phân biệt':s(7797,'4-13–4-16')+'; '+s(7798,'4-27'),'Tổ chức':s(7797,'4-17'),'Ma trận trách nhiệm':s(7797,'4-18'),'Nguồn lực':s(7797,'4-19'),'Tiến độ và kiểm soát':s(7797,'4-20')+'; '+s(7798,'4-21'),'Tiêu chuẩn':s(7798,'4-23'),'Trục và thanh':s(7798,'4-27')+'; '+q8,'Ưu nhược điểm':s(7799,'4-31')+'; '+q8+' câu 6'};
+for(const cluster of clusters)for(const part of cluster.parts)if(precise[part.title])part.source=precise[part.title];
+const qlabels=['Khảo sát hiện trạng','Phương án công nghệ','Chọn nhà cung cấp','Chuẩn bị mặt bằng','Hoàn thiện thiết kế','Mua sắm thiết bị','Lắp hạ tầng','Lắp thiết bị','Chạy thử tích hợp','Nghiệm thu'];
+quiz08.forEach((t,i)=>t.label=qlabels[i]);
+variant.forEach((t,i)=>t.label=qlabels[i]);
+export function cueState(part:Part,raw:string){
+ const n=visibleCount(part,raw),g=part.chart,complete=n===part.visual.length;
+ const ef=new Set<string>(g?[...g.known,...(complete?g.active:[])]:[]);
+ const es=new Set<string>(ef);
+ if(g&&part.math&&n>0&&g.active.length===1)es.add(g.active[0]);
+ return {n,complete,es,ef};
+}
+
 export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
 /** Reveal only after each authored semantic clause has been typed correctly. */
 export function prefixLength(raw:string,target:string){const a=Array.from(norm(raw)),b=Array.from(norm(target));let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i;}

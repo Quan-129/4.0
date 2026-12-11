@@ -6,7 +6,7 @@ import {newUuid,timeoutSignal} from './compat';
 import {clusters,days,clustersForDay,clusterState,segmentProgress,segmentStarValue,starredSegments,starredItems,shadowItemKey,adjacentShadowItem,chooseShadowItem,matches,norm,type ShadowEvent,type EventKind,type Cluster} from './im1025-shadowing-domain';
 import DayPicker from './DayPicker';
 import {MathText} from './StudyMath';
-import {visibleCount,dueReviews,reviewValue,schedule,type Part} from './im1025-shadowing-domain';
+import {visibleCount,dueReviews,reviewValue,schedule,cueState,type Part,type Row} from './im1025-shadowing-domain';
 import './co3117-shadowing.css';
 import './im1025-shadowing.css';
 import './sp1007-shadowing.css';
@@ -17,12 +17,12 @@ export function useShadowing(account:string){
  const key='im1025-shadowing-v1:'+account;
  const [cache,setCache]=useState<Cache>(blank),[ready,setReady]=useState(false),[status,setStatus]=useState('Đang mở tiến độ…');
  const ref=useRef(cache),loaded=useRef(false),live=useRef(false),writes=useRef<Promise<unknown>>(Promise.resolve()),running=useRef<Promise<void>|null>(null);
- function update(fn:(c:Cache)=>Cache){writes.current=writes.current.catch(()=>{}).then(async()=>{const next=await db.transaction('rw',db.meta,async()=>{const current=(await db.meta.get(key))?.value as Cache|undefined;const result=fn(current??blank());await db.meta.put({key,value:result});return result;});ref.current=next;if(live.current)setCache(next);});void writes.current.catch(()=>{if(live.current)setStatus('Không lưu được trên thiết bị');});return writes.current;}
+ function update(fn:(c:Cache)=>Cache){writes.current=writes.current.catch(()=>{}).then(async()=>{if(!live.current||!loaded.current)throw Error('Phiên học đã đóng');const next=await db.transaction('rw',db.meta,async()=>{if(!live.current||!loaded.current)throw Error('Phiên học đã đóng');const current=(await db.meta.get(key))?.value as Cache|undefined;const result=fn(current??blank());await db.meta.put({key,value:result});return result;});ref.current=next;if(live.current)setCache(next);});void writes.current.catch(()=>{if(live.current)setStatus('Không lưu được trên thiết bị');});return writes.current;}
  function sync():Promise<void>{if(running.current)return running.current;if(!loaded.current||!cloud||!navigator.onLine||account==='local-preview')return Promise.resolve();
  const client=cloud;
  const run=async()=>{try{await writes.current;const latest=(await db.meta.get(key))?.value as Cache|undefined;if(latest){ref.current=latest;if(live.current)setCache(latest);}const auth=await client.auth.getUser();if(auth.error||auth.data.user?.id!==account)throw Error('Cần đăng nhập đúng tài khoản');const pending=[...ref.current.pending];for(let i=0;i<pending.length;i+=50){const payload=pending.slice(i,i+50).map(({created_at,...e})=>e);const res=await client.from('im1025_shadowing_events').upsert(payload,{onConflict:'user_id,event_id',ignoreDuplicates:true}).abortSignal(timeoutSignal(15000));if(res.error)throw res.error;}
  const remote:ShadowEvent[]=[];for(let from=0;;from+=500){const res=await client.from('im1025_shadowing_events').select('*').eq('user_id',account).order('created_at').order('event_id').range(from,from+499).abortSignal(timeoutSignal(15000));if(res.error)throw res.error;remote.push(...((res.data??[]) as ShadowEvent[]));if((res.data??[]).length<500)break;}
- if(!live.current)return;const ack=new Set(pending.map(e=>e.event_id));await update(c=>({...c,remote:[...new Map([...c.remote,...remote].map(e=>[e.event_id,e])).values()].sort((a,b)=>(a.created_at??'').localeCompare(b.created_at??'')||a.event_id.localeCompare(b.event_id)),pending:c.pending.filter(e=>!ack.has(e.event_id))}));setStatus(ref.current.pending.length?'Còn dữ liệu chờ đồng bộ':'Đã đồng bộ');
+ if(!live.current||!loaded.current)return;const ack=new Set(pending.map(e=>e.event_id));await update(c=>({...c,remote:[...new Map([...c.remote,...remote].map(e=>[e.event_id,e])).values()].sort((a,b)=>(a.created_at??'').localeCompare(b.created_at??'')||a.event_id.localeCompare(b.event_id)),pending:c.pending.filter(e=>!ack.has(e.event_id))}));setStatus(ref.current.pending.length?'Còn dữ liệu chờ đồng bộ':'Đã đồng bộ');
  }catch(e){if(live.current)setStatus('Chưa đồng bộ · '+String((e as {message?:string})?.message??e));}};
  const task=run().finally(()=>{running.current=null;});running.current=task;return task;}
  useEffect(()=>{live.current=true;let active=true;void(async()=>{try{const old=(await db.meta.get(key))?.value as Cache|undefined;if(!active)return;ref.current=old??blank();setCache(ref.current);loaded.current=true;setReady(true);setStatus(cloud?'Đang đồng bộ…':'Lưu trên thiết bị');void sync();}catch(e){if(active)setStatus(String(e));}})();const sub=liveQuery(()=>db.meta.get(key)).subscribe({next:row=>{if(active&&loaded.current&&row){ref.current=row.value as Cache;setCache(ref.current);}},error:()=>{if(active)setStatus('Không đọc được cập nhật từ thiết bị');}});const f=()=>{void sync();};window.addEventListener('online',f);window.addEventListener('focus',f);const t=window.setInterval(f,15000);return()=>{active=false;live.current=false;loaded.current=false;sub.unsubscribe();clearInterval(t);window.removeEventListener('online',f);window.removeEventListener('focus',f);};},[account]);
@@ -82,23 +82,42 @@ export default function IM1025Shadowing({day,store,navigate,exit,baseDays}:{day:
 
 
 function Visual({part,raw}:{part:Part,raw:string}){
- const n=visibleCount(part,raw),complete=n===part.visual.length;
+ const {n,complete,es,ef}=cueState(part,raw);
  const g=part.chart,calc=g?schedule(g.tasks):null;
- const shown=new Set(g?[...g.known,...(complete?g.active:[])]:[]);
+ const shown=ef;
  const max=calc?.duration??1,scale=480/max;
  return <aside className="co3117-visual" aria-label="Trực quan theo đoạn gõ">
  <small className="muted">{part.source}</small>
  {part.math&&<div className="im1025-math"><MathText text={part.math}/></div>}
  {g&&calc&&<>
- <details open><summary>Dữ kiện · tuần</summary><div className="co3117-table-wrap"><table><thead><tr><th>CV</th><th>Trước</th><th>t</th><th>ES</th><th>EF</th></tr></thead><tbody>{calc.rows.map(r=><tr key={r.id} className={g.active.includes(r.id)?'im1025-active-row':''}><td>{r.id}</td><td>{r.before.join(', ')||'—'}</td><td>{r.t}</td><td>{shown.has(r.id)?r.es:'·'}</td><td>{shown.has(r.id)?r.ef:'·'}</td></tr>)}</tbody></table></div></details>
+ <details open><summary>Dữ kiện · tuần</summary><div className="co3117-table-wrap"><table><thead><tr><th>CV</th><th>Trước</th><th>t</th><th>ES</th><th>EF</th></tr></thead><tbody>{calc.rows.map(r=><tr key={r.id} className={g.active.includes(r.id)?'im1025-active-row':''}><td>{r.id}{r.label&&<small className="im1025-task-name">{r.label}</small>}</td><td>{r.before.join(', ')||'—'}</td><td>{r.t}</td><td>{es.has(r.id)?r.es:'·'}</td><td>{ef.has(r.id)?r.ef:'·'}</td></tr>)}</tbody></table></div></details>
  <div className="im1025-chart-scroll" tabIndex={0}><svg viewBox={'0 0 530 '+(calc.rows.length*25+46)} role="img" aria-label="Gantt lịch bắt đầu sớm, đơn vị tuần">
  {Array.from({length:max+1},(_,i)=><g key={i}><line x1={30+i*scale} x2={30+i*scale} y1="12" y2={calc.rows.length*25+20} stroke="currentColor" opacity=".14"/>{(max<15||i%2===0||i===max)&&<text x={30+i*scale} y={calc.rows.length*25+37} fontSize="10" textAnchor="middle" fill="currentColor">{i}</text>}</g>)}
- {calc.rows.map((r,i)=><g key={r.id}><text x="7" y={i*25+29} fill="currentColor" fontSize="12">{r.id}</text>{shown.has(r.id)&&<><rect x={30+r.es*scale} y={i*25+15} width={r.t*scale} height="18" rx="3" fill={g.active.includes(r.id)?'#d8b4fe':'#60a5fa'}/><text x={30+(r.es+r.t/2)*scale} y={i*25+28} fill="#111827" textAnchor="middle" fontSize="10">{r.t}</text></>}</g>)}
+ {calc.rows.map((r,i)=><g key={r.id}><text x="7" y={i*25+29} fill="currentColor" fontSize="12">{r.id}</text>{es.has(r.id)&&!shown.has(r.id)&&<line x1={30+r.es*scale} x2={30+r.es*scale} y1={i*25+12} y2={i*25+36} stroke="#a78bfa" strokeWidth="3"/>}{shown.has(r.id)&&<><rect x={30+r.es*scale} y={i*25+15} width={r.t*scale} height="18" rx="3" fill={g.progress?'#64748b':g.active.includes(r.id)?'#d8b4fe':'#60a5fa'}/>{g.progress&&complete&&g.progress[r.id]>0&&<rect x={30+r.es*scale} y={i*25+15} width={r.t*scale*g.progress[r.id]/100} height="18" rx="3" fill="#34d399"/>}<text x={30+(r.es+r.t/2)*scale} y={i*25+28} fill="#111827" textAnchor="middle" fontSize="10">{g.progress&&complete?g.progress[r.id]+'%':r.t}</text></>}</g>)}
  {g.marker!==undefined&&<line x1={30+g.marker*scale} x2={30+g.marker*scale} y1="4" y2={calc.rows.length*25+20} stroke="#f59e0b" strokeWidth="2" strokeDasharray="4 3"/>}
  </svg></div>
  {complete&&g.marker!==undefined&&<small>Mốc đánh giá: {g.marker} tuần</small>}
+ {g.progress&&complete&&<small>Thanh xám: thời lượng kế hoạch; xanh: tỷ lệ khối lượng đã hoàn thành trên slide, không phải lịch thực tế. Không suy diễn mốc đánh giá.</small>}
+ {g.network&&<AonEarly rows={calc.rows} es={es} ef={ef} active={g.active}/>}
  </>}
  {part.visual.map(([a,b],i)=><div key={i} className={'co3117-visual-step'+(i<n?' visible':' locked')}><strong>{i<n?a:'Bước '+(i+1)+' · chờ gõ'}</strong>{i<n&&<small><MathText text={b}/></small>}</div>)}
  <small>{complete?'Đã hiện bước tính.':'Gõ đúng để mở phần hình tương ứng.'}</small>
  </aside>;
+}
+
+function AonEarly({rows,es,ef,active}:{rows:Row[],es:Set<string>,ef:Set<string>,active:string[]}){
+ // Topological layers; every edge remains visible while numeric fields reveal independently.
+ const levels=new Map<string,number>();for(const r of rows)levels.set(r.id,Math.max(0,...r.before.map(b=>1+(levels.get(b)??0))));
+ const width=(Math.max(...levels.values())+1)*142+10;
+ const cols=Array.from({length:Math.max(...levels.values())+1},(_,i)=>rows.filter(r=>levels.get(r.id)===i));
+ const height=Math.max(...cols.map(c=>c.length))*94+10;
+ const pos=new Map<string,{x:number,y:number}>();
+ cols.forEach((col,i)=>col.forEach((r,j)=>pos.set(r.id,{x:i*142+5,y:j*94+(height-col.length*94)/2+4})));
+ return <div><small>Ô AON: ES | CV | EF / SL / LS | t | LF. SL, LS, LF để trống tới lượt tính ngược.</small>
+ <div className="im1025-chart-scroll im1025-aon-scroll" tabIndex={0}><svg viewBox={'0 0 '+width+' '+height} role="img" aria-label="AON bảy trường theo mẫu Bài 2, lượt tính xuôi">
+ <defs><marker id="im1025-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+ {rows.flatMap(r=>r.before.map(b=>{const a=pos.get(b)!,z=pos.get(r.id)!;return <line key={b+'-'+r.id} x1={a.x+102} y1={a.y+32} x2={z.x-2} y2={z.y+32} stroke={active.includes(r.id)?'#a78bfa':'#64748b'} strokeWidth={active.includes(r.id)?2:1.2} markerEnd="url(#im1025-arr)"/>;}))}
+ {rows.map(r=>{const v=pos.get(r.id)!,isActive=active.includes(r.id);return <g key={r.id} transform={'translate('+v.x+' '+v.y+')'}><rect width="102" height="66" rx="3" fill={isActive?'#a78bfa20':'#64748b12'} stroke={isActive?'#a78bfa':'#64748b'}/><path d="M0 22 H102 M0 44 H102 M34 0 V22 M68 0 V22 M34 44 V66 M68 44 V66" fill="none" stroke="#64748b"/>
+ {[[17,15,es.has(r.id)?r.es:'·'],[51,15,r.id],[85,15,ef.has(r.id)?r.ef:'·'],[51,37,'·'],[17,59,'·'],[51,59,r.t],[85,59,'·']].map(([x,y,val],i)=><text key={i} x={x} y={y} fontSize="12" textAnchor="middle" fill="currentColor" fontWeight={i===1?700:400}>{val}</text>)}</g>;})}
+ </svg></div></div>;
 }

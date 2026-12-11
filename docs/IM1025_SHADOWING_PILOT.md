@@ -10,3 +10,10 @@
 
 - Previous Chromium run 48831407524 failed at test line 40 because the Locator was bound to the closed page after offline reopen. Rebind the Locator to new page; rerun all gates. No UI failure demonstrated by that error.
 - Add entry link from existing day 11 without changing its content or state. Review one overdue interval at a time, so a single replay does not mark every missed interval. Add disposable PostgreSQL 17 RLS test with synthetic auth.uid() and accounts (not live Supabase or end-to-end API).
+
+## Re-audit nguồn pilot (IMG_7795–IMG_7799)
+- Thêm chi phí hoạch định, vai trò, WBS, tổ chức, lỗi thường gặp và ba công cụ; giữ nguyên ordinal cũ.
+- Thêm cụm 11107 từ slide 4-28–4-30, tính ES/EF cho tám công tác, 15 tuần, % hoàn thành đúng bảng; mốc đánh giá chưa đọc chắc nên không tự gán.
+- Bài 2 hiển thị đúng ô bảy trường AON, mới hiện ES/EF; phần SL/LS/LF thuộc 11.2. Gantt biến thể không hiện I/J trước bước.
+- Ma trận kiểm độ phủ riêng pilot: docs/im1025-shadowing-coverage-pilot.csv. Các hàng partial/deferred/unreviewed không được tính hoàn thành. Các nguồn tiếp theo chưa được rà từng câu/slide. Tổng số đoạn sau bổ sung phải tính từ domain; chưa đo tốc độ gõ 30 phút.
+- RLS/Chromium/211 test tại commit c4d93b9 đã PASS; commit mới cần chạy lại. Chưa merge, chưa migration production.

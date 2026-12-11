@@ -1,0 +1,48 @@
+source,slide_or_question,topic,LO,cluster_part_id,status,evidence
+IMG_7795,4-1,Tiêu đề chương,,none,metadata,Không phải đoạn kiến thức
+IMG_7795,4-2,LO2,LO2.2,11101-11107,partial,Thực hành hoạch định; chưa xác minh tất cả LO trong syllabus
+IMG_7795,4-3,Mục lục,,none,metadata,Hoạch định và công cụ
+IMG_7795,4-4,Khái niệm câu hỏi chuẩn kiểm soát,LO1.1,11101:0;2;3,covered,Ảnh gốc
+IMG_7796,4-5,Lý do lập kế hoạch,LO1.1,11101:4,covered,Ảnh gốc
+IMG_7796,4-6,Năm mục đích,LO1.1,11101:1,covered,Ảnh gốc
+IMG_7796,4-7,Chín lợi ích,LO1.1,11101:4,covered,Ảnh gốc
+IMG_7796,4-8,Lợi ích theo đối tác,LO1.1,11101:5,partial,Tóm lược nhóm đối tác; chưa giữ mọi chi tiết
+IMG_7796,4-9,Chi phí hoạch định,LO1.1,11101:6,covered,2-4%;1-2%;0.5% theo ví dụ slide
+IMG_7796,4-10,Cấp hoạch định,LO1.2,11101:7,partial,Nhóm cấp quản lý; cần thêm vai trò doanh nghiệp tư nhân
+IMG_7796,4-11,Sáu bước,LO2.2,11102:0,covered,Ảnh gốc
+IMG_7796,4-12,SMART,LO2.2,11102:1,covered,Assignable và Realistic đúng slide
+IMG_7797,4-13,Phạm vi WBS,LO2.2,11102:2;4;5,covered,Ảnh gốc
+IMG_7797,4-14,Gói công việc,LO2.2,11102:3,partial,Cần rà chi tiết độc lập/liên tục
+IMG_7797,4-15,WBS sơ đồ,LO2.2,11102:6,partial,Ví dụ nhà; chưa vẽ sơ đồ cây
+IMG_7797,4-16,WBS liệt kê,LO2.2,11102:6,partial,Chưa có ví dụ mã phân cấp chi tiết
+IMG_7797,4-17,Tổ chức,LO1.2,11103:0;5,covered,Ảnh gốc
+IMG_7797,4-18,RACI,LO1.2,11103:1;5,partial,Cần bổ sung ma trận trực quan
+IMG_7797,4-19,Tài chính nguồn lực,LO2.2,11103:2;6,covered,Ảnh gốc
+IMG_7797,4-20,Lập tiến độ,LO2.2,11103:3,partial,Cần bổ sung mốc và cân đối thời gian chi phí
+IMG_7798,4-21,Kế hoạch kiểm soát,LO2.2,11103:3;7,covered,Ảnh gốc
+IMG_7798,4-22,Đối sách rủi ro,LO2.1,day113,deferred,Chuyển cùng Ch5; không tính đã học
+IMG_7798,4-23,Tiêu chuẩn hoạch định,LO2.2,11103:4,covered,Ảnh gốc
+IMG_7798,4-24,Vấn đề thường gặp,LO2.2,11103:8,partial,Còn các tình huống chi tiết
+IMG_7798,4-25,Ba công cụ,LO2.1,11104:5,covered,Ảnh gốc
+IMG_7798,4-26,Đầu vào xử lý đầu ra,LO2.2,11104:6,covered,Ảnh gốc
+IMG_7798,4-27,Gantt nguyên tắc,LO2.2,11104:0,covered,Ảnh gốc
+IMG_7798,4-28,Dữ kiện lọc khí,LO2.2,11107:0-9,covered,8 công tác gốc; kết quả tính độc lập
+IMG_7799,4-29,Gantt kế hoạch,LO2.2,11107:1-9,covered,15 tuần theo dữ kiện
+IMG_7799,4-30,Gantt kiểm soát,LO2.2,11107:10,partial,Đúng % hoàn thành; mốc đánh giá trên ảnh chưa đọc chắc
+IMG_7799,4-31,Ưu nhược Gantt,LO2.1,11104:1,covered,Ảnh gốc
+IMG_7799,4-32,Bài tập Gantt,LO2.2,11105:0-9,partial,Lịch sớm; lịch muộn 11.2
+Quiz08,p2-Q1,ES G,LO2.2,11106:7,covered,10 tuần
+Quiz08,p2-Q2,SL C,LO2.2,day112,deferred,1 tuần
+Quiz08,p2-Q3,Hoàn thành mốc 9,LO2.2,11106:11,covered,5 công tác
+Quiz08,p3-Q4,Công tác không găng,LO2.2,day112,deferred,A C D F G
+Quiz08,p3-Q5,ES J,LO2.2,11106:10,covered,19 tuần
+Quiz08,p3-Q6,Không suy găng từ độ dài thanh,LO2.1,11104:1,covered,Cần quan hệ trước sau
+Quiz08,p4-Q7,EF I,LO2.2,11106:9,covered,19 tuần
+Quiz08,p4-Q8,SL F,LO2.2,day112,deferred,1 tuần
+Quiz08,p4-Q9,D tăng thời lượng,LO2.2,11106:13-14,covered,22 tuần
+Quiz08,p5-Q10,ES H,LO2.2,11106:8,covered,10 tuần
+Muc06,Panel Bài 1a-d,Vẽ AON,LO2.2,day112,deferred,Chưa phát hành
+Muc06,Panel Bài 2,CPM bố cục 7 trường,LO2.2,11105:0-9,partial,Đã vẽ 7 trường lượt xuôi; tính ngược 11.2
+IMG_7799-7813,4-33 trở đi,Phần còn lại Ch4-8,,day112-120,unreviewed,Chưa đối chiếu đầy đủ từng slide
+Quiz09-13,Q1-Q60 còn lại,Quiz lớp,,day112-120,unreviewed,Chưa lập ma trận từng câu
+Muc06,Panel Bài 3-5.3,PERT rút ngắn EVM,,day113-119,unreviewed,Chưa kiểm chứng từng panel và biên soạn
