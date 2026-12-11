@@ -3,7 +3,7 @@ export type NoteLink={id:string,from:string,to:string,color?:string,a?:string,b?
 export type NoteFolder={id:string,name:string,parent?:string|null};
 export type NotePage={paper:string,nodes:NoteNode[],links:NoteLink[]};
 // Legacy note fields are page 1, so existing saved notes remain valid.
-export type NoteDoc=NotePage&{id:string,name:string,folder?:string|null,extraPages?:NotePage[],editorMode?:'canvas'|'text',plainText?:string,plainColor?:string};
+export type NoteDoc=NotePage&{id:string,name:string,folder?:string|null,extraPages?:NotePage[],editorMode?:'canvas'|'text',plainText?:string,plainColor?:string,plainRuns?:{start:number,end:number,color:string}[]};
 export type NotePayload={folders:NoteFolder[],notes:NoteDoc[],active:string|null};
 export type NoteCache={payload:NotePayload,base:string|null,dirty:boolean,write:string|null};
 export const blankNotes=():NotePayload=>({folders:[],notes:[],active:null});
@@ -21,6 +21,7 @@ export function validNotes(v:unknown):v is NotePayload{
  for(const f of v.folders){const seen=new Set([f.id]);let p=f.parent;while(p!=null){if(!folderIds.has(p)||seen.has(p))return false;seen.add(p);p=v.folders.find(x=>x.id===p)?.parent;}}
  for(const n of v.notes){if(!obj(n)||!id(n.id)||!str(n.name,80)||!ref(n.folder)||(n.folder!=null&&!folderIds.has(n.folder as string))||noteIds.has(n.id as string)||!['blank','grid','lined','dots'].includes(n.paper as string)||!Array.isArray(n.nodes)||!Array.isArray(n.links))return false;noteIds.add(n.id as string);
   if((n.editorMode!==undefined&&!['canvas','text'].includes(n.editorMode as string))||(n.plainText!==undefined&&!str(n.plainText,100000))||(n.plainColor!==undefined&&!color(n.plainColor)))return false;
+  if(n.plainRuns!==undefined){if(!Array.isArray(n.plainRuns)||n.plainRuns.length>10000)return false;let end=0;for(const r of n.plainRuns){if(!obj(r)||!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||(r.start as number)<end||(r.end as number)<=(r.start as number)||(r.end as number)>((n.plainText as string|undefined)?.length??0)||!color(r.color))return false;end=r.end as number;}}
   if(n.extraPages!==undefined&&(!Array.isArray(n.extraPages)||n.extraPages.length>199))return false;
   for(const p of [n,...(n.extraPages??[])]){if(!obj(p)||!['blank','grid','lined','dots'].includes(p.paper as string)||!Array.isArray(p.nodes)||!Array.isArray(p.links))return false;
   const nodes=new Set<string>(),links=new Set<string>();for(const b of p.nodes){if(!obj(b)||!id(b.id)||nodes.has(b.id as string)||!num(b.x,-100000,100000)||!num(b.y,-100000,100000)||!num(b.w,1,10000)||!num(b.size,1,300)||!str(b.text,100000)||!color(b.color)||!['concept','example','warning','formula','question','text'].includes(b.kind as string)||!['notebook','system','mono'].includes(b.font as string)||typeof b.bold!=='boolean'||(b.locked!==undefined&&typeof b.locked!=='boolean'))return false;nodes.add(b.id as string);}
