@@ -61,3 +61,6 @@ export function segmentProgress(list:Cluster[],state:(id:number)=>ReturnType<typ
  const total=segments.length,done=segments.filter(x=>x.done).length;
  return {segments,total,done,percent:total?Math.floor(done/total*100):0};
 }
+
+/** Live visual preview, never persists an incomplete segment. */
+export function typingFraction(raw:string,target:string){const a=Array.from(norm(raw)),b=Array.from(norm(target));if(!b.length)return 0;let n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;return Math.min(n/b.length,.999);}
