@@ -8,3 +8,9 @@
 .shadow-current-stack{display:grid;gap:5px;margin:8px 0}
 .shadow-current-stack .shadow-stack>span{display:grid;place-items:center;height:24px;font-size:11px;font-weight:600}
 .shadow-current-stack .shadow-stack>.active{color:inherit}
+
+.shadowing-study>progress{height:7px;border:0;border-radius:8px;overflow:hidden;appearance:none;background:#7773}
+.shadowing-study>progress::-webkit-progress-bar{background:#7773;border-radius:8px}
+.shadowing-study>progress::-webkit-progress-value{background:#a78bfa;border-radius:8px;transition:width .12s linear}
+.shadowing-study>progress::-moz-progress-bar{background:#a78bfa;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.shadowing-study>progress::-webkit-progress-value{transition:none}}
