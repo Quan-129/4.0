@@ -1,0 +1,30 @@
+name: Verify IM1019 live Worker
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  public-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm public website serves IM1019 pilot assets
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='https://4-0.minhquan12092005.workers.dev';
+          async function load(path){const r=await fetch(new URL(path,base),{cache:'no-store',signal:AbortSignal.timeout(15000)});assert.ok(r.ok,path+' HTTP '+r.status);return await r.text();}
+          const html=await load('/');
+          const sources=[...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+          assert.ok(sources.length,'No app scripts');
+          const js=(await Promise.all(sources.map(load))).join('\n');
+          assert.ok(js.includes('im1019-shadowing:')&&js.includes('im1019_shadowing_events')&&js.includes('IM1019 · Luyện gõ'),'Latest IM1019 build not visible on production yet');
+          const sw=await load('/sw.js');
+          assert.ok(sw.includes('mt40-shell-'),'Expected service worker');
+          console.log('PASS live public Worker: HTTP 200, IM1019 shadowing bundle present, service worker present. Not an authenticated route or device test.');
+          console.log('Live script assets:',sources.join(', '));
+          JS
