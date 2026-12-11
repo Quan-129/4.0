@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {clusters,clustersForDay,clusterState,segmentProgress,matches,shadowDay,type ShadowEvent} from '../apps/web/src/sp1007-shadowing-domain.ts';
+import test from 'node:test';import assert from 'node:assert/strict';import {clusters,clustersForDay,clusterState,segmentProgress,segmentStarValue,starredSegments,starredItems,matches,shadowDay,type ShadowEvent} from '../apps/web/src/sp1007-shadowing-domain.ts';
 test('15 segments and three clusters',()=>{assert.equal(clustersForDay(111).length,3);assert.equal(clustersForDay(111).reduce((n,c)=>n+c.parts.length,0),15);assert.ok(matches('quyền','quyền'));assert.ok(shadowDay(111));assert.ok(shadowDay(121));assert.ok(!shadowDay(11));});
 test('self report, replay, stars independent',()=>{const base={user_id:'u',event_id:'1',cluster_id:1,kind:'self_report' as const,value:1};const star:ShadowEvent={...base,event_id:'2',kind:'star'};assert.equal(clusterState([base,star],1).completed,true);assert.equal(clusterState([base,star],1).star,true);assert.equal(clusterState([base,star,{...star,event_id:'3',value:0}],1).star,false);assert.equal(clusterState([base],2).completed,false);});
 test('11.2 includes a review first, 3 new clusters, and valid ordinals',()=>{const list=clustersForDay(112);assert.deepEqual(list.map(c=>c.id),[4,5,6]);assert.match(list[0].parts[0].title,/Ôn ngày 11.1/);assert.equal(list.reduce((n,c)=>n+c.parts.length,0),16);assert.ok(clusters.every(c=>c.parts.length<=6));assert.equal(clustersForDay(113).length,0);const events:ShadowEvent[]=clustersForDay(111).map(c=>({user_id:'u',event_id:'r'+c.id,cluster_id:c.id,kind:'self_report',value:1}));assert.ok(list.every(c=>!clusterState(events,c.id).completed));const c=list[0];const done:ShadowEvent[]=c.parts.map((_,i)=>({user_id:'u',event_id:'s'+i,cluster_id:c.id,kind:'segment',value:i}));assert.ok(!clusterState(done.slice(1),c.id).completed);assert.ok(clusterState(done,c.id).completed);});
@@ -16,4 +16,18 @@ test('day progress counts each saved segment and self-reports without duplicates
  assert.deepEqual([segmentProgress(list,state).done,segmentProgress(list,state).percent],[13,81]);
  assert.deepEqual(segmentProgress([list[2]],state).segments.map(p=>p.done),[true,true,false,false,false]);
  assert.equal(segmentProgress([],state).percent,0);
+});
+
+test('individual stars are independent of legacy stars and completion',()=>{
+ const c=clustersForDay(112)[0],base={user_id:'u',cluster_id:c.id,event_id:'1'};
+ const events:ShadowEvent[]=[{...base,kind:'star',value:1},{...base,event_id:'2',kind:'segment_star',value:segmentStarValue(2,true)},{...base,event_id:'3',kind:'segment_star',value:segmentStarValue(4,true)},{...base,event_id:'4',kind:'segment_star',value:segmentStarValue(2,false)}];
+ assert.deepEqual([...starredSegments(events,c)],[4]);
+ assert.equal(clusterState(events,c.id).star,true);
+ assert.equal(clusterState(events,c.id).completed,false);
+ assert.deepEqual(starredItems(clusters,c=>starredSegments(events,c)).map(x=>[x.cluster.id,x.index]),[[c.id,4]]);
+ assert.deepEqual([...starredSegments(events.slice(0,1),c)],[]);
+ assert.throws(()=>segmentStarValue(6,true));
+ const oldCleared=[...events,{...base,event_id:'5',kind:'star' as const,value:0}];
+ assert.deepEqual([...starredSegments(oldCleared,c)],[4]);
+ assert.equal(clusterState(oldCleared,c.id).star,false);
 });

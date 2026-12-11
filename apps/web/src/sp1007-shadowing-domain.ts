@@ -48,7 +48,7 @@ part('Trách nhiệm và bài tập tổng hợp','Trách nhiệm: hình sự, h
 ]}];
 /** Stable cluster IDs: three per published day. Future days stay unpublished until content exists. */
 export const clustersForDay=(day:number)=>clusters.filter(c=>Math.floor((c.id-1)/3)===day-111);
-export type EventKind='segment'|'star'|'self_report';
+export type EventKind='segment'|'star'|'self_report'|'segment_star';
 export type ShadowEvent={user_id:string,event_id:string,cluster_id:number,kind:EventKind,value:number,created_at?:string};
 export function clusterState(events:ShadowEvent[],id:number){const entries=events.filter(e=>e.cluster_id===id);const selfReported=entries.some(e=>e.kind==='self_report');const done=new Set(entries.filter(e=>e.kind==='segment').map(e=>e.value));const star=entries.filter(e=>e.kind==='star').at(-1)?.value===1;const c=clusters.find(x=>x.id===id);return {selfReported,done,star,completed:selfReported||!!c&&c.parts.every((_,i)=>done.has(i))};}
 export const shadowDay=(n:number)=>n>=111&&n<=121&&Number.isInteger(n);
@@ -61,3 +61,12 @@ export function segmentProgress(list:Cluster[],state:(id:number)=>ReturnType<typ
  const total=segments.length,done=segments.filter(x=>x.done).length;
  return {segments,total,done,percent:total?Math.floor(done/total*100):0};
 }
+
+/** Encoded value: ordinal * 2 + enabled; legacy cluster stars remain separate. */
+export function segmentStarValue(index:number,enabled:boolean){if(!Number.isInteger(index)||index<0||index>5)throw Error('Đoạn không hợp lệ');return index*2+(enabled?1:0);}
+export function starredSegments(events:ShadowEvent[],cluster:Cluster){
+ const result=new Set<number>();
+ for(const e of events){if(e.cluster_id!==cluster.id||e.kind!=='segment_star'||!Number.isInteger(e.value)||e.value<0||e.value>11)continue;const index=Math.floor(e.value/2);if(index>=cluster.parts.length)continue;if(e.value%2)result.add(index);else result.delete(index);}
+ return result;
+}
+export function starredItems(list:Cluster[],getStars:(c:Cluster)=>Set<number>){return list.flatMap(cluster=>cluster.parts.flatMap((_,index)=>getStars(cluster).has(index)?[{cluster,index}]:[]));}
