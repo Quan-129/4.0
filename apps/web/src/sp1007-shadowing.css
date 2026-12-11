@@ -8,3 +8,10 @@
 .shadow-current-stack{display:grid;gap:5px;margin:8px 0}
 .shadow-current-stack .shadow-stack>span{display:grid;place-items:center;height:24px;font-size:11px;font-weight:600}
 .shadow-current-stack .shadow-stack>.active{color:inherit}
+
+.shadow-star-count,.shadow-stack-star{color:#eab308}
+.shadow-current-stack .shadow-stack>span{position:relative}
+.shadow-stack-star{position:absolute;right:3px;top:0;font-size:9px;line-height:1;text-shadow:0 1px 2px #000}
+.shadow-saved-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #6664}
+.shadow-saved-row>button:first-child{flex:1;display:grid;gap:4px;text-align:left;white-space:normal}
+.shadow-legacy{border-top:1px solid #6665;padding-top:12px}.shadow-legacy summary{cursor:pointer}.shadow-legacy-group{padding:10px 0}
