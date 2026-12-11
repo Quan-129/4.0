@@ -1,9 +1,6 @@
-# IM1019 visual typing pilot (draft, do not release)
-- Base HEAD: eee7c44c81d0982c342ed23a8b031a1d63f28d87. Pilot only day 11.1. Other days intentionally unpublished.
-- Original slide PDFs, scanned syllabus and the private authored study pack are excluded from this public repository. The pack is handed over privately.
-- Domain tests use synthetic fixtures. A private JSON pack can be imported into the account in the draft UI; it requires a staged SQL migration and RLS verification first.
-- Candidate uses the existing DayPicker, shadowing CSS, header tools and Dexie meta store. It does not modify SP1007/SP1037 components. Account-scoped keys, transactional persistence, idempotent event IDs, server sequence for stars, ACK only after remote read. Review dates use Vietnam calendar and offline client completion time; device clock accuracy remains a limitation.
-- BLOCKED: local Chromium denied navigation (ERR_BLOCKED_BY_ADMINISTRATOR); direct git clone unavailable (DNS); local full build, live account A/B, reconnect, cold PWA, device IME, production and SQL not verified. Do not merge or migrate production until all gates pass.
-- SQL in this directory is a candidate only; create a properly timestamped migration using the project migration workflow after staging tests. No migration was applied.
-- Visual types implemented for this pilot: flow and comparison. Future matrix, PLC, curves and channel diagrams require implementation/tests. No quiz/game added.
-- Private learning pack: 5 clusters, 20 paragraphs; 798 whitespace-delimited Vietnamese tokens. Estimate only: 26.6 tokens/min for 30 minutes without overhead; actual budget requires pilot measurement.
+# IM1019 visual typing pilot — day 11.1
+- Private content: original pack im1019-d111-v1, 5 clusters, 20 segments, 9 short review segments; loaded into sole existing LMS account on Supabase. Database JSON equality verified; no completion seeded. Content and original slides excluded from public repository.
+- Migration 20261211164049_im1019_shadowing_pilot applied successfully; additive owner-scoped tables, no existing content or progress modified. PostgreSQL transaction simulated owner and different JWT identity; owner read/insert, idempotent replay, cross-account read/insert blocked, anon and UPDATE/DELETE grants denied; rollback, zero persistent test events.
+- Real Chromium automated browser with synthetic local fixture: wrong/right typing, NFC, star replay, draft, close/reopen offline, route regression, responsive width. CI run 48827399968 passed both jobs; full unit regression, typecheck, cloud build and shell checks passed.
+- Physical Android/iOS, Vietnamese keyboard IME on real devices, actual login/session reconnect and two physical devices remain unverified. Production deployment must be checked separately. Pilot only; days 11.2–11.10 intentionally unpublished. Do not treat pilot as full release.
+- Private account can import the same JSON if needed; do not commit content or secrets. Per-account IndexedDB, append-only event IDs, persisted outbox and server sequence; review scheduling uses Vietnam calendar, actual offline client date (clock accuracy limitation).

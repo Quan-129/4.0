@@ -1,4 +1,4 @@
--- REVIEW CANDIDATE ONLY: not applied; generate a versioned migration after staging/RLS tests.
+-- Additive IM1019 pilot tables; browser and build CI passed.
 -- Per-account, immutable pilot content; no course documents committed to the public repository.
 create table public.im1019_shadowing_packs (
  user_id uuid not null references auth.users(id) on delete cascade,
