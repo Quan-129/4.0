@@ -6,7 +6,7 @@ import {newUuid,timeoutSignal} from './compat';
 import {clusters,days,clustersForDay,clusterState,segmentProgress,segmentStarValue,starredSegments,starredItems,shadowItemKey,adjacentShadowItem,chooseShadowItem,matches,norm,type ShadowEvent,type EventKind,type Cluster} from './im1025-shadowing-domain';
 import DayPicker from './DayPicker';
 import {MathText} from './StudyMath';
-import {visibleCount,dueReviews,reviewValue,schedule,cueState,type Part,type Row} from './im1025-shadowing-domain';
+import {visibleCount,dueReviews,reviewValue,schedule,cueState,workload,type Part,type Row} from './im1025-shadowing-domain';
 import './co3117-shadowing.css';
 import './im1025-shadowing.css';
 import './sp1007-shadowing.css';
@@ -28,7 +28,7 @@ export function useShadowing(account:string){
  useEffect(()=>{live.current=true;let active=true;void(async()=>{try{const old=(await db.meta.get(key))?.value as Cache|undefined;if(!active)return;ref.current=old??blank();setCache(ref.current);loaded.current=true;setReady(true);setStatus(cloud?'Đang đồng bộ…':'Lưu trên thiết bị');void sync();}catch(e){if(active)setStatus(String(e));}})();const sub=liveQuery(()=>db.meta.get(key)).subscribe({next:row=>{if(active&&loaded.current&&row){ref.current=row.value as Cache;setCache(ref.current);}},error:()=>{if(active)setStatus('Không đọc được cập nhật từ thiết bị');}});const f=()=>{void sync();};window.addEventListener('online',f);window.addEventListener('focus',f);const t=window.setInterval(f,15000);return()=>{active=false;live.current=false;loaded.current=false;sub.unsubscribe();clearInterval(t);window.removeEventListener('online',f);window.removeEventListener('focus',f);};},[account]);
  async function add(id:number,kind:EventKind,value:number,clearDraft?:string){if(!loaded.current)throw Error('Đang mở dữ liệu');const event:ShadowEvent={user_id:account,event_id:newUuid(),cluster_id:id,kind,value,studied_at:new Date().toISOString()};await update(c=>{const drafts={...c.drafts};if(clearDraft!==undefined)delete drafts[clearDraft];return {...c,drafts,pending:[...c.pending,event]};});setStatus(cloud?(navigator.onLine?'Đang chờ đồng bộ':'Đã lưu offline · chờ đồng bộ'):'Đã lưu trên thiết bị');void sync();}
  async function draft(key:string,value:string){if(!loaded.current)throw Error('Chưa mở tiến độ');await update(c=>{const drafts={...c.drafts};if(value)drafts[key]=value;else delete drafts[key];return {...c,drafts};});}
- async function flush(){await writes.current;await sync();if(ref.current.pending.length&&navigator.onLine)await sync();return cloud?ref.current.pending.length:0;}
+ async function flush(){await writes.current;await sync();const current=async()=>((await db.meta.get(key))?.value as Cache|undefined)?.pending.length??0;if(cloud&&navigator.onLine&&await current())await sync();await writes.current;return cloud?await current():0;}
  const seen=new Set(cache.remote.map(e=>e.event_id));const events=[...cache.remote,...cache.pending.filter(e=>!seen.has(e.event_id))];
  const state=(id:number)=>clusterState(events,id);
  const partStars=(c:Cluster)=>starredSegments(events,c);return {account,ready,status,state,add,draft,drafts:cache.drafts??{},sync,flush,partStars,due:dueReviews(events),stars:starredItems(clusters,partStars).length,legacyStars:clusters.filter(c=>state(c.id).star),done:clusters.filter(c=>state(c.id).completed).length};
@@ -43,7 +43,7 @@ export default function IM1025Shadowing({day,store,navigate,exit,baseDays}:{day:
  const allItems=starred?starredItems(clusters,store.partStars):selected.flatMap(cluster=>cluster.parts.map((_,index)=>({cluster,index})));
  const replaying=starred||reviewMode;const item=replaying?replay?.[cursor]:chooseShadowItem(allItems,selectedKey,store.state),target=item?.cluster.parts[item.index],completed=available&&dayClusters.every(c=>store.state(c.id).completed);
  const navItems=replaying?(replay??allItems):allItems;const previous=item?adjacentShadowItem(navItems,item,-1):undefined,next=item?adjacentShadowItem(navItems,item,1):undefined;
- const [activeKey,setActiveKey]=useState('');
+ const [activeKey,setActiveKey]=useState(''),[pace,setPace]=useState(180);
  useEffect(()=>{if(!store.ready)return;const k=item?shadowItemKey(item):'';if(k!==activeKey){setRaw(replaying?(drafts.current.get(k)??''):(drafts.current.get(k)??store.drafts[k]??''));setActiveKey(k);}},[item?.cluster.id,item?.index,activeKey,store.ready,replaying]);
  function jump(to:Item){if(lock.current||composing.current)return;const key=shadowItemKey(to);if(replaying){const i=navItems.findIndex(x=>shadowItemKey(x)===key);if(i<0)return;setReplay(navItems);setCursor(i);}else{setSelectedKey(key);}setRaw(replaying?(drafts.current.get(key)??''):(drafts.current.get(key)??store.drafts[key]??''));setError('');}
  function start(items:Item[]){if(lock.current||composing.current||!items.length)return;if(starred){setReviewed(new Set());setReplay(items);setCursor(0);setRaw(drafts.current.get(shadowItemKey(items[0]))??'');setError('');}else jump(items[0]);}
@@ -58,11 +58,13 @@ export default function IM1025Shadowing({day,store,navigate,exit,baseDays}:{day:
  const currentProgress=item?segmentProgress([item.cluster],store.state):null;
  const currentStack=item?item.cluster.parts.map((_,index)=>({index,done:replay?reviewed.has(shadowItemKey({cluster:item.cluster,index})):!!currentProgress?.segments[index]?.done})):[];
  const reviewDone=replay?replay.filter(x=>reviewed.has(shadowItemKey(x))).length:0;
+ const remaining=allItems.filter(x=>!store.state(x.cluster.id).done.has(x.index)).map(x=>x.cluster.parts[x.index]);const budget=workload(remaining,pace);
  return <section className="shadowing-study co3117-shadowing im1025-shadowing">
  <header className="shadow-top"><button className="quiet" onClick={exit} aria-label="Quay lại">←</button><div><small>IM1025 · Luyện gõ</small><h1>{starred?'Đoạn đã đánh dấu sao':'Ngày 11.'+(day-110)+' · '+days[day-111]}</h1></div><DayPicker days={menu} value={day} onChange={navigate}/></header>
  <div className="shadow-meta"><span>{starred?store.stars+' đoạn đã lưu':available?dayProgress.done+'/'+dayProgress.total+' đoạn · '+doneCount+'/'+dayClusters.length+' cụm · '+dayProgress.percent+'%':'Chưa phát hành'}</span><span role="status">{store.status}</span><button className="quiet" onClick={()=>void store.sync()}>Đồng bộ</button></div>
  {available&&store.ready&&!reviewMode&&<div className="shadow-meta"><small>Ôn cách quãng: sau 1, 3, 7 ngày · {store.due.length} lượt đến hạn</small>{store.due.length>0&&<button className="quiet" disabled={saving} onClick={startDue}>Ôn đến hạn</button>}</div>}
  {reviewMode&&<div className="shadow-meta"><small>Ôn cách quãng · {reviewDone}/{replay?.length??0} đoạn</small><button className="quiet" disabled={saving} onClick={()=>{setReviewMode(false);setReplay(null);setRaw('');}}>Thoát ôn</button></div>}
+ {available&&!replaying&&<details className="im1025-budget"><summary>Còn {budget.segments} đoạn · ước tính {budget.minutes} phút{budget.minutes>30?' · có thể học tiếp lượt sau':''}</summary><label>Tốc độ gõ dự kiến <select aria-label="Tốc độ gõ dự kiến" value={pace} onChange={e=>setPace(Number(e.target.value))}>{[120,150,180,210,240,300].map(v=><option key={v} value={v}>{v} ký tự/phút</option>)}</select></label><small>{budget.chars} ký tự NFC chưa học; cộng 8 giây/đoạn để đọc và quan sát. Chỉ là ước tính, không giới hạn hay tự đánh dấu hoàn thành.</small></details>}
  {available&&<progress aria-label={'Tiến độ '+dayLabel+' theo đoạn'} max={Math.max(1,dayProgress.total)} value={dayProgress.done}/>}
  {!store.ready?<p>Đang mở dữ liệu…</p>:!available&&!starred?<div className="shadow-card"><p>Nội dung ngày này chưa được phát hành.</p><button onClick={()=>navigate(111)}>Về Ngày 11.1</button></div>:<>
  {!starred&&<div className="shadow-tabs">{selected.map(c=><div key={c.id} className={'shadow-tab'+(item?.cluster.id===c.id?' active':'')}><button disabled={saving} onClick={()=>jump({cluster:c,index:0})}><small>Cụm {c.id}{store.state(c.id).completed?' · ✓':''}</small><strong>{c.title}</strong><span className="shadow-stack" aria-hidden="true">{segmentProgress([c],store.state).segments.map(p=><i key={p.index} className={p.done?'done':item?.cluster.id===c.id&&item.index===p.index?'active':''}/>)}</span><small>{segmentProgress([c],store.state).done}/{c.parts.length} đoạn {store.partStars(c).size>0&&<span className="shadow-star-count"> · ★ {store.partStars(c).size}</span>}</small></button></div>)}</div>}
@@ -88,6 +90,7 @@ function Visual({part,raw}:{part:Part,raw:string}){
  const max=calc?.duration??1,scale=480/max;
  return <aside className="co3117-visual" aria-label="Trực quan theo đoạn gõ">
  <small className="muted">{part.source}</small>
+ {part.diagram&&<SourceDiagram kind={part.diagram} revealed={complete}/>}
  {part.math&&<div className="im1025-math"><MathText text={part.math}/></div>}
  {g&&calc&&<>
  <details open><summary>Dữ kiện · tuần</summary><div className="co3117-table-wrap"><table><thead><tr><th>CV</th><th>Trước</th><th>t</th><th>ES</th><th>EF</th></tr></thead><tbody>{calc.rows.map(r=><tr key={r.id} className={g.active.includes(r.id)?'im1025-active-row':''}><td>{r.id}{r.label&&<small className="im1025-task-name">{r.label}</small>}</td><td>{r.before.join(', ')||'—'}</td><td>{r.t}</td><td>{es.has(r.id)?r.es:'·'}</td><td>{ef.has(r.id)?r.ef:'·'}</td></tr>)}</tbody></table></div></details>
@@ -120,4 +123,10 @@ function AonEarly({rows,es,ef,active}:{rows:Row[],es:Set<string>,ef:Set<string>,
  {rows.map(r=>{const v=pos.get(r.id)!,isActive=active.includes(r.id);return <g key={r.id} transform={'translate('+v.x+' '+v.y+')'}><rect width="102" height="66" rx="3" fill={isActive?'#a78bfa20':'#64748b12'} stroke={isActive?'#a78bfa':'#64748b'}/><path d="M0 22 H102 M0 44 H102 M34 0 V22 M68 0 V22 M34 44 V66 M68 44 V66" fill="none" stroke="#64748b"/>
  {[[17,15,es.has(r.id)?r.es:'·'],[51,15,r.id],[85,15,ef.has(r.id)?r.ef:'·'],[51,37,'·'],[17,59,'·'],[51,59,r.t],[85,59,'·']].map(([x,y,val],i)=><text key={i} x={x} y={y} fontSize="12" textAnchor="middle" fill="currentColor" fontWeight={i===1?700:400}>{val}</text>)}</g>;})}
  </svg></div></div>;
+}
+
+function SourceDiagram({kind,revealed}:{kind:NonNullable<Part['diagram']>,revealed:boolean}){
+ if(kind==='wbs')return <div className="im1025-wbs" aria-label="WBS ngôi nhà slide 4-15"><strong>Ngôi nhà</strong><div className="im1025-wbs-row">{[['Xây dựng','Móng','Tường, mái'],['HT nước','Ống nước','Cống thoát'],['HT điện','Dây dẫn','Thiết bị']].map(([root,...children])=><div key={root}><b>{root}</b>{children.map(name=><span key={name}>{revealed?name:'…'}</span>)}</div>)}</div><small>Ba cấp WBS theo slide 4-15; không phải thứ tự thi công.</small></div>;
+ if(kind==='roles')return <div className="im1025-wbs" aria-label="Cấp hoạch định slide 4-10">{['Chính phủ · quy hoạch','Doanh nghiệp tư nhân · tài chính','Quản lý dự án · phối hợp','Nhà thầu · công việc','Đốc công · chi tiết'].map((name,i)=><div key={name} className="im1025-tier" style={{marginInlineStart:i*5}}>{revealed?name:'Cấp '+(i+1)}</div>)}</div>;
+ return <div className="co3117-table-wrap"><table aria-label="Minh họa ma trận trách nhiệm RACI"><thead><tr><th>Việc</th><th>Quản lý</th><th>Kỹ sư</th><th>Khách hàng</th></tr></thead><tbody>{[['Lập tiến độ','A','R','C'],['Báo cáo','A','R','I']].map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===0||revealed?v:'…'}</td>)}</tr>)}</tbody></table><small>Ví dụ minh họa tự tạo từ nguyên tắc slide 4-18, không phải bản chép ma trận gốc.</small></div>;
 }

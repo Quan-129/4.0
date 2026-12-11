@@ -22,3 +22,8 @@
 - Dedicated CI job im1025-cloud-local uses Supabase CLI 2.75.0 in a throwaway directory, installs only the pilot migration and synthetic catalog, checks the URL is loopback before building. No paid staging instance or production database is touched.
 - Test actual Auth, real PostgREST and RLS, two browser contexts for one account, another account, cloud cold offline and retry, two tabs. No production user data or credentials. Login/outbox tests use only synthetic users.
 - This is not a full production migration regression or real physical phone test; logout with pending changes still needs separate validation. Do not merge until job and source gate pass.
+
+## Pilot workload and logout gate
+- Reopened the exact attached ZIP, source slides 4-9/4-10/4-14–4-20/4-24 and Quiz 08 p1; tightened terminology and added WBS tree/role hierarchy, a clearly labeled original RACI example. Retain IDs (pilot not yet released).
+- Workload is calculated from NFC character count, selected estimated typing speed 120–300 chars/min, plus 8 sec per segment. No timer or automatic completion, all material remains accessible. User's actual pace still unmeasured.
+- IM1025 pending outbox blocks logout instead of allowing loss. Other course logout behavior unchanged. Cloud test covers failed POST, guard, retry, logout and account switch, on local Supabase. Physical iOS/Android and live production not yet tested.

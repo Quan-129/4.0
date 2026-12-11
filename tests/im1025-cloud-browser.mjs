@@ -67,5 +67,27 @@ try{
  const unauth=createClient(api,key,opts);const anon=await unauth.from(table).select('*');assert.ok(anon.error,'anonymous select must fail');
  assert.equal(await progress(c),0);
  console.log('PASS: failed write retry, two-tab union, real Auth/PostgREST RLS.');
+
+ // Block an unsynced IM1025 logout rather than offering destructive discard.
+ await A.route('**/rest/v1/im1025_shadowing_events*',route=>route.request().method()==='POST'?route.abort('failed'):route.continue());
+ await type(ao);await waitProgress(ao,4);
+ await ao.goto(url+'/#/account');
+ await ao.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+ await ao.getByText(/IM1025 còn .*thay đổi chưa đồng bộ/).waitFor({timeout:30000});
+ await ao.goto(route);await waitProgress(ao,4);
+ assert.equal((await rows()).filter(r=>r.kind==='segment').length,3);
+ await A.unroute('**/rest/v1/im1025_shadowing_events*');await sync(ao);
+ await until(async()=>(await rows()).filter(r=>r.kind==='segment').length===4,'logout guard retry');
+ await ao.goto(url+'/#/account');
+ ao.on('dialog',d=>d.accept());
+ await ao.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+ await ao.locator('input[autocomplete="username"]').waitFor({timeout:30000});
+ await ao.locator('input[autocomplete="username"]').fill('im1025test_b');
+ await ao.locator('input[autocomplete="current-password"]').fill(password);
+ await ao.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+ await ao.goto(route);await waitProgress(ao,0);
+ assert.equal(await star(ao).getAttribute('aria-pressed'),'false');
+ await sync(b);await waitProgress(b,4);
+ console.log('PASS: logout blocked with pending IM1025 events, retry, account switch isolation, other device preserves progress.');
  await A.close();await B.close();await C.close();
 }finally{await browser?.close();server.kill();}

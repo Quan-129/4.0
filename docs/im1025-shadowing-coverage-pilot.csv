@@ -8,17 +8,17 @@ IMG_7796,4-6,Năm mục đích,LO1.1,11101:1,covered,Ảnh gốc
 IMG_7796,4-7,Chín lợi ích,LO1.1,11101:4,covered,Ảnh gốc
 IMG_7796,4-8,Lợi ích theo đối tác,LO1.1,11101:5,partial,Tóm lược nhóm đối tác; chưa giữ mọi chi tiết
 IMG_7796,4-9,Chi phí hoạch định,LO1.1,11101:6,covered,2-4%;1-2%;0.5% theo ví dụ slide
-IMG_7796,4-10,Cấp hoạch định,LO1.2,11101:7,partial,Nhóm cấp quản lý; cần thêm vai trò doanh nghiệp tư nhân
+IMG_7796,4-10,Cấp hoạch định,LO1.2,11101:7,covered,Chính phủ doanh nghiệp tư nhân quản lý nhà thầu đốc công
 IMG_7796,4-11,Sáu bước,LO2.2,11102:0,covered,Ảnh gốc
 IMG_7796,4-12,SMART,LO2.2,11102:1,covered,Assignable và Realistic đúng slide
 IMG_7797,4-13,Phạm vi WBS,LO2.2,11102:2;4;5,covered,Ảnh gốc
-IMG_7797,4-14,Gói công việc,LO2.2,11102:3,partial,Cần rà chi tiết độc lập/liên tục
-IMG_7797,4-15,WBS sơ đồ,LO2.2,11102:6,partial,Ví dụ nhà; chưa vẽ sơ đồ cây
+IMG_7797,4-14,Gói công việc,LO2.2,11102:3,covered,Độc lập và chuỗi liên tục
+IMG_7797,4-15,WBS sơ đồ,LO2.2,11102:6,covered,Sơ đồ cây 3 cấp theo slide
 IMG_7797,4-16,WBS liệt kê,LO2.2,11102:6,partial,Chưa có ví dụ mã phân cấp chi tiết
 IMG_7797,4-17,Tổ chức,LO1.2,11103:0;5,covered,Ảnh gốc
-IMG_7797,4-18,RACI,LO1.2,11103:1;5,partial,Cần bổ sung ma trận trực quan
+IMG_7797,4-18,RACI,LO1.2,11103:1;5,partial,Ma trận RACI minh họa tự tạo có nhãn; không chép bảng gốc
 IMG_7797,4-19,Tài chính nguồn lực,LO2.2,11103:2;6,covered,Ảnh gốc
-IMG_7797,4-20,Lập tiến độ,LO2.2,11103:3,partial,Cần bổ sung mốc và cân đối thời gian chi phí
+IMG_7797,4-20,Lập tiến độ,LO2.2,11103:3,covered,Mốc công tác quan trọng cân đối thời gian chi phí
 IMG_7798,4-21,Kế hoạch kiểm soát,LO2.2,11103:3;7,covered,Ảnh gốc
 IMG_7798,4-22,Đối sách rủi ro,LO2.1,day113,deferred,Chuyển cùng Ch5; không tính đã học
 IMG_7798,4-23,Tiêu chuẩn hoạch định,LO2.2,11103:4,covered,Ảnh gốc

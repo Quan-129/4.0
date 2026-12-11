@@ -27,7 +27,7 @@ export function schedule(tasks:Task[]){
  return {rows,duration};
 }
 export type Gantt={tasks:Task[],active:string[],known:string[],marker?:number,showLate?:boolean,progress?:Record<string,number>,reveal?:string[][],network?:boolean};
-export type Part={title:string,text:string,visual:string[][],cues:number[],source:string,chart?:Gantt,table?:undefined,math?:string};
+export type Part={title:string,text:string,visual:string[][],cues:number[],source:string,chart?:Gantt,table?:undefined,math?:string;diagram?:'wbs'|'raci'|'roles'};
 export type Cluster={id:number,day:number,title:string,parts:Part[]};
 function p(title:string,text:string,source:string,visual:string[][],chart?:Gantt,math?:string):Part{return {title,text,source,visual,cues:visual.map((_,i)=>Array.from(text.normalize('NFC')).length),chart,math};}
 const ch4='Ch4 · slide 4-1–4-32; vở ghi Ngày 01–02';
@@ -52,14 +52,14 @@ export const clusters:Cluster[]=[
  p('Sáu bước','Xác định mục tiêu, xác định công việc, tổ chức, kế hoạch tài chính và nguồn lực, lập tiến độ, kế hoạch kiểm soát.',ch4,[['1–2','Mục tiêu → công việc'],['3–4','Tổ chức → tài chính và nguồn lực'],['5–6','Tiến độ → kiểm soát']]),
  p('SMART','S: Specific; M: Measurable; A: Assignable; R: Realistic; T: Time-bound.',ch4,[['S / M','Cụ thể / đo được'],['A / R','Phân công được / thực tiễn'],['T','Giới hạn thời gian']]),
  p('WBS','WBS phân rã dự án thành các gói công việc để xác định đầy đủ phạm vi, nguồn lực, thời gian, chi phí và trách nhiệm.',ch4,[['Dự án','Hạng mục → gói công việc']]),
- p('Gói công việc','Gói công việc có kết quả đo được, điểm bắt đầu và kết thúc rõ, ước tính được nguồn lực và kiểm soát được.',ch4,[['Gói công việc','Đo được · ước tính được · kiểm soát được']]),
+ p('Gói công việc','Gói công việc có kết quả đo được, liên hệ mục tiêu dự án, bắt đầu và kết thúc rõ, quản lý và dự toán được; thường độc lập, gồm chuỗi công việc liên tục.',ch4,[['Gói công việc','Đo được · ước tính được · kiểm soát được']]),
  p('Phân biệt','WBS phân rã công việc, không trực tiếp biểu diễn thứ tự thời gian như sơ đồ tiến độ.',ch4,[['WBS','Phân rã'],['Gantt','Tiến độ']])
  ]),
  c(11103,'Tổ chức và kiểm soát',[
  p('Tổ chức','Xác định nhân sự, phân công trách nhiệm và quyền lực, thiết lập phối hợp và dòng thông tin.',ch4,[['Tổ chức','Nhân sự → trách nhiệm → phối hợp']]),
- p('Ma trận trách nhiệm','R thực hiện, A chịu trách nhiệm giải trình, C được tham vấn, I được thông báo. R không nhất thiết là A.',ch4,[['R / A','Thực hiện / giải trình'],['C / I','Tham vấn / thông báo']]),
+ p('Ma trận trách nhiệm','R thực hiện; A chịu trách nhiệm giải trình; C được tham vấn; I được thông báo. Ma trận nối công việc với người có trách nhiệm.',ch4,[['R / A','Thực hiện / giải trình'],['C / I','Tham vấn / thông báo']]),
  p('Nguồn lực','Từ WBS xác định nguồn lực từng công việc, dự toán chi phí, tổng hợp ngân sách và kế hoạch dòng tiền.',ch4,[['WBS','Nguồn lực → dự toán'],['Tài chính','Ngân sách + dòng tiền']]),
- p('Tiến độ và kiểm soát','Lập tiến độ xác định thời gian và trình tự. Kế hoạch kiểm soát quy định mốc đánh giá, người kiểm soát và tiêu chuẩn.',ch4,[['Tiến độ','Khi nào thực hiện'],['Kiểm soát','Đo lường và so sánh']]),
+ p('Tiến độ và kiểm soát','Lập tiến độ xác định thời lượng, bắt đầu, kết thúc, nguồn lực, mốc, trình tự, công tác quan trọng và cân đối thời gian với chi phí.',ch4,[['Tiến độ','Khi nào thực hiện'],['Kiểm soát','Đo lường và so sánh']]),
  p('Tiêu chuẩn','Content: đủ nội dung; Understandability: dễ hiểu; Changeability: có thể thay đổi; Usability: có thể sử dụng.',ch4,[['Content / Understandability','Đủ, rõ'],['Changeability / Usability','Điều chỉnh, sử dụng được']])
  ]),
  c(11104,'Đọc Gantt đúng quy ước',[
@@ -93,17 +93,17 @@ byId(11101).parts.push(
  p('Chín lợi ích','Kế hoạch giúp đạt mục tiêu, đúng trình tự, xác định thời gian, chi phí, chất lượng, dùng nguồn lực hiệu quả, kiểm soát, phối hợp, động viên, huy động vốn và cung cấp dữ liệu.',s(7796,'4-5, 4-7'),[['Lập kế hoạch','Mục tiêu → phối hợp → kiểm soát']]),
  p('Đối tác dự án','Nhà thầu dùng tiến độ để điều phối và dự báo nguồn lực; khách hàng theo dõi mốc và hiệu quả; kiến trúc sư, kỹ sư và các bên liên quan phối hợp theo giai đoạn.',s(7796,'4-8'),[['Nhà thầu','Điều phối'],['Khách hàng','Mốc và hiệu quả'],['Kỹ sư, đối tác','Phối hợp']]),
  p('Chi phí hoạch định','Theo ví dụ trên slide: hóa dầu và thiết kế hay thay đổi 2-4%; công nghiệp hoặc xây dựng phức tạp 1-2%; thiết kế ít đổi sau hợp đồng 0,5%.',s(7796,'4-9'),[['Nhiều thay đổi','2–4%'],['Phức tạp','1–2%'],['Ít thay đổi','0,5%']]),
- p('Ai lập kế hoạch?','Cấp quản lý chiến lược lập tổng quan chương trình; nhà quản lý dự án phối hợp thiết kế và xây dựng; nhà thầu, đội trưởng lập kế hoạch công việc chi tiết.',s(7796,'4-10'),[['Cấp cao','Tổng quan'],['Quản lý dự án','Phối hợp'],['Đội thi công','Chi tiết']])
+ p('Ai lập kế hoạch?','Chính phủ lập quy hoạch tổng quan; doanh nghiệp tư nhân hoạch định tài chính; quản lý dự án phối hợp thiết kế và xây dựng; nhà thầu và đốc công lập chi tiết.',s(7796,'4-10'),[['Cấp cao','Tổng quan'],['Quản lý dự án','Phối hợp'],['Đội thi công','Chi tiết']])
 );
 byId(11102).parts.push(
  p('Phạm vi và nghiệm thu','Xác định phạm vi, hoạt động chính, kết quả kỹ thuật, thời gian, ngân sách, nguồn lực và tiêu chuẩn nghiệm thu.',s(7797,'4-13'),[['Phạm vi','Việc cần làm'],['Nghiệm thu','Kết quả cần đạt']]),
- p('Hai cách vẽ WBS','WBS có thể vẽ sơ đồ khối theo cấp hoặc liệt kê có mã phân cấp. Ví dụ nhà gồm xây dựng, hệ thống nước và hệ thống điện.',s(7797,'4-15, 4-16'),[['Ngôi nhà','Xây dựng | nước | điện'],['Danh sách','Mã phân cấp']])
+ p('Hai cách vẽ WBS','WBS dạng cây hoặc danh sách có mã phân cấp. Ví dụ ngôi nhà: xây dựng gồm móng, tường mái; hệ thống nước gồm ống nước, cống thoát; hệ thống điện gồm dây dẫn, thiết bị.',s(7797,'4-15, 4-16'),[['Ngôi nhà','Xây dựng | nước | điện'],['Danh sách','Mã phân cấp']])
 );
 byId(11103).parts.push(
  p('Công cụ tổ chức','Dùng biểu đồ trách nhiệm, biểu đồ tổ chức và sơ đồ dòng thông tin để phân công, phối hợp, báo cáo.',s(7797,'4-17, 4-18'),[['Trách nhiệm','Ai làm và chịu trách nhiệm'],['Dòng thông tin','Ai cần báo cáo']]),
  p('Tài chính và nguồn lực','Dự kiến nguồn lực từng hoạt động, lập ngân sách và kiểm soát tài chính, dự toán dòng tiền và chi tiêu bất ngờ.',s(7797,'4-19'),[['Nguồn lực','Ngân sách'],['Chi tiêu','Dòng tiền và dự phòng']]),
  p('Kế hoạch kiểm soát','Đặt mốc kiểm tra, xác định ai kiểm tra khi nào và bằng cách nào, chuẩn chất lượng, nhận diện và phân tích rủi ro, lập đối sách.',s(7798,'4-21'),[['Mốc','Ai, khi nào, thế nào'],['Chất lượng','Chuẩn đánh giá'],['Rủi ro','Đối sách']]),
- p('Lỗi hoạch định','Mục tiêu không rõ, dữ liệu thiếu, ước tính tài chính thiếu, không biết nhu cầu nhân sự và mốc quan trọng làm kế hoạch khó kiểm soát.',s(7798,'4-24'),[['Lỗi đầu vào','Mục tiêu, dữ liệu, nguồn lực'],['Hậu quả','Thiếu chuẩn kiểm soát']])
+ p('Lỗi hoạch định','Lỗi hoạch định: mục tiêu mơ hồ, quá nhiều việc trong ít thời gian, dữ liệu và tài chính thiếu, thiếu hệ thống, nhân sự và mốc chưa rõ, đánh giá sai, thiếu phối hợp.',s(7798,'4-24'),[['Lỗi đầu vào','Mục tiêu, dữ liệu, nguồn lực'],['Hậu quả','Thiếu chuẩn kiểm soát']])
 );
 byId(11104).parts.push(
  p('Ba công cụ','Gantt dễ đọc với dự án ít phức tạp; kỹ thuật đường cân bằng dùng cho công việc lặp lại; CPM và PERT mô tả mạng quan hệ nhiều bước.',s(7798,'4-25'),[['Gantt','Thanh thời gian'],['LOB','Công việc lặp'],['CPM / PERT','Mạng']]),
@@ -120,9 +120,23 @@ clusters.push(c(11107,'Ví dụ slide · lắp thiết bị lọc khí',[
 // Provide precise citations in the original pilot for the first-pass segments.
 const precise:Record<string,string>={'Bản chất':s(7795,'4-4'),'Mục đích':s(7796,'4-6'),'Câu hỏi hoạch định':s(7795,'4-4'),'Lợi ích và bẫy':s(7795,'4-4')+'; '+s(7796,'4-5, 4-11'),'Sáu bước':s(7796,'4-11'),'SMART':s(7796,'4-12'),'WBS':s(7797,'4-13'),'Gói công việc':s(7797,'4-14'),'Phân biệt':s(7797,'4-13–4-16')+'; '+s(7798,'4-27'),'Tổ chức':s(7797,'4-17'),'Ma trận trách nhiệm':s(7797,'4-18'),'Nguồn lực':s(7797,'4-19'),'Tiến độ và kiểm soát':s(7797,'4-20')+'; '+s(7798,'4-21'),'Tiêu chuẩn':s(7798,'4-23'),'Trục và thanh':s(7798,'4-27')+'; '+q8,'Ưu nhược điểm':s(7799,'4-31')+'; '+q8+' câu 6'};
 for(const cluster of clusters)for(const part of cluster.parts)if(precise[part.title])part.source=precise[part.title];
-const qlabels=['Khảo sát hiện trạng','Phương án công nghệ','Chọn nhà cung cấp','Chuẩn bị mặt bằng','Hoàn thiện thiết kế','Mua sắm thiết bị','Lắp hạ tầng','Lắp thiết bị','Chạy thử tích hợp','Nghiệm thu'];
+const qlabels=['Khảo sát hiện trạng','Lập phương án công nghệ','Lựa chọn nhà cung cấp','Chuẩn bị mặt bằng','Hoàn thiện thiết kế','Mua sắm thiết bị','Lắp đặt hạ tầng','Lắp đặt thiết bị','Chạy thử tích hợp','Nghiệm thu bàn giao'];
 quiz08.forEach((t,i)=>t.label=qlabels[i]);
 variant.forEach((t,i)=>t.label=qlabels[i]);
+// Source-specific visuals; original segment ordinal remains unchanged.
+for(const cluster of clusters)for(const part of cluster.parts){
+ if(part.title==='Hai cách vẽ WBS')part.diagram='wbs';
+ if(part.title==='Ma trận trách nhiệm')part.diagram='raci';
+ if(part.title==='Ai lập kế hoạch?')part.diagram='roles';
+ // Text corrections above may change length. Only generated ES/EF parts have a distinct semantic boundary.
+ if(!part.math)part.cues=part.visual.map(()=>Array.from(part.text.normalize('NFC')).length);
+}
+export function workload(parts:Part[],charsPerMinute=180,readSeconds=8){
+ const chars=parts.reduce((n,p)=>n+Array.from(p.text.normalize('NFC')).length,0);
+ const speed=Number.isFinite(charsPerMinute)?Math.max(60,Math.min(360,charsPerMinute)):180;
+ const reading=Number.isFinite(readSeconds)?Math.max(0,readSeconds):8;
+ return {segments:parts.length,chars,minutes:Math.ceil(chars/speed+parts.length*reading/60)};
+}
 export function cueState(part:Part,raw:string){
  const n=visibleCount(part,raw),g=part.chart,complete=n===part.visual.length;
  const ef=new Set<string>(g?[...g.known,...(complete?g.active:[])]:[]);
