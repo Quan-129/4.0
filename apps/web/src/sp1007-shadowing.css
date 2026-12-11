@@ -22,3 +22,16 @@
 .shadow-current-stack .shadow-stack>.shadow-step.active:not(.done){background:#a78bfa35;color:inherit}
 .shadow-current-stack .shadow-stack>.shadow-step:disabled{opacity:.45;cursor:default}
 @media(max-width:700px){.shadow-current-stack .shadow-stack>.shadow-step{min-height:44px}}
+
+.shadow-visual.has-axis{grid-template-columns:minmax(0,1fr)}
+.shadow-axis{border:1px solid #8b5cf655;border-radius:9px;padding:16px 12px 12px;display:grid;gap:12px;min-width:0}
+.shadow-axis-line{position:relative;height:34px;margin:0 13px;border-top:2px solid #a78bfa;margin-top:6px}
+.shadow-axis-arrow{position:absolute;right:-9px;top:-15px;color:#a78bfa;font-size:24px}
+.shadow-axis-mark{position:absolute;top:-7px;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;white-space:nowrap;font-size:12px}
+.shadow-axis-mark i{height:12px;width:2px;background:#a78bfa}
+.shadow-axis-bands{display:grid;gap:5px;margin:0 13px}
+.shadow-axis-band-row{position:relative;height:34px}
+.shadow-axis-band-row>span{position:absolute;top:0;display:grid;gap:2px;text-align:center;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.shadow-axis-band-row i{height:5px;background:#a78bfa;border-radius:3px}
+.shadow-axis-band-row:nth-child(even) i{background:#38bdf8}
+.shadow-axis>small{font-size:11px;line-height:1.4;opacity:.82}
