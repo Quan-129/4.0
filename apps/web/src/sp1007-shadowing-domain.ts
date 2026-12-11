@@ -54,3 +54,10 @@ export function clusterState(events:ShadowEvent[],id:number){const entries=event
 export const shadowDay=(n:number)=>n>=111&&n<=121&&Number.isInteger(n);
 export const norm=(s:string)=>s.normalize('NFC').toLocaleLowerCase('vi');
 export const matches=(a:string,b:string)=>norm(a)===norm(b);
+
+/** Count actual completed ordinals, not whole clusters. Self-reported clusters count as complete. */
+export function segmentProgress(list:Cluster[],state:(id:number)=>ReturnType<typeof clusterState>){
+ const segments=list.flatMap(c=>{const v=state(c.id);return c.parts.map((_,index)=>({clusterId:c.id,index,done:v.selfReported||v.done.has(index)}));});
+ const total=segments.length,done=segments.filter(x=>x.done).length;
+ return {segments,total,done,percent:total?Math.floor(done/total*100):0};
+}
