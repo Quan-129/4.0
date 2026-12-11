@@ -49,3 +49,12 @@ test('out-of-order save status cannot claim the latest keystroke is durable',()=
  apply({saveId:1,status:'Đã đồng bộ'});assert.equal(elements.saveStatus.textContent,'Đã lưu cục bộ');
  apply({saveId:1,status:'Không lưu được',failed:true});assert.equal(elements.saveStatus.textContent,'Không lưu được');
 });
+
+test('Notepad font colors are optional, safe hex values and count as a saved note change',()=>{
+ const note={id:'n1',name:'Note',paper:'blank',nodes:[],links:[],editorMode:'text',plainText:'Ghi chú'};
+ const payload={folders:[],notes:[note],active:'n1'};
+ assert.ok(validNotes(payload));for(const plainColor of ['#f5f5f7','#38bdf8','#A78BFA','#000000'])assert.ok(validNotes({...payload,notes:[{...note,plainColor}]}));
+ for(const plainColor of ['red','#fff','#ffffff00','var(--x)','url(https://example.com)',null,4,{}])assert.equal(validNotes({...payload,notes:[{...note,plainColor}]}),false);
+ const colored={...payload,notes:[{...note,plainColor:'#a78bfa'}]};assert.equal(sameNotes(payload,colored),false);assert.equal(sameNotes(colored,{...colored,notes:[{...colored.notes[0],plainColor:'#38bdf8'}]}),false);
+ assert.ok(validNotes({...colored,notes:[{...colored.notes[0],editorMode:'canvas'}]}));
+});
