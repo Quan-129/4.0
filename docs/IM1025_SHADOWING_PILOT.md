@@ -17,3 +17,8 @@
 - Bài 2 hiển thị đúng ô bảy trường AON, mới hiện ES/EF; phần SL/LS/LF thuộc 11.2. Gantt biến thể không hiện I/J trước bước.
 - Ma trận kiểm độ phủ riêng pilot: docs/im1025-shadowing-coverage-pilot.csv. Các hàng partial/deferred/unreviewed không được tính hoàn thành. Các nguồn tiếp theo chưa được rà từng câu/slide. Tổng số đoạn sau bổ sung phải tính từ domain; chưa đo tốc độ gõ 30 phút.
 - RLS/Chromium/211 test tại commit c4d93b9 đã PASS; commit mới cần chạy lại. Chưa merge, chưa migration production.
+
+## Cloud account verification
+- Dedicated CI job im1025-cloud-local uses Supabase CLI 2.75.0 in a throwaway directory, installs only the pilot migration and synthetic catalog, checks the URL is loopback before building. No paid staging instance or production database is touched.
+- Test actual Auth, real PostgREST and RLS, two browser contexts for one account, another account, cloud cold offline and retry, two tabs. No production user data or credentials. Login/outbox tests use only synthetic users.
+- This is not a full production migration regression or real physical phone test; logout with pending changes still needs separate validation. Do not merge until job and source gate pass.

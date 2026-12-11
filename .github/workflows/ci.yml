@@ -72,3 +72,53 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: psql 'postgresql://postgres:test-only@127.0.0.1:5432/pilot_test' -f tests/im1025-rls.sql
+
+  im1025-cloud-local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start disposable Supabase, never link remote
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/im1025-local"
+          cd "$RUNNER_TEMP/im1025-local"
+          supabase --version
+          supabase init --help
+          supabase init
+          mkdir -p supabase/migrations
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261211170000_im1025_shadowing_events.sql" supabase/migrations/
+          cp "$GITHUB_WORKSPACE/tests/im1025-cloud-fixture.sql" supabase/migrations/20261211170001_fixture.sql
+          supabase start --help
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,mailpit,supavisor
+          supabase status --help
+          supabase status -o env > "$RUNNER_TEMP/im1025-local.env"
+      - name: Cloud UI with two accounts and two devices
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/im1025-local.env"
+          case "$API_URL" in http://127.0.0.1:*|http://localhost:*) ;; *) echo 'Refusing nonlocal endpoint'; exit 1 ;; esac
+          export VITE_SUPABASE_URL="$API_URL"
+          export VITE_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY"
+          export TEST_SERVICE_KEY="$SERVICE_ROLE_KEY"
+          npm run build:cloud
+          node tests/im1025-cloud-browser.mjs
+      - name: Stop disposable Supabase
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "$RUNNER_TEMP/im1025-local/supabase" ]; then
+            cd "$RUNNER_TEMP/im1025-local"
+            supabase stop --no-backup
+          fi
