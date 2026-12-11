@@ -920,7 +920,7 @@ export const clusters:Cluster[]=[
     "parts": [
       {
         "title": "31/12/1920–3/2/1930",
-        "text": "Từ 31/12/1920 đến 3/2/1930, Người hình thành những nội dung cơ bản tư tưởng về cách mạng Việt Nam; truyền bá chủ nghĩa Mác - Lênin, sáng lập Hội Việt Nam Cách mạng Thanh niên, chuẩn bị về lý luận, chính trị, tổ chức.",
+        "text": "Từ 31/12/1920 đến 3/2/1930, Người hình thành những nội dung cơ bản tư tưởng về cách mạng Việt Nam; truyền bá chủ nghĩa Mác - Lênin, sáng lập Hội Việt Nam Cách mạng Thanh niên, chuẩn bị thành lập Đảng lấy Mác - Lênin làm cốt.",
         "visual": [
           [
             "Lý luận",
@@ -967,7 +967,7 @@ export const clusters:Cluster[]=[
       },
       {
         "title": "Nội dung và ý nghĩa",
-        "text": "Làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản; giương cao độc lập dân tộc và chủ nghĩa xã hội; liên minh công nông là lực lượng cách mạng. Đảng ra đời chấm dứt khủng hoảng đường lối và tổ chức lãnh đạo.",
+        "text": "Làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản; giương cao độc lập dân tộc và chủ nghĩa xã hội; liên minh công nông là lực lượng cách mạng; cách mạng Việt Nam là bộ phận cách mạng thế giới. Đảng ra đời chấm dứt khủng hoảng đường lối và tổ chức lãnh đạo.",
         "visual": [
           [
             "Mục tiêu",
