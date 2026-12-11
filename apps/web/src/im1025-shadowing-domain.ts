@@ -17,7 +17,7 @@ export function schedule(tasks:Task[]){
 export type Gantt={tasks:Task[],active:string[],known:string[],marker?:number,showLate?:boolean};
 export type Part={title:string,text:string,visual:string[][],cues:number[],source:string,chart?:Gantt,table?:undefined,math?:string};
 export type Cluster={id:number,day:number,title:string,parts:Part[]};
-function p(title:string,text:string,source:string,visual:string[][],chart?:Gantt,math?:string):Part{return {title,text,source,visual,cues:visual.map((_,i)=>Math.ceil(Array.from(text.normalize('NFC')).length*(i+1)/visual.length)),chart,math};}
+function p(title:string,text:string,source:string,visual:string[][],chart?:Gantt,math?:string):Part{return {title,text,source,visual,cues:visual.map((_,i)=>Array.from(text.normalize('NFC')).length),chart,math};}
 const ch4='Ch4 · slide 4-1–4-32; vở ghi Ngày 01–02';
 const source2='Mục 06 · panel Bài 2; slide 4-32';
 const q8='Mục 05 · Quiz 08, trang 1–5';
@@ -26,7 +26,7 @@ function forward(tasks:Task[],source:string){const {rows,duration}=schedule(task
  const expr=predecessor.length>1?'max('+predecessor.join(', ')+')':String(predecessor[0]??0);
  const es='ES('+r.id+') = '+expr+(predecessor.length>1?' = '+r.es:'');
  const ef='EF('+r.id+') = '+r.es+' + '+r.t+' = '+r.ef;
- return p('Tính công tác '+r.id,es+'; '+ef,source,[[r.before.length?'Chờ '+r.before.join(', '):'Không có công tác trước',es],['Kết thúc sớm',ef]],{tasks,active:[r.id],known:rows.slice(0,i).map(x=>x.id)},es+'; '+ef);
+ const part=p('Tính công tác '+r.id,es+'; '+ef,source,[[r.before.length?'Chờ '+r.before.join(', '):'Không có công tác trước',es],['Kết thúc sớm',ef]],{tasks,active:[r.id],known:rows.slice(0,i).map(x=>x.id)},es+'; '+ef);part.cues[0]=es.length;return part;
  });}
 function c(id:number,title:string,parts:Part[]):Cluster{return {id,day:111,title,parts};}
 export const clusters:Cluster[]=[
@@ -45,6 +45,7 @@ export const clusters:Cluster[]=[
  ]),
  c(11103,'Tổ chức và kiểm soát',[
  p('Tổ chức','Xác định nhân sự, phân công trách nhiệm và quyền lực, thiết lập phối hợp và dòng thông tin.',ch4,[['Tổ chức','Nhân sự → trách nhiệm → phối hợp']]),
+ p('Ma trận trách nhiệm','R thực hiện, A chịu trách nhiệm giải trình, C được tham vấn, I được thông báo. R không nhất thiết là A.',ch4,[['R / A','Thực hiện / giải trình'],['C / I','Tham vấn / thông báo']]),
  p('Nguồn lực','Từ WBS xác định nguồn lực từng công việc, dự toán chi phí, tổng hợp ngân sách và kế hoạch dòng tiền.',ch4,[['WBS','Nguồn lực → dự toán'],['Tài chính','Ngân sách + dòng tiền']]),
  p('Tiến độ và kiểm soát','Lập tiến độ xác định thời gian và trình tự. Kế hoạch kiểm soát quy định mốc đánh giá, người kiểm soát và tiêu chuẩn.',ch4,[['Tiến độ','Khi nào thực hiện'],['Kiểm soát','Đo lường và so sánh']]),
  p('Tiêu chuẩn','Content: đủ nội dung; Understandability: dễ hiểu; Changeability: có thể thay đổi; Usability: có thể sử dụng.',ch4,[['Content / Understandability','Đủ, rõ'],['Changeability / Usability','Điều chỉnh, sử dụng được']])
@@ -75,7 +76,7 @@ export const clusters:Cluster[]=[
 export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
 /** Reveal only after each authored semantic clause has been typed correctly. */
 export function prefixLength(raw:string,target:string){const a=Array.from(norm(raw)),b=Array.from(norm(target));let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i;}
-export const visibleCount=(part:Part,raw:string)=>part.cues.filter(c=>prefixLength(raw,part.text)>=c).length;
+export const visibleCount=(part:Part,raw:string)=>{if(part.math){const a=Array.from(raw.normalize('NFC')),b=Array.from(part.text.normalize('NFC'));let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return part.cues.filter(c=>i>=c).length;}return part.cues.filter(c=>prefixLength(raw,part.text)>=c).length;};
 export type EventKind='segment'|'star'|'self_report'|'segment_star'|'review_segment';
 export type ShadowEvent={user_id:string,event_id:string,cluster_id:number,kind:EventKind,value:number,created_at?:string,studied_at?:string};
 export function clusterState(events:ShadowEvent[],id:number){const entries=events.filter(e=>e.cluster_id===id);const selfReported=entries.some(e=>e.kind==='self_report');const done=new Set(entries.filter(e=>e.kind==='segment').map(e=>e.value));const star=entries.filter(e=>e.kind==='star').at(-1)?.value===1;const c=clusters.find(x=>x.id===id);return {selfReported,done,star,completed:selfReported||!!c&&c.parts.every((_,i)=>done.has(i))};}
