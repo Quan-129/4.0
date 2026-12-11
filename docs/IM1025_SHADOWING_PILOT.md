@@ -7,3 +7,6 @@
 - Run npm run typecheck, npm test (private fixtures may be unavailable), CI build and browser checks. Do not merge until pilot validated.
 - Independent Python check: Bài 2 (22, SL B/D/E 3/1/6); Quiz 08 (21, all numeric answers); D=9 variant (22). PASS by longest predecessor/successor path calculation. Git clone blocked by environment DNS; CI must establish actual integration build.
 - Chromium test added: IME, star, partial draft, offline cold reopen, SVG progression, 320/390/1280 and old routes. Actual result pending.
+
+- Previous Chromium run 48831407524 failed at test line 40 because the Locator was bound to the closed page after offline reopen. Rebind the Locator to new page; rerun all gates. No UI failure demonstrated by that error.
+- Add entry link from existing day 11 without changing its content or state. Review one overdue interval at a time, so a single replay does not mark every missed interval. Add disposable PostgreSQL 17 RLS test with synthetic auth.uid() and accounts (not live Supabase or end-to-end API).

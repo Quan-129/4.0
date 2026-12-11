@@ -52,3 +52,23 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx vite build --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs
       - run: node tests/im1025-browser.mjs
+
+  im1025-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: pilot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql 'postgresql://postgres:test-only@127.0.0.1:5432/pilot_test' -f tests/im1025-rls.sql

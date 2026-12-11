@@ -6,7 +6,7 @@ import IM1025Exam from './IM1025Exam';
 import IM1025TheoryDemo from './IM1025TheoryDemo';
 import './im1025-day11.css';
 export default function IM1025Day11({store,exit,navigate,days}:{store:Day11Store,exit:()=>void,navigate:(route:string)=>void,days:number[]}){
- if(!store.ready||!store.data)return <section className="im11 panel"><h1>Ngày 11 · Quản lý dự án</h1><p role={store.contentError?'alert':'status'}>{store.contentError||'Đang tải học liệu riêng…'}</p><button onClick={()=>void store.loadContent()}>Tải lại Ngày 11</button><button onClick={exit}>← Về môn học</button></section>;
+ if(!store.ready||!store.data)return <section className="im11 panel"><h1>Ngày 11 · Quản lý dự án</h1><button className="quiet" onClick={()=>navigate('/course/IM1025/111')}>Luyện gõ · 11.1 →</button><p role={store.contentError?'alert':'status'}>{store.contentError||'Đang tải học liệu riêng…'}</p><button onClick={()=>void store.loadContent()}>Tải lại Ngày 11</button><button onClick={exit}>← Về môn học</button></section>;
  return <Day11Study key={store.data.version} store={store} data={store.data} exit={exit} navigate={navigate} days={days}/>;
 }
 function Day11Study({store,data,exit,navigate,days}:{store:Day11Store,data:Data,exit:()=>void,navigate:(route:string)=>void,days:number[]}){

@@ -15,7 +15,7 @@ try{
  let page=await context.newPage();
  const go=async day=>{await page.goto(url+'/#/course/IM1025/'+day);await page.locator('.im1025-shadowing').waitFor();};
  await go(111);await page.getByRole('heading',{name:'Bản chất',exact:true}).waitFor();
- const input=page.locator('.im1025-shadowing textarea');
+ let input=page.locator('.im1025-shadowing textarea');
  const target=async()=> (await input.getAttribute('aria-label')).replace('Gõ lại: ','');
  await page.getByRole('button',{name:'Đánh dấu sao đoạn hiện tại'}).click();
  await page.waitForFunction(()=>document.querySelector('.shadow-star')?.getAttribute('aria-pressed')==='true');
@@ -31,7 +31,7 @@ try{
  await input.fill('Phân tích');await page.waitForTimeout(350);
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
- await page.close();await context.setOffline(true);page=await context.newPage();
+ await page.close();await context.setOffline(true);page=await context.newPage();input=page.locator('.im1025-shadowing textarea');
  await go(111);await page.getByRole('heading',{name:'Mục đích',exact:true}).waitFor();
  await page.waitForFunction(()=>document.querySelector('textarea')?.value==='Phân tích');
  assert.equal(await page.locator('progress').getAttribute('value'),'1');
