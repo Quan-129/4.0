@@ -121,8 +121,8 @@ export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
 /** Reveal only after each authored semantic clause has been typed correctly. */
 export function prefixLength(raw:string,target:string){const a=Array.from(norm(raw)),b=Array.from(norm(target));let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i;}
 export const visibleCount=(part:Part,raw:string)=>part.cues.filter(c=>prefixLength(raw,part.text)>=c).length;
-export type EventKind='segment'|'star'|'self_report'|'segment_star';
-export type ShadowEvent={user_id:string,event_id:string,cluster_id:number,kind:EventKind,value:number,created_at?:string};
+export type EventKind='segment'|'star'|'self_report'|'segment_star'|'review_segment';
+export type ShadowEvent={user_id:string,event_id:string,cluster_id:number,kind:EventKind,value:number,created_at?:string,studied_at?:string};
 export function clusterState(events:ShadowEvent[],id:number){const entries=events.filter(e=>e.cluster_id===id);const selfReported=entries.some(e=>e.kind==='self_report');const done=new Set(entries.filter(e=>e.kind==='segment').map(e=>e.value));const star=entries.filter(e=>e.kind==='star').at(-1)?.value===1;const c=clusters.find(x=>x.id===id);return {selfReported,done,star,completed:selfReported||!!c&&c.parts.every((_,i)=>done.has(i))};}
 export const shadowDay=(n:number)=>n>=111&&n<=121&&Number.isInteger(n);
 export const norm=(s:string)=>s.normalize('NFC').toLocaleLowerCase('vi');
@@ -149,4 +149,24 @@ export const shadowItemKey=(item:ShadowItem)=>item.cluster.id+':'+item.index;
 export function adjacentShadowItem(items:ShadowItem[],item:ShadowItem,delta:-1|1){const i=items.findIndex(x=>shadowItemKey(x)===shadowItemKey(item));return i<0?undefined:items[i+delta];}
 export function chooseShadowItem(items:ShadowItem[],selectedKey:string|null,state:(id:number)=>ReturnType<typeof clusterState>){
  return (selectedKey===null?undefined:items.find(x=>shadowItemKey(x)===selectedKey))??items.find(x=>{const v=state(x.cluster.id);return !v.completed&&!v.done.has(x.index);});
+}
+
+export const reviewIntervals=[1,3,7] as const;
+export type ReviewInterval=typeof reviewIntervals[number];
+export type DueReview={cluster:Cluster,index:number,interval:ReviewInterval,dueDate:string};
+export const reviewValue=(index:number,interval:ReviewInterval)=>index*10+interval;
+// Date boundary is UTC+07:00 (course calendar), not server receipt time.
+function dayNumber(iso:string){const t=Date.parse(iso);return Number.isFinite(t)?Math.floor((t+7*3600000)/86400000):null;}
+export function dueReviews(events:ShadowEvent[],now=new Date().toISOString()){
+ const today=dayNumber(now);if(today===null)return [];
+ const result:DueReview[]=[];
+ for(const cluster of clusters)for(let index=0;index<cluster.parts.length;index++){
+  const starts=events.filter(e=>e.cluster_id===cluster.id&&e.kind==='segment'&&e.value===index).map(e=>dayNumber(e.studied_at??e.created_at??'')).filter((n):n is number=>n!==null);
+  if(!starts.length)continue;const first=Math.min(...starts);
+  for(const interval of reviewIntervals){
+   if(first+interval>today||events.some(e=>e.cluster_id===cluster.id&&e.kind==='review_segment'&&e.value===reviewValue(index,interval)))continue;
+   result.push({cluster,index,interval,dueDate:new Date((first+interval)*86400000).toISOString().slice(0,10)});
+  }
+ }
+ return result.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.cluster.id-b.cluster.id||a.index-b.index);
 }
