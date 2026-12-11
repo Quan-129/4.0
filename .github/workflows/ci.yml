@@ -17,7 +17,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       # Real-source tests require the private local-content bundle; do not upload it to CI.
-      - run: node --experimental-strip-types --test tests/sync.test.ts tests/progress.test.ts tests/compat.test.ts tests/quiz-recovery.test.ts tests/quiz-retry.test.ts tests/gacha.test.ts tests/hunt.test.ts tests/target-game.test.ts tests/music.test.ts tests/n2-live-telex.test.ts tests/knowledge-recap.test.ts tests/knowledge-tour.test.ts tests/day-track.test.ts tests/note-domain.test.ts tests/im1025-day11.test.ts
+      - run: node --experimental-strip-types --test tests/sync.test.ts tests/progress.test.ts tests/compat.test.ts tests/quiz-recovery.test.ts tests/quiz-retry.test.ts tests/gacha.test.ts tests/hunt.test.ts tests/target-game.test.ts tests/music.test.ts tests/n2-live-telex.test.ts tests/knowledge-recap.test.ts tests/knowledge-tour.test.ts tests/day-track.test.ts tests/note-domain.test.ts tests/im1025-day11.test.ts tests/calculator.test.ts
       - run: npm run build
       - run: node --test tests/shell-build.test.mjs
       - uses: actions/upload-artifact@v4
