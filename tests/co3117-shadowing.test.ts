@@ -27,3 +27,12 @@ test('Day 12.1 keeps stable day 11 IDs, eight skills and 8 practice prompts',()=
  assert.equal(clusterState([e],1).done.size,0);assert.equal(clusterState([e],120101).done.size,1);assert.deepEqual(dueReviews([e],'2026-12-13T00:00:00Z').map(d=>d.cluster.id),[120101]);
 });
 test('V3 worked numerical values',()=>{near(16/24,2/3);near(.18/(.18+.14),.5625);near(.3*.9*.2,.054);near(.3*.9+.7*.2,.41);near(.4*.7+.6*.1,.34);assert.deepEqual(sampleStats([2,4,6]),{mean:4,variance:4});near(score(.6,[.7,.3]),.126);near(score(.4,[.2,.8]),.064);near(posterior([.2,.06])![0],10/13);near(score(.4,[.75,.5]),.15);near(score(.6,[.1,.25]),.015);near(posterior([.15,.015])![0],10/11);});
+
+test('A4 ten worked references follow chapter order and separate concise copy',async()=>{
+ const {a4Topics,a4Copy}=await import('../apps/web/src/co3117-a4-examples.ts');
+ assert.equal(a4Topics.length,10);assert.deepEqual(a4Topics.map(t=>t.chapter),[6,6,7,7,8,8,9,9,10,10]);
+ for(const [i,t] of a4Topics.entries()){assert.equal(t.id,i+1);assert.ok(t.examples[0].title.includes('TH-'+String(i+1).padStart(2,'0')));assert.ok(t.examples[0].steps.length>=3);assert.ok(a4Copy(t,true).includes(t.examples[0].result));assert.ok(!a4Copy(t,false).includes(t.examples[0].question));}
+ near((.3*.7+.32*.4)*.5+(.3*.3+.32*.6)*.2,.2254);
+ near(.5+.2*(.6+1.5),.92);near((3/4)**4,81/256);near(.8/1.6,.5);near(Math.exp(1)/(Math.exp(1)+Math.exp(-1)),.8807970779778823);
+ near(Math.exp(2)/(1+Math.exp(1)+Math.exp(-1)+Math.exp(2)),.6439142598879724);
+});
