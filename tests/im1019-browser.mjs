@@ -43,6 +43,20 @@ try{
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);}
  await context.setOffline(false);
  for(const code of ['SP1007','SP1037','CO3117']){await page.goto(url+'/#/course/'+code+'/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('.im1019-shadowing').count(),0);}
+ // Shared compact navigation on the four other shadowing modules.
+ for(const code of ['SP1007','SP1037','IM1019','IM1025']){
+  await page.goto(url+'/#/course/'+code+'/111');
+  const header=page.locator('.compact-study-header');
+  await header.waitFor();
+  for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:844});
+   assert.ok(await header.evaluate((el,limit)=>el.getBoundingClientRect().height<=limit,width>700?110:180),'compact '+code+' '+width);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+code+' '+width);
+   const rail=page.locator('.compact-cluster-rail');
+   if(await rail.count())assert.ok(await rail.evaluate(el=>new Set([...el.children].map(x=>Math.round(x.getBoundingClientRect().top))).size<=1),'one row '+code+' '+width);
+  }
+ }
+
  // CO3117 Day 12: compact rail and navigation, desktop/mobile.
  await page.goto(url+'/#/course/CO3117/131');
  const rail=page.locator('.co3117-cluster-rail');

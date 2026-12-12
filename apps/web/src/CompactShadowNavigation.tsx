@@ -1,0 +1,21 @@
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import './compact-shadowing.css';
+type Progress={done:number,total:number,percent:number};
+export function CompactShadowHeader({title,exit,picker,status,sync,ready,progress,progressLabel='Tiến độ theo đoạn',detail,actions,extra}:{title:string,exit:()=>void,picker:ReactNode,status:string,sync:()=>void,ready:boolean,progress?:Progress,progressLabel?:string,detail?:string,actions?:ReactNode,extra?:ReactNode}){
+ const synced=status==='Đã đồng bộ', short=synced?'Đã đồng bộ':status.startsWith('Không lưu')?'Lỗi lưu':status.includes('chờ')?'Chờ đồng bộ':status==='Lưu trên thiết bị'||status==='Đã lưu trên thiết bị'?'Trên máy':!ready?'Đang mở':status.startsWith('Đang')?'Đang đồng bộ':status.toLowerCase().includes('offline')?'Offline':'Chưa đồng bộ';
+ return <header className="compact-study-header">
+ <div className="compact-study-heading"><button type="button" className="quiet compact-study-back" onClick={exit} aria-label="Quay lại">←</button><h1 title={title}>{title}</h1><div className="compact-study-picker">{picker}</div></div>
+ <div className="compact-study-status"><div className="compact-study-progress">{progress&&progress.total>0?<><span title={detail}><b>{progress.done}/{progress.total}</b> đoạn <span className="compact-study-percent">· {progress.percent}%</span></span><progress aria-label={progressLabel} max={progress.total} value={progress.done}/></>:<small>{detail||'Chưa phát hành'}</small>}</div>
+ <div className="compact-study-actions">{actions}<button type="button" className={'compact-study-action compact-study-sync'+(synced?' synced':'')} onClick={sync} title={status+' · Bấm để đồng bộ'} aria-label={'Đồng bộ · '+status}><span aria-hidden="true">{synced?'✓':'↻'}</span><span role="status" title={status}>{short}<span className="compact-study-sr"> · {status}</span></span></button>{extra}</div></div>
+ </header>;
+}
+type RailEntry={id:string|number,label:string,title:string,done:number,total:number,stars?:number,active:boolean,segments:('done'|'active'|'')[],onClick:()=>void};
+export function CompactClusterRail({entries,disabled=false}:{entries:RailEntry[],disabled?:boolean}){
+ const rail=useRef<HTMLDivElement>(null),[edges,setEdges]=useState({left:false,right:false});const active=entries.find(e=>e.active)?.id;
+ function update(){const el=rail.current;if(!el)return;const left=el.scrollLeft>2,right=el.scrollLeft+el.clientWidth<el.scrollWidth-2;setEdges(old=>old.left===left&&old.right===right?old:{left,right});}
+ useEffect(()=>{const el=rail.current;if(!el)return;update();if(typeof ResizeObserver==='undefined')return;const ro=new ResizeObserver(update);ro.observe(el);return()=>ro.disconnect();},[entries.length]);
+ useEffect(()=>{const el=rail.current,node=el?.querySelector<HTMLElement>('.shadow-tab.active');if(!el||!node)return;const a=node.getBoundingClientRect(),b=el.getBoundingClientRect();if(a.left<b.left||a.right>b.right)el.scrollTo({left:el.scrollLeft+a.left-b.left-(el.clientWidth-a.width)/2,behavior:'auto'});update();},[active,entries.length]);
+ function move(d:number){const el=rail.current;if(el)el.scrollBy({left:d*Math.max(160,el.clientWidth*.7),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+ if(!entries.length)return null;
+ return <div className="compact-cluster-nav"><button type="button" className="quiet compact-cluster-arrow" aria-label="Cuộn cụm sang trái" disabled={!edges.left} onClick={()=>move(-1)}>‹</button><div ref={rail} className="shadow-tabs compact-cluster-rail" role="group" aria-label="Chọn cụm học, cuộn ngang" onScroll={update}>{entries.map(e=><div className={'shadow-tab'+(e.active?' active':'')} key={e.id}><button type="button" title={e.title} aria-current={e.active?'true':undefined} disabled={disabled} onClick={e.onClick}><small>{e.label} · {e.done}/{e.total}{e.stars? <span className="shadow-star-count"> · ★ {e.stars}</span>:null}</small><strong>{e.title}</strong><span className="shadow-stack" aria-hidden="true">{e.segments.map((s,i)=><i key={i} className={s}/>)}</span></button></div>)}</div><button type="button" className="quiet compact-cluster-arrow" aria-label="Cuộn cụm sang phải" disabled={!edges.right} onClick={()=>move(1)}>›</button></div>;
+}
