@@ -6,7 +6,7 @@ export function CompactShadowHeader({title,exit,picker,status,sync,ready,progres
  return <header className="compact-study-header">
  <div className="compact-study-heading"><button type="button" className="quiet compact-study-back" onClick={exit} aria-label="Quay lại">←</button><h1 title={title}>{title}</h1><div className="compact-study-picker">{picker}</div></div>
  <div className="compact-study-status"><div className="compact-study-progress">{progress&&progress.total>0?<><span title={detail}><b>{progress.done}/{progress.total}</b> đoạn <span className="compact-study-percent">· {progress.percent}%</span></span><progress aria-label={progressLabel} max={progress.total} value={progress.done}/></>:<small>{detail||'Chưa phát hành'}</small>}</div>
- <div className="compact-study-actions">{actions}<button type="button" className={'compact-study-action compact-study-sync'+(synced?' synced':'')} onClick={sync} title={status+' · Bấm để đồng bộ'} aria-label={'Đồng bộ · '+status}><span aria-hidden="true">{synced?'✓':'↻'}</span><span role="status" title={status}>{short}<span className="compact-study-sr"> · {status}</span></span></button>{extra}</div></div>
+ <div className="compact-study-actions">{actions}<button type="button" className={'compact-study-action compact-study-sync'+(synced?' synced':'')} onClick={sync} title={status+' · Bấm để đồng bộ'} aria-label="Đồng bộ"><span aria-hidden="true">{synced?'✓':'↻'}</span><span role="status" title={status}>{short}<span className="compact-study-sr"> · {status}</span></span></button>{extra}</div></div>
  </header>;
 }
 type RailEntry={id:string|number,label:string,title:string,done:number,total:number,stars?:number,active:boolean,segments:('done'|'active'|'')[],onClick:()=>void};
