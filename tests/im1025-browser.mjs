@@ -15,6 +15,8 @@ try{
  let page=await context.newPage();
  const go=async day=>{await page.goto(url+'/#/course/IM1025/'+day);await page.locator('.im1025-shadowing').waitFor();};
  await go(111);await page.getByRole('heading',{name:'Bản chất',exact:true}).waitFor();
+ await page.getByText('Hành động → kết quả',{exact:true}).waitFor();
+ assert.equal(await page.locator('.im1025-theory-visual .locked').count(),0);
  let input=page.locator('.im1025-shadowing textarea');
  const target=async()=> (await input.getAttribute('aria-label')).replace('Gõ lại: ','');
  await page.getByRole('button',{name:'Đánh dấu sao đoạn hiện tại'}).click();
@@ -37,9 +39,26 @@ try{
  assert.equal(await page.locator('progress').getAttribute('value'),'1');
  await page.getByRole('button',{name:/Cụm 11105/}).click();
  await page.getByRole('heading',{name:'Dữ kiện',exact:true}).waitFor();
+ await page.getByText('Đọc kỹ bảng trước khi gõ.',{exact:true}).waitFor();
+ assert.equal(await page.locator('.im1025-exercise-visual table tbody tr').count(),7);
+ assert.equal(await page.locator('svg[aria-label="Gantt lịch bắt đầu sớm, đơn vị tuần"] rect').count(),0);
  await input.fill(await target());
+ await page.getByRole('button',{name:'Đọc xong · Tiếp tục →'}).click();
  await page.getByRole('heading',{name:'Tính công tác A',exact:true}).waitFor();
- await input.fill(await target());
+ const a=await target();
+ await input.fill(a.split(';')[0]);
+ assert.equal(await page.locator('svg[aria-label="Gantt lịch bắt đầu sớm, đơn vị tuần"] rect').count(),0);
+ assert.equal(await page.locator('.im1025-exercise-visual table tbody tr').first().locator('td').nth(3).textContent(),'0');
+ assert.equal(await page.locator('.im1025-exercise-visual table tbody tr').first().locator('td').nth(4).textContent(),'·');
+ await input.fill(a);
+ const continueButton=page.getByRole('button',{name:'Đọc xong · Tiếp tục →'});
+ await continueButton.waitFor();
+ await page.waitForTimeout(900);
+ assert.equal(await page.getByRole('heading',{name:'Tính công tác A',exact:true}).count(),1);
+ assert.equal(await input.inputValue(),a);
+ assert.equal(await page.locator('svg[aria-label="Gantt lịch bắt đầu sớm, đơn vị tuần"] rect').count(),1);
+ assert.equal(await page.locator('.im1025-exercise-visual table tbody tr').first().locator('td').nth(4).textContent(),'5');
+ await continueButton.click();
  await page.getByRole('heading',{name:'Tính công tác B',exact:true}).waitFor();
  assert.equal(await page.locator('svg[aria-label="Gantt lịch bắt đầu sớm, đơn vị tuần"] rect').count(),1);
  await page.getByRole('img',{name:'AON bảy trường theo mẫu Bài 2, lượt tính xuôi'}).waitFor();
@@ -51,6 +70,6 @@ try{
  await go(112);await page.getByText('Nội dung ngày này chưa được phát hành.').waitFor();
  await context.setOffline(false);
  for(const code of ['SP1007','SP1037','CO3117']){await page.goto(url+'/#/course/'+code+'/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('.im1025-shadowing').count(),0);}
- console.log('PASS: actual Chromium, NFC/IME, segment star replay, draft, cold offline reopen, Gantt progression, placeholder, viewport, regression routes.');
+ console.log('PASS: theory readable before typing; exercise data before typing; ES then EF; completed exercise retained until Continue; actual Chromium, IME, star replay, cold offline, viewport and regression routes.');
  await context.close();
 }finally{await browser?.close();server.kill();}
