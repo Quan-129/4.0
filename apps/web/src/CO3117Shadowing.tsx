@@ -5,6 +5,7 @@ import {newUuid,timeoutSignal} from './compat';
 import {clusters,days,clustersForDay,clusterState,segmentProgress,segmentStarValue,starredSegments,starredItems,shadowItemKey,adjacentShadowItem,chooseShadowItem,matches,norm,type ShadowEvent,type EventKind,type Cluster} from './co3117-shadowing-domain';
 import DayPicker from './DayPicker';
 import {MathText} from './StudyMath';
+import {a4Topics,a4Copy} from './co3117-a4-examples';
 import {visibleCount,dueReviews,reviewValue,exerciseDays,coDayLabel,a4Sections,type Part} from './co3117-shadowing-domain';
 import './co3117-shadowing.css';
 import './sp1007-shadowing.css';
@@ -31,7 +32,7 @@ export function useShadowing(account:string){
  const partStars=(c:Cluster)=>starredSegments(events,c);return {ready,status,state,add,sync,flush,partStars,due:dueReviews(events),stars:starredItems(clusters,partStars).length,legacyStars:clusters.filter(c=>state(c.id).star),done:clusters.filter(c=>state(c.id).completed).length};
 }
 export type ShadowStore=ReturnType<typeof useShadowing>;
-export function shadowPickerDays(code:string,base:{dayNo:number,label?:string,done:boolean,answered:number,correct:number,total:number}[],store:ShadowStore){if(code!=='CO3117')return base;const entry=(n:number,title:string)=>{const list=clustersForDay(n),p=segmentProgress(list,store.state);return {dayNo:n,label:coDayLabel(n),detail:list.length?title+' · '+p.done+'/'+p.total+' đoạn · '+p.percent+'%':title+' · Chưa phát hành',done:list.length>0&&p.done===p.total,answered:0,correct:0,total:0};};return [...base,...days.map((title,i)=>{const list=clustersForDay(111+i),done=list.filter(c=>store.state(c.id).completed).length,p=segmentProgress(list,store.state);return {dayNo:111+i,label:'Ngày 11.'+(i+1),detail:list.length?title+' · '+p.done+'/'+p.total+' đoạn · '+p.percent+'%':title+' · Chưa phát hành',done:list.length>0&&done===list.length,answered:0,correct:0,total:0};}),{dayNo:121,label:'★ Đoạn đã đánh dấu sao',detail:starredItems(clusters.filter(c=>c.day<131),store.partStars).length+' đoạn',done:false,answered:0,correct:0,total:0},...exerciseDays.map((title,i)=>entry(131+i,title)),{dayNo:141,label:'★ Đoạn sao Ngày 12',detail:starredItems(clusters.filter(c=>c.day>=131),store.partStars).length+' đoạn',done:false,answered:0,correct:0,total:0},{dayNo:142,label:'Vở A4 mang thi',detail:'1/10 dạng đã biên soạn',done:false,answered:0,correct:0,total:0}];}
+export function shadowPickerDays(code:string,base:{dayNo:number,label?:string,done:boolean,answered:number,correct:number,total:number}[],store:ShadowStore){if(code!=='CO3117')return base;const entry=(n:number,title:string)=>{const list=clustersForDay(n),p=segmentProgress(list,store.state);return {dayNo:n,label:coDayLabel(n),detail:list.length?title+' · '+p.done+'/'+p.total+' đoạn · '+p.percent+'%':title+' · Chưa phát hành',done:list.length>0&&p.done===p.total,answered:0,correct:0,total:0};};return [...base,...days.map((title,i)=>{const list=clustersForDay(111+i),done=list.filter(c=>store.state(c.id).completed).length,p=segmentProgress(list,store.state);return {dayNo:111+i,label:'Ngày 11.'+(i+1),detail:list.length?title+' · '+p.done+'/'+p.total+' đoạn · '+p.percent+'%':title+' · Chưa phát hành',done:list.length>0&&done===list.length,answered:0,correct:0,total:0};}),{dayNo:121,label:'★ Đoạn đã đánh dấu sao',detail:starredItems(clusters.filter(c=>c.day<131),store.partStars).length+' đoạn',done:false,answered:0,correct:0,total:0},...exerciseDays.map((title,i)=>entry(131+i,title)),{dayNo:141,label:'★ Đoạn sao Ngày 12',detail:starredItems(clusters.filter(c=>c.day>=131),store.partStars).length+' đoạn',done:false,answered:0,correct:0,total:0},{dayNo:142,label:'Vở A4 mang thi',detail:'10/10 dạng · có ví dụ',done:false,answered:0,correct:0,total:0}];}
 type Item={cluster:Cluster,index:number};
 export default function CO3117Shadowing({day,store,navigate,exit,baseDays}:{day:number,store:ShadowStore,navigate:(n:number)=>void,exit:()=>void,baseDays:number[]}){
  const [replay,setReplay]=useState<Item[]|null>(null),[cursor,setCursor]=useState(0),[selectedKey,setSelectedKey]=useState<string|null>(null),[reviewed,setReviewed]=useState<Set<string>>(()=>new Set()),[raw,setRaw]=useState(''),[error,setError]=useState(''),[saving,setSaving]=useState(false),[reviewMode,setReviewMode]=useState(false),[practiceOpen,setPracticeOpen]=useState(false);
@@ -60,11 +61,11 @@ export default function CO3117Shadowing({day,store,navigate,exit,baseDays}:{day:
  <div className="co3117-heading-row">
  <button type="button" className="quiet co3117-back" onClick={exit} aria-label="Quay lại">←</button>
  <div className="co3117-heading-text"><h1 title={starred?dayLabel:day===142?'Vở A4 mang thi':dayLabel+' · '+(track12?exerciseDays[day-131]:days[day-111])}>{starred?dayLabel:day===142?'Vở A4 mang thi':(track12?exerciseDays[day-131]:days[day-111])}</h1></div>
- <div className="co3117-heading-actions"><DayPicker days={menu} value={day} onChange={navigate}/>{day===131&&<button type="button" className="co3117-mini-action co3117-a4-link" onClick={()=>navigate(142)} title="Mở bản chép A4" aria-label="Mở bản chép A4">A4 <span aria-hidden="true">↗</span></button>}</div>
+ <div className="co3117-heading-actions"><DayPicker days={menu} value={day} onChange={navigate}/>{day>=131&&day<=140&&<button type="button" className="co3117-mini-action co3117-a4-link" onClick={()=>{try{sessionStorage.setItem('co3117-a4-topic',String(day-130));}catch{}navigate(142);}} title="Mở bản chép A4" aria-label="Mở bản chép A4">A4 <span aria-hidden="true">↗</span></button>}</div>
  </div>
  <div className="co3117-status-row">
  <div className="co3117-day-progress">
- {available?<><span className="co3117-progress-label" title={doneCount+'/'+dayClusters.length+' cụm hoàn thành'}><b>{dayProgress.done}/{dayProgress.total}</b> đoạn <span className="co3117-progress-percent">· {dayProgress.percent}%</span></span><progress aria-label={'Tiến độ '+dayLabel+' theo đoạn'} max={Math.max(1,dayProgress.total)} value={dayProgress.done}/></>:<small>{day===142?'1/10 dạng':starred?allItems.length+' đoạn đã lưu':'Chưa phát hành'}</small>}
+ {available?<><span className="co3117-progress-label" title={doneCount+'/'+dayClusters.length+' cụm hoàn thành'}><b>{dayProgress.done}/{dayProgress.total}</b> đoạn <span className="co3117-progress-percent">· {dayProgress.percent}%</span></span><progress aria-label={'Tiến độ '+dayLabel+' theo đoạn'} max={Math.max(1,dayProgress.total)} value={dayProgress.done}/></>:<small>{day===142?'10/10 dạng':starred?allItems.length+' đoạn đã lưu':'Chưa phát hành'}</small>}
  </div>
  <div className="co3117-status-actions">
  {available&&store.ready&&!reviewMode&&<button type="button" className={'co3117-mini-action co3117-review-link'+(due.length?' due':'')} disabled={saving||!due.length} onClick={startDue} title={'Ôn cách quãng 1–3–7 ngày · '+due.length+' lượt đến hạn'} aria-label={due.length?'Ôn đến hạn · '+due.length+' lượt':'Ôn cách quãng · không có lượt đến hạn'}><span aria-hidden="true">◷</span> Ôn {due.length}</button>}
@@ -110,10 +111,22 @@ function Visual({part,raw}:{part:Part,raw:string}){
 }
 
 function A4Sheet(){
- const [copied,setCopied]=useState('');
- const content=a4Sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n');
- async function copy(){try{await navigator.clipboard.writeText(content);setCopied('Đã sao chép bản tổng hợp.');}catch{setCopied('Không thể sao chép tự động. Hãy bôi đen nội dung để sao chép.');}}
- return <div className="co3117-a4"><div className="shadow-meta"><strong>Dạng 01 · Naive Bayes và mạng Bayes</strong><button className="quiet" onClick={()=>void copy()}>Sao chép</button></div><p>Chép tay vào A4: chỉ lý thuyết, công thức, sườn giải và bẫy. Đây là phần 1 trong 10; chưa ghép đủ 4 mặt A4. Kiểm tra quy định giảng viên trước khi mang thi.</p>{a4Sections.map(s=><section key={s.title}><h3>{s.title}</h3>{s.lines.map(l=><p key={l}><MathText text={l}/></p>)}</section>)}<small role="status">{copied}</small></div>;
+ const [topicId,setTopicId]=useState(()=>{try{const n=Number(sessionStorage.getItem('co3117-a4-topic'));return n>=1&&n<=10?n:1;}catch{return 1;}});
+ const [worked,setWorked]=useState(true),[copied,setCopied]=useState('');
+ const topic=a4Topics.find(t=>t.id===topicId)??a4Topics[0];
+ function select(id:number){setTopicId(id);setCopied('');try{sessionStorage.setItem('co3117-a4-topic',String(id));}catch{}}
+ async function copy(all=false){try{await navigator.clipboard.writeText((all?a4Topics:[topic]).map(t=>a4Copy(t,worked)).join('\n\n'));setCopied('Đã sao chép '+(all?'10 dạng.':'dạng này.'));}catch{setCopied('Không thể sao chép tự động. Hãy bôi đen nội dung.');}}
+ return <div className="co3117-a4 co3117-a4-worked">
+ <div className="co3117-a4-toolbar"><label>Dạng <select aria-label="Chọn dạng A4" value={topicId} onChange={e=>select(Number(e.target.value))}>{a4Topics.map(t=><option key={t.id} value={t.id}>{String(t.id).padStart(2,'0')} · {t.title}</option>)}</select></label><div className="co3117-a4-modes" role="group" aria-label="Mức chi tiết"><button type="button" aria-pressed={worked} onClick={()=>{setWorked(true);setCopied('');}}>Có ví dụ</button><button type="button" aria-pressed={!worked} onClick={()=>{setWorked(false);setCopied('');}}>Cô đọng</button></div></div>
+ <div className="co3117-a4-pager"><button disabled={topicId===1} onClick={()=>select(topicId-1)}>← Dạng trước</button><small>{topicId}/10 · Chương {topic.chapter}</small><button disabled={topicId===10} onClick={()=>select(topicId+1)}>Dạng tiếp →</button></div>
+ <h2>{String(topic.id).padStart(2,'0')} · {topic.title}</h2><p><strong>Nhận diện:</strong> {topic.recognize}</p>
+ <section><h3>Công thức và sườn giải</h3>{topic.formulas.map(l=><p key={l}><MathText text={l}/></p>)}</section>
+ {topicId===1&&<details><summary>Công thức bổ sung của Dạng 01</summary>{a4Sections.map(s=><section key={s.title}><h3>{s.title}</h3>{s.lines.map(l=><p key={l}><MathText text={l}/></p>)}</section>)}</details>}
+ {worked&&topic.examples.map(e=><section className="co3117-a4-example" key={e.title}><h3>{e.title}</h3><p><strong>Đề:</strong> {e.question}</p>{e.steps.map(s=><div className="co3117-a4-step" key={s.title}><h4>{s.title}</h4>{s.lines.map((l,i)=><p key={i}><MathText text={l}/></p>)}</div>)}<p className="co3117-a4-result"><strong>Kết luận:</strong> {e.result}</p></section>)}
+ <section><h3>Lưu ý khi thi</h3>{topic.checks.map(l=><p key={l}>• {l}</p>)}</section>
+ <div className="co3117-a4-toolbar"><button onClick={()=>void copy()}>Sao chép dạng này</button><button onClick={()=>void copy(true)}>Sao chép cả 10 dạng</button><small role="status">{copied}</small></div>
+ <p className="co3117-a4-note">Nguồn: Vở tự luyện V3, TH-01–TH-10 (tr.40–49, 61–70); ví dụ BN từ Vở học hiểu V3 bài 01.5. Đây là bài mẫu luyện tập, chưa dàn thành đúng 4 mặt A4. Chỉ chép ví dụ thế số nếu quy định thi cho phép; dùng chế độ Cô đọng nếu chỉ được chép lý thuyết.</p>
+ </div>;
 }
 function ExerciseDiagram({kind,n,complete}:{kind:NonNullable<Part['diagram']>,n:number,complete:boolean}){
  if(kind==='email'||kind==='emailK')return <svg viewBox="0 0 340 230" role="img" aria-label="100 email, 20 rác 80 thường, 16 rác và 8 thường có K" style={{maxHeight:230}}>

@@ -51,3 +51,19 @@
  .co3117-cluster-rail .shadow-tab>button:first-child{min-height:44px;padding:5px 7px}
 }
 @media(max-width:360px){.co3117-heading-text h1{font-size:.88rem}.co3117-sync-text{max-width:68px;overflow:hidden;text-overflow:ellipsis}.co3117-day-progress progress{min-width:12px}}
+
+.co3117-a4-worked{max-width:960px;width:100%;box-sizing:border-box;margin:auto}
+.co3117-a4-toolbar,.co3117-a4-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.co3117-a4-toolbar label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:.82rem}
+.co3117-a4-toolbar select{min-width:0;max-width:100%;flex:1;color:#244a86;background:#fffdf4;border:1px solid #b7c2d0;border-radius:6px;padding:7px;font:inherit}
+.co3117-a4-modes{display:flex;gap:4px}
+.co3117-a4-worked button{padding:5px 9px;border-radius:6px;background:#fffdf4;color:#244a86;font-size:.8rem}
+.co3117-a4-worked button[aria-pressed=true]{background:#e1eaf5;border-color:#244a86;font-weight:650}
+.co3117-a4-worked button:disabled{opacity:.4}
+.co3117-a4-worked h2{font-size:1.3rem;margin:8px 0 12px;color:#a04444}
+.co3117-a4-step{margin:9px 0;padding-left:10px;border-left:2px solid #a0b6d0}
+.co3117-a4-step h4{font-size:.92rem;margin:2px 0;color:#244a86}
+.co3117-a4-step p{margin:3px 0;line-height:1.6}
+.co3117-a4-result{border-bottom:1px dashed #73967a;color:#285e43;padding:5px 0}
+.co3117-a4-note{font-size:.76rem;color:#526176}
+@media(max-width:700px){.co3117-a4-worked{padding:12px}.co3117-a4-toolbar label{flex-basis:100%}.co3117-a4-worked h2{font-size:1.1rem}}
