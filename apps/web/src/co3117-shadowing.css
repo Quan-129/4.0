@@ -67,3 +67,15 @@
 .co3117-a4-result{border-bottom:1px dashed #73967a;color:#285e43;padding:5px 0}
 .co3117-a4-note{font-size:.76rem;color:#526176}
 @media(max-width:700px){.co3117-a4-worked{padding:12px}.co3117-a4-toolbar label{flex-basis:100%}.co3117-a4-worked h2{font-size:1.1rem}}
+
+.co3117-a4-document{width:100%;min-width:0;max-width:820px;margin:auto;display:flex;flex-direction:column;gap:8px}
+.co3117-a4-docbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.co3117-a4-docbar>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.co3117-a4-docbar strong{font-size:.95rem}
+.co3117-a4-docbar small{font-size:.75rem;color:var(--muted,#aaa)}
+.co3117-a4-download{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border-radius:7px;border:1px solid #a78bfa88;color:#c4b5fd;text-decoration:none;font-size:.83rem;white-space:nowrap;font-weight:650}
+.co3117-a4-copybar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.75rem}
+.co3117-a4-copybar button{font-size:.75rem;padding:4px 7px}
+.co3117-a4-pages{display:flex;flex-direction:column;gap:7px;align-items:center;width:100%;min-width:0}
+.co3117-a4-page{display:block;width:100%;height:auto;aspect-ratio:595.28/841.89;background:#fffdf7;border:1px solid #c4c4c4;box-sizing:border-box;box-shadow:0 2px 8px #0002}
+.co3117-a4-document>.co3117-a4-note{color:var(--muted,#aaa)}
