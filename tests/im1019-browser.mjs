@@ -80,6 +80,20 @@ try{
  await rail.locator('.shadow-tab').first().locator('button').click();
  await page.getByRole('heading',{name:'Đọc dữ kiện',exact:true}).waitFor();
 
+ // A4: all ten topics in one continuous PDF, actual file download.
+ await page.goto(url+'/#/course/CO3117/142');
+ const downloadLink=page.getByRole('link',{name:'↓ Tải PDF'});
+ await downloadLink.waitFor({timeout:30000});
+ const pageImages=page.locator('.co3117-a4-page');
+ assert.ok(await pageImages.count()>=10);
+ assert.deepEqual(await pageImages.evaluateAll(nodes=>[...new Set(nodes.map(n=>Number(n.dataset.topic)))]),[1,2,3,4,5,6,7,8,9,10]);
+ const bytes=await downloadLink.evaluate(async a=>Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer()).slice(0,8)));
+ assert.equal(Buffer.from(bytes).toString(),'%PDF-1.4');
+ const [download]=await Promise.all([page.waitForEvent('download'),downloadLink.click()]);
+ assert.equal(download.suggestedFilename(),'CO3117_A4_10_dang_bai_tap.pdf');
+ assert.equal(await download.failure(),null);
+ for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'A4 overflow '+width);}
+
  console.log('PASS: actual Chromium, local fixture, wrong/right NFC, star replay, draft, cold offline reopen, old routes, viewport checks.');
  await context.close();
 }finally{await browser?.close();server.kill();}

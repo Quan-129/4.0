@@ -6,6 +6,7 @@ import {clusters,days,clustersForDay,clusterState,segmentProgress,segmentStarVal
 import DayPicker from './DayPicker';
 import {MathText} from './StudyMath';
 import {a4Topics,a4Copy} from './co3117-a4-examples';
+import {makeA4Pages,makeA4Pdf,type A4Page} from './co3117-a4-pdf';
 import {visibleCount,dueReviews,reviewValue,exerciseDays,coDayLabel,a4Sections,type Part} from './co3117-shadowing-domain';
 import './co3117-shadowing.css';
 import './sp1007-shadowing.css';
@@ -61,7 +62,7 @@ export default function CO3117Shadowing({day,store,navigate,exit,baseDays}:{day:
  <div className="co3117-heading-row">
  <button type="button" className="quiet co3117-back" onClick={exit} aria-label="Quay lại">←</button>
  <div className="co3117-heading-text"><h1 title={starred?dayLabel:day===142?'Vở A4 mang thi':dayLabel+' · '+(track12?exerciseDays[day-131]:days[day-111])}>{starred?dayLabel:day===142?'Vở A4 mang thi':(track12?exerciseDays[day-131]:days[day-111])}</h1></div>
- <div className="co3117-heading-actions"><DayPicker days={menu} value={day} onChange={navigate}/>{day>=131&&day<=140&&<button type="button" className="co3117-mini-action co3117-a4-link" onClick={()=>{try{sessionStorage.setItem('co3117-a4-topic',String(day-130));}catch{}navigate(142);}} title="Mở bản chép A4" aria-label="Mở bản chép A4">A4 <span aria-hidden="true">↗</span></button>}</div>
+ <div className="co3117-heading-actions"><DayPicker days={menu} value={day} onChange={navigate}/>{day>=131&&day<=140&&<button type="button" className="co3117-mini-action co3117-a4-link" onClick={()=>navigate(142)} title="Mở bản chép A4" aria-label="Mở bản chép A4">A4 <span aria-hidden="true">↗</span></button>}</div>
  </div>
  <div className="co3117-status-row">
  <div className="co3117-day-progress">
@@ -111,21 +112,14 @@ function Visual({part,raw}:{part:Part,raw:string}){
 }
 
 function A4Sheet(){
- const [topicId,setTopicId]=useState(()=>{try{const n=Number(sessionStorage.getItem('co3117-a4-topic'));return n>=1&&n<=10?n:1;}catch{return 1;}});
- const [worked,setWorked]=useState(true),[copied,setCopied]=useState('');
- const topic=a4Topics.find(t=>t.id===topicId)??a4Topics[0];
- function select(id:number){setTopicId(id);setCopied('');try{sessionStorage.setItem('co3117-a4-topic',String(id));}catch{}}
- async function copy(all=false){try{await navigator.clipboard.writeText((all?a4Topics:[topic]).map(t=>a4Copy(t,worked)).join('\n\n'));setCopied('Đã sao chép '+(all?'10 dạng.':'dạng này.'));}catch{setCopied('Không thể sao chép tự động. Hãy bôi đen nội dung.');}}
- return <div className="co3117-a4 co3117-a4-worked">
- <div className="co3117-a4-toolbar"><label>Dạng <select aria-label="Chọn dạng A4" value={topicId} onChange={e=>select(Number(e.target.value))}>{a4Topics.map(t=><option key={t.id} value={t.id}>{String(t.id).padStart(2,'0')} · {t.title}</option>)}</select></label><div className="co3117-a4-modes" role="group" aria-label="Mức chi tiết"><button type="button" aria-pressed={worked} onClick={()=>{setWorked(true);setCopied('');}}>Có ví dụ</button><button type="button" aria-pressed={!worked} onClick={()=>{setWorked(false);setCopied('');}}>Cô đọng</button></div></div>
- <div className="co3117-a4-pager"><button disabled={topicId===1} onClick={()=>select(topicId-1)}>← Dạng trước</button><small>{topicId}/10 · Chương {topic.chapter}</small><button disabled={topicId===10} onClick={()=>select(topicId+1)}>Dạng tiếp →</button></div>
- <h2>{String(topic.id).padStart(2,'0')} · {topic.title}</h2><p><strong>Nhận diện:</strong> {topic.recognize}</p>
- <section><h3>Công thức và sườn giải</h3>{topic.formulas.map(l=><p key={l}><MathText text={l}/></p>)}</section>
- {topicId===1&&<details><summary>Công thức bổ sung của Dạng 01</summary>{a4Sections.map(s=><section key={s.title}><h3>{s.title}</h3>{s.lines.map(l=><p key={l}><MathText text={l}/></p>)}</section>)}</details>}
- {worked&&topic.examples.map(e=><section className="co3117-a4-example" key={e.title}><h3>{e.title}</h3><p><strong>Đề:</strong> {e.question}</p>{e.steps.map(s=><div className="co3117-a4-step" key={s.title}><h4>{s.title}</h4>{s.lines.map((l,i)=><p key={i}><MathText text={l}/></p>)}</div>)}<p className="co3117-a4-result"><strong>Kết luận:</strong> {e.result}</p></section>)}
- <section><h3>Lưu ý khi thi</h3>{topic.checks.map(l=><p key={l}>• {l}</p>)}</section>
- <div className="co3117-a4-toolbar"><button onClick={()=>void copy()}>Sao chép dạng này</button><button onClick={()=>void copy(true)}>Sao chép cả 10 dạng</button><small role="status">{copied}</small></div>
- <p className="co3117-a4-note">Nguồn: Vở tự luyện V3, TH-01–TH-10 (tr.40–49, 61–70); ví dụ BN từ Vở học hiểu V3 bài 01.5. Đây là bài mẫu luyện tập, chưa dàn thành đúng 4 mặt A4. Chỉ chép ví dụ thế số nếu quy định thi cho phép; dùng chế độ Cô đọng nếu chỉ được chép lý thuyết.</p>
+ const [pages,setPages]=useState<A4Page[]>([]),[pdfUrl,setPdfUrl]=useState(''),[error,setError]=useState(''),[copied,setCopied]=useState('');
+ useEffect(()=>{let url='';const timer=window.setTimeout(()=>{try{const next=makeA4Pages(a4Topics,a4Sections);url=URL.createObjectURL(makeA4Pdf(next));setPages(next);setPdfUrl(url);}catch(e){setError(String(e));}},0);return()=>{clearTimeout(timer);if(url)URL.revokeObjectURL(url);};},[]);
+ async function copy(compact=false){try{const content=a4Topics.map(t=>a4Copy(t,!compact)).join('\n\n')+'\n\n'+a4Sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n');await navigator.clipboard.writeText(content);setCopied('Đã sao chép '+(compact?'bản cô đọng.':'10 dạng.'));}catch{setCopied('Không thể sao chép tự động trên thiết bị này.');}}
+ return <div className="co3117-a4-document">
+ <div className="co3117-a4-docbar"><div><strong>Vở A4 · 10 dạng bài tập tủ</strong><small>{pages.length?pages.length+' trang A4 · một file PDF':'10 dạng · Chương 6–10'}</small></div>{pdfUrl?<a className="co3117-a4-download" href={pdfUrl} download="CO3117_A4_10_dang_bai_tap.pdf">↓ Tải PDF</a>:<button disabled>Đang tạo PDF…</button>}</div>
+ <div className="co3117-a4-copybar"><button className="quiet" onClick={()=>void copy()}>Sao chép 10 dạng</button><button className="quiet" onClick={()=>void copy(true)}>Sao chép bản cô đọng</button><small role="status">{copied}</small></div>
+ {error?<p role="alert">{error} · Bạn vẫn có thể sao chép nội dung.</p>:!pages.length?<p role="status">Đang dựng các trang A4…</p>:<div className="co3117-a4-pages" aria-label="PDF liên tục 10 dạng">{pages.map((p,i)=><img className="co3117-a4-page" key={i} src={p.image} width={1191} height={1684} alt={'Trang '+(i+1)+' · Dạng '+String(p.topic).padStart(2,'0')+' · '+p.title} loading={i<2?'eager':'lazy'} decoding="async" data-topic={p.topic}/>)}</div>}
+ <p className="co3117-a4-note">Bản PDF ảnh độ phân giải cao, tải trực tiếp, không cần mạng khi ứng dụng đã tải. Chưa dàn đúng 4 mặt A4. Chỉ mang ví dụ nếu quy định thi cho phép.</p>
  </div>;
 }
 function ExerciseDiagram({kind,n,complete}:{kind:NonNullable<Part['diagram']>,n:number,complete:boolean}){
