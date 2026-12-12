@@ -1,3 +1,6 @@
+import {lazy as quickPlayLazy,Suspense as QuickPlaySuspense} from 'react';
+import {quickPlayEnabled} from './kanji-quickplay/host-policy';
+const KanjiQuickPlayHost=quickPlayLazy(()=>import('./kanji-quickplay/KanjiQuickPlayHost'));
 import {courseDayProgress} from './day-track-domain';
 import type {CSSProperties} from 'react';
 import {n2LiveTelex} from './n2-live-telex';
@@ -29,7 +32,11 @@ export function N2CourseCards({account,navigate}:{account:string,navigate:(s:str
   return <button key={'n2-'+c} className={fillComplete?'course course-day-fill course-complete':'course course-day-fill'} style={{'--course-fill':fill+'%'} as CSSProperties} title={'Tiến độ theo ngày: '+Math.floor(fill)+'%'} onClick={()=>navigate('/n2/'+c+'/'+(complete?1:days.findIndex(d=>!d.done)+1))}><div className="line"><span className="course-icon">{fillComplete?'✓':glyphs[c]}</span><span className="muted">{c==='vocab'?'N2-GOI':c==='kanji'?'N2-KANJI':'N2-BUNPOU'}</span></div><h2>{N2_NAMES[c]} N2</h2><div className="course-two-meters"><TypingMeter label={'Mô phỏng · '+sim+'/'+total} value={sim} total={total} tone="simulation"/><TypingMeter label={'Luyện gõ · '+typed+'/'+total*4+' đoạn'} value={typed} total={total*4} green/><TypingMeter label={'Gõ bắn · '+shot+'/'+total*6+' lượt'} value={shot} total={total*6}/></div></button>;
  })}</>;
 }
-export default function N2Study({account,course,day,navigate}:{account:string,course:N2Course,day:number,navigate:(s:string)=>void}){
+export default function N2Study(props:{account:string,course:N2Course,day:number,navigate:(s:string)=>void}){
+ if(quickPlayEnabled(import.meta.env.VITE_KANJI_QUICKPLAY,props.course,location.hash))return <QuickPlaySuspense fallback={<p role="status">Đang mở Quick Play…</p>}><KanjiQuickPlayHost account={props.account} navigate={props.navigate}/></QuickPlaySuspense>;
+ return <LegacyN2Study {...props}/>;
+}
+function LegacyN2Study({account,course,day,navigate}:{account:string,course:N2Course,day:number,navigate:(s:string)=>void}){
  const overview=useN2Overview(account),store=useN2Records(account,course,day),[demo,setDemo]=useState(false),[error,setError]=useState(''),[chosenGroup,setGroup]=useState<number|null>(null),[mode,setMode]=useState<'list'|'sim'|'type'|'game'|'endless'>('list');
  const settingsKey='n2-settings:'+account;
  const [settings,setSettings]=useState<N2Settings>(()=>{try{return n2Settings(JSON.parse(localStorage.getItem(settingsKey)??'null'));}catch{return n2Settings(null);}});

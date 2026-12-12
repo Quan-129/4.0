@@ -1,0 +1,5 @@
+import {validateWords,type Word} from './core.js';
+// Structural adapter for validated host n2-day-1 packs. Caller uses host validatePack first.
+export type HostItem={id:string;jp:string;hanviet:string;furigana:string;meaning:string;source:string};
+export type HostPack={schema:'n2-day-1';course:'kanji';day:number;groups:{items:HostItem[]}[]};
+export function adaptKanjiPacks(packs:HostPack[]){const words:Word[]=[];const skipped:{day:number;id:string;reason:string}[]=[];const ids=new Set<string>();for(const p of packs){if(p.schema!=='n2-day-1'||p.course!=='kanji'||!Number.isInteger(p.day)||p.day<1||p.day>7)throw Error('Gói host không hợp lệ');for(const g of p.groups)for(const i of g.items){const id=`n2:kanji:${p.day}:${i.id}`;if(ids.has(id))throw Error('ID lặp: '+id);ids.add(id);if(!i.hanviet?.trim()||!i.furigana?.trim()){skipped.push({day:p.day,id:i.id,reason:'Thiếu Hán Việt/cách đọc; không suy đoán'});continue;}words.push({id,kanji:i.jp,hanViet:i.hanviet,reading:i.furigana,meaning:i.meaning});}}return {words:validateWords(words),skipped};}
