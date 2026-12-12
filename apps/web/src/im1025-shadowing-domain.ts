@@ -137,9 +137,31 @@ export function workload(parts:Part[],charsPerMinute=180,readSeconds=8){
  const reading=Number.isFinite(readSeconds)?Math.max(0,readSeconds):8;
  return {segments:parts.length,chars,minutes:Math.ceil(chars/speed+parts.length*reading/60)};
 }
+// Theory is a reading aid (like SP1007/SP1037/IM1019), not a reward for typing.
+export const isExercise=(part:Part)=>!!part.chart;
+export const requiresContinue=(part:Part)=>isExercise(part);
+export function exerciseAxisMax(tasks:Task[]){return Math.max(5,Math.ceil(tasks.reduce((sum,t)=>sum+t.t,0)/5)*5);}
+export function exerciseBrief(part:Part){
+ const g=part.chart;if(!g)return null;
+ const variantCase=g.tasks===variant;
+ const name=g.tasks===bai2?'Bài 2 · Lịch sớm và mạng AON':g.tasks===airFilter?'Ví dụ slide 4-28 · Lắp thiết bị lọc không khí':variantCase?'Quiz 08 · Biến thể thời lượng D':'Quiz 08 · Mạng 10 công tác';
+ const task=g.tasks.find(t=>g.active.length===1&&t.id===g.active[0]);
+ const question=variantCase?'Tăng thời lượng D từ 5 lên 9 tuần; tính lại lịch sớm các công tác bị ảnh hưởng và thời gian dự án.':g.progress?'Dựa vào tỷ lệ hoàn thành trong bảng slide 4-30, đối chiếu kế hoạch với khối lượng đã hoàn thành.':g.marker!==undefined?'Đếm các công tác đã hoàn thành tại mốc '+g.marker+' tuần.':g.tasks===airFilter?'Lập lịch sớm cho 8 công tác, kiểm tra yêu cầu hoàn thành trong 16 tuần.':'Từ bảng công tác, quan hệ trước sau và thời lượng, tính ES, EF, thời gian dự án và tuyến dài nhất.';
+ const step=task?'Tính công tác '+task.id+': '+(task.before.length?'chờ '+task.before.join(', '):'không có công tác trước')+'; t = '+task.t+' tuần.':part.title==='Dữ kiện'||part.title==='Đề và dữ kiện'?'Đọc kỹ bảng trước khi gõ.':part.title;
+ return {name,question,step};
+}
+// Explicit intermediate checkpoints in the two variant explanations.
+for(const cluster of clusters)for(const part of cluster.parts){
+ if(part.title==='Thay đổi D'&&part.chart){part.cues[0]=Array.from(part.text.split(';')[0]).length;part.chart.reveal=[['D'],['G']];}
+ if(part.title==='Tính lại phần sau'&&part.chart){part.cues[0]=Array.from(part.text.split('; EF(J)')[0]).length;part.chart.reveal=[['I'],['J']];}
+}
 export function cueState(part:Part,raw:string){
- const n=visibleCount(part,raw),g=part.chart,complete=n===part.visual.length;
- const ef=new Set<string>(g?[...g.known,...(complete?g.active:[])]:[]);
+ const g=part.chart;
+ // Data-only introduction and all theory are readable before typing.
+ const n=!g||!g.active.length&&!g.progress?part.visual.length:visibleCount(part,raw);
+ const complete=visibleCount(part,raw)===part.visual.length;
+ const staged=g?.reveal?.slice(0,n).flat()??[];
+ const ef=new Set<string>(g?[...g.known,...staged,...(complete?g.active:[])]:[]);
  const es=new Set<string>(ef);
  if(g&&part.math&&n>0&&g.active.length===1)es.add(g.active[0]);
  return {n,complete,es,ef};

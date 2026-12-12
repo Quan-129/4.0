@@ -27,3 +27,8 @@
 - Reopened the exact attached ZIP, source slides 4-9/4-10/4-14–4-20/4-24 and Quiz 08 p1; tightened terminology and added WBS tree/role hierarchy, a clearly labeled original RACI example. Retain IDs (pilot not yet released).
 - Workload is calculated from NFC character count, selected estimated typing speed 120–300 chars/min, plus 8 sec per segment. No timer or automatic completion, all material remains accessible. User's actual pace still unmeasured.
 - IM1025 pending outbox blocks logout instead of allowing loss. Other course logout behavior unchanged. Cloud test covers failed POST, guard, retry, logout and account switch, on local Supabase. Physical iOS/Android and live production not yet tested.
+
+## Visual reading fix after production feedback
+- Theory visuals fully available before typing, following SP1007, SP1037 and IM1019; theory retains the existing auto-advance behavior.
+- Exercise stem and input table always visible before typing; solution numbers reveal by semantic checkpoints. Fixed reference axis based on sum of task durations, not final answer. Completed exercise stays on the same segment until explicit Continue, including replay. Progress still saved immediately; no schema/content-ID changes.
+- Browser regression covers theory from empty input, data before typing, partial ES before EF, full Gantt held on screen until Continue, offline and original course routes.
