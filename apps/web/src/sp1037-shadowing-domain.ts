@@ -1,4 +1,4 @@
-// SP1037: Days 11.1–11.3. Sources: lecture slides 8–111; CĐR 15/01/2026.
+// SP1037: Days 11.1–11.4. Sources: lecture slides 8–140; CĐR 15/01/2026.
 export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
 export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
@@ -1211,6 +1211,480 @@ export const clusters:Cluster[]=[
         ],
         "visualType": "timeline",
         "flow": true
+      }
+    ]
+  }
+
+,
+
+  {
+    "id": 17,
+    "day": 114,
+    "reviewOf": 113,
+    "title": "Ôn Ngày 11.3 (+1 ngày)",
+    "parts": [
+      {
+        "title": "Năm giai đoạn",
+        "text": "Năm giai đoạn: hình thành chí hướng yêu nước; tìm ra con đường cứu nước; hình thành cơ bản tư tưởng cách mạng Việt Nam; vượt thử thách, giữ vững đường lối; phát triển và hoàn thiện.",
+        "visual": [
+          [
+            "Đến 5/6/1911",
+            "Chí hướng"
+          ],
+          [
+            "6/6/1911–30/12/1920",
+            "Con đường"
+          ],
+          [
+            "31/12/1920–3/2/1930",
+            "Hình thành cơ bản"
+          ],
+          [
+            "4/2/1930–28/1/1941",
+            "Vượt thử thách"
+          ],
+          [
+            "1941–1969",
+            "Hoàn thiện"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          80,
+          84,
+          90,
+          96,
+          100
+        ],
+        "visualType": "timeline",
+        "flow": true
+      },
+      {
+        "title": "Giá trị tư tưởng",
+        "text": "Đối với Việt Nam: đưa cách mạng giải phóng dân tộc đến thắng lợi, là nền tảng tư tưởng và kim chỉ nam. Đối với nhân loại: giải phóng dân tộc gắn với tiến bộ xã hội; độc lập, dân chủ, hòa bình, hợp tác và phát triển.",
+        "visual": [
+          [
+            "Việt Nam",
+            "Thắng lợi, nền tảng tư tưởng"
+          ],
+          [
+            "Nhân loại",
+            "Giải phóng, tiến bộ xã hội, hợp tác"
+          ]
+        ],
+        "sourceSlides": [
+          104,
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "day": 114,
+    "reviewOf": 111,
+    "title": "Ôn Ngày 11.1 (+3 ngày)",
+    "parts": [
+      {
+        "title": "Khái niệm và phương pháp",
+        "text": "Tư tưởng Hồ Chí Minh là hệ thống quan điểm toàn diện, sâu sắc về những vấn đề cơ bản của cách mạng Việt Nam. Phương pháp luận: hai thống nhất và ba quan điểm; học tập giúp nâng cao tư duy, rèn đạo đức và phong cách công tác.",
+        "visual": [
+          [
+            "Khái niệm",
+            "Hệ thống quan điểm"
+          ],
+          [
+            "Hai thống nhất",
+            "Đảng và khoa học; lý luận và thực tiễn"
+          ],
+          [
+            "Ba quan điểm",
+            "Lịch sử - cụ thể; toàn diện - hệ thống; kế thừa - phát triển"
+          ],
+          [
+            "Ý nghĩa",
+            "Tư duy, đạo đức, phong cách"
+          ]
+        ],
+        "sourceSlides": [
+          8,
+          17,
+          19,
+          20,
+          22,
+          25,
+          28
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "day": 114,
+    "title": "Độc lập, tự do là quyền thiêng liêng",
+    "parts": [
+      {
+        "title": "Quyền của mọi dân tộc",
+        "text": "Độc lập, tự do là quyền thiêng liêng, bất khả xâm phạm của tất cả các dân tộc. Năm 1919, Người gửi Yêu sách của nhân dân An Nam; năm 1930, Chánh cương vắn tắt xác định mục tiêu nước Nam hoàn toàn độc lập.",
+        "visual": [
+          [
+            "1919",
+            "Yêu sách của nhân dân An Nam"
+          ],
+          [
+            "1930",
+            "Chánh cương vắn tắt"
+          ]
+        ],
+        "sourceSlides": [
+          115,
+          116
+        ],
+        "visualType": "timeline",
+        "flow": true
+      },
+      {
+        "title": "Khẳng định và bảo vệ độc lập",
+        "text": "Tuyên ngôn Độc lập năm 1945 khẳng định quyền tự do, độc lập của Việt Nam. Năm 1946, Lời kêu gọi toàn quốc kháng chiến thể hiện quyết tâm giữ nước. Năm 1966, Người khẳng định không có gì quý hơn độc lập, tự do.",
+        "visual": [
+          [
+            "1945",
+            "Tuyên ngôn Độc lập"
+          ],
+          [
+            "1946",
+            "Lời kêu gọi toàn quốc kháng chiến"
+          ],
+          [
+            "1966",
+            "Không có gì quý hơn độc lập, tự do"
+          ]
+        ],
+        "sourceSlides": [
+          116
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "day": 114,
+    "title": "Ba yêu cầu còn lại của độc lập dân tộc",
+    "parts": [
+      {
+        "title": "Gắn với hạnh phúc nhân dân",
+        "text": "Độc lập dân tộc phải gắn liền tự do, cơm no, áo ấm và hạnh phúc của nhân dân. Sau Cách mạng Tháng Tám, nhiệm vụ là chống giặc đói, giặc dốt và giặc ngoại xâm.",
+        "visual": [
+          [
+            "Độc lập",
+            "Không chỉ là chủ quyền"
+          ],
+          [
+            "Nhân dân",
+            "Tự do, cơm no, áo ấm, hạnh phúc"
+          ],
+          [
+            "Nhiệm vụ sau 1945",
+            "Chống đói, dốt, ngoại xâm"
+          ]
+        ],
+        "sourceSlides": [
+          117
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Độc lập thật sự",
+        "text": "Độc lập phải thật sự, hoàn toàn và triệt để trên tất cả các lĩnh vực. Hiệp định Sơ bộ ngày 6/3/1946 được bài giảng dùng trong phần minh họa vấn đề độc lập dân tộc.",
+        "visual": [
+          [
+            "Thật sự",
+            "Không chỉ hình thức"
+          ],
+          [
+            "Hoàn toàn, triệt để",
+            "Tất cả các lĩnh vực"
+          ],
+          [
+            "6/3/1946",
+            "Hiệp định Sơ bộ"
+          ]
+        ],
+        "sourceSlides": [
+          118,
+          119
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Thống nhất và toàn vẹn lãnh thổ",
+        "text": "Độc lập dân tộc gắn liền với thống nhất và toàn vẹn lãnh thổ. Thư gửi đồng bào Nam Bộ năm 1946, lời khẳng định năm 1958 và Di chúc năm 1969 đều thể hiện tư tưởng Việt Nam là một.",
+        "visual": [
+          [
+            "1946",
+            "Thư gửi đồng bào Nam Bộ"
+          ],
+          [
+            "1958",
+            "Nước Việt Nam là một, dân tộc Việt Nam là một"
+          ],
+          [
+            "1969",
+            "Di chúc"
+          ]
+        ],
+        "sourceSlides": [
+          122,
+          123
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "day": 114,
+    "title": "Con đường và vai trò lãnh đạo",
+    "parts": [
+      {
+        "title": "Con đường cách mạng vô sản",
+        "text": "Cách mạng giải phóng dân tộc muốn thắng lợi phải đi theo con đường cách mạng vô sản. Cách mạng Tháng Mười Nga năm 1917 và Luận cương của Lênin năm 1920 có ảnh hưởng quyết định đến việc tìm đường cứu nước.",
+        "visual": [
+          [
+            "1917",
+            "Cách mạng Tháng Mười Nga"
+          ],
+          [
+            "1920",
+            "Luận cương về dân tộc và thuộc địa"
+          ],
+          [
+            "Con đường",
+            "Cách mạng vô sản"
+          ]
+        ],
+        "sourceSlides": [
+          124,
+          125
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Tính phù hợp của con đường",
+        "text": "Hồ Chí Minh vận dụng sáng tạo học thuyết Mác - Lênin vào thực tiễn Việt Nam, gắn độc lập dân tộc với chủ nghĩa xã hội; giải phóng dân tộc gắn với giải phóng xã hội, giai cấp và con người.",
+        "visual": [
+          [
+            "Vận dụng sáng tạo",
+            "Phù hợp thực tiễn Việt Nam và xu thế thời đại"
+          ],
+          [
+            "Mục tiêu",
+            "Độc lập dân tộc gắn với chủ nghĩa xã hội"
+          ]
+        ],
+        "sourceSlides": [
+          126
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Đảng Cộng sản lãnh đạo",
+        "text": "Trong điều kiện Việt Nam, cách mạng giải phóng dân tộc muốn thắng lợi phải do Đảng Cộng sản lãnh đạo. Đường Kách mệnh nhấn mạnh vai trò đảng cách mệnh; Đại hội II năm 1951 khẳng định Đảng của giai cấp công nhân, nhân dân lao động và dân tộc Việt Nam.",
+        "visual": [
+          [
+            "Lãnh đạo",
+            "Đảng Cộng sản"
+          ],
+          [
+            "Đường Kách mệnh",
+            "Đảng vững, cách mạng thành công"
+          ],
+          [
+            "1951",
+            "Đại hội II"
+          ]
+        ],
+        "sourceSlides": [
+          127,
+          128
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "day": 114,
+    "title": "Lực lượng và tính chủ động",
+    "parts": [
+      {
+        "title": "Toàn dân và nền tảng công nông",
+        "text": "Cách mạng giải phóng dân tộc phải dựa trên lực lượng đại đoàn kết toàn dân tộc, lấy liên minh công - nông làm nền tảng. Cách mạng là sự nghiệp của quần chúng, không phải việc riêng của một vài người.",
+        "visual": [
+          [
+            "Lực lượng",
+            "Toàn dân tộc"
+          ],
+          [
+            "Nền tảng",
+            "Liên minh công - nông"
+          ],
+          [
+            "Chủ thể",
+            "Quần chúng nhân dân"
+          ]
+        ],
+        "sourceSlides": [
+          129,
+          130,
+          131
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Quan hệ bình đẳng",
+        "text": "Cách mạng giải phóng dân tộc cần chủ động, sáng tạo, có khả năng thắng lợi trước cách mạng vô sản ở chính quốc. Hai cuộc cách mạng có quan hệ bình đẳng, hỗ trợ nhau, không lệ thuộc vào nhau.",
+        "visual": [
+          [
+            "Cách mạng thuộc địa",
+            "Chủ động, sáng tạo"
+          ],
+          [
+            "Cách mạng chính quốc",
+            "Quan hệ bình đẳng"
+          ],
+          [
+            "Khả năng",
+            "Thuộc địa có thể thắng lợi trước"
+          ]
+        ],
+        "sourceSlides": [
+          132,
+          133,
+          134
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Cơ sở và minh chứng",
+        "text": "Thuộc địa là nơi duy trì sức sống của chủ nghĩa đế quốc. Bài giảng lấy thắng lợi Cách mạng Tháng Tám và phong trào giải phóng dân tộc trên thế giới những năm 1960 làm minh chứng cho tính sáng tạo của quan điểm này.",
+        "visual": [
+          [
+            "Cơ sở",
+            "Vai trò của thuộc địa đối với đế quốc"
+          ],
+          [
+            "Minh chứng",
+            "Cách mạng Tháng Tám; phong trào những năm 1960"
+          ]
+        ],
+        "sourceSlides": [
+          134,
+          135
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "day": 114,
+    "title": "Phương pháp cách mạng và tổng kết",
+    "parts": [
+      {
+        "title": "Phương pháp bạo lực cách mạng",
+        "text": "Theo bài giảng, cách mạng giải phóng dân tộc được tiến hành bằng phương pháp bạo lực cách mạng của quần chúng. Hồ Chí Minh vận dụng sáng tạo quan điểm của Mác và Lênin phù hợp hoàn cảnh lịch sử Việt Nam.",
+        "visual": [
+          [
+            "Lý luận",
+            "Mác - Lênin"
+          ],
+          [
+            "Vận dụng",
+            "Hoàn cảnh lịch sử cụ thể"
+          ],
+          [
+            "Chủ thể",
+            "Quần chúng"
+          ]
+        ],
+        "sourceSlides": [
+          136,
+          137,
+          138,
+          139
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Hai lực lượng, hai hình thức",
+        "text": "Bài giảng phân biệt hai lực lượng: chính trị và quân sự; hai hình thức đấu tranh: chính trị và vũ trang. Việc lựa chọn hình thức phải phù hợp với hoàn cảnh lịch sử cụ thể.",
+        "visual": [
+          [
+            "Lực lượng",
+            "Chính trị + quân sự"
+          ],
+          [
+            "Hình thức",
+            "Chính trị + vũ trang"
+          ],
+          [
+            "Nguyên tắc",
+            "Phù hợp hoàn cảnh lịch sử"
+          ]
+        ],
+        "sourceSlides": [
+          139
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Chốt bốn và năm luận điểm",
+        "text": "Độc lập dân tộc gồm bốn luận điểm: quyền thiêng liêng; hạnh phúc nhân dân; độc lập thật sự; thống nhất lãnh thổ. Cách mạng giải phóng dân tộc gồm năm luận điểm: con đường, lãnh đạo, lực lượng, tính chủ động và phương pháp.",
+        "visual": [
+          [
+            "4 luận điểm độc lập",
+            "Quyền · Hạnh phúc · Thật sự · Thống nhất"
+          ],
+          [
+            "5 luận điểm giải phóng",
+            "Con đường · Lãnh đạo · Lực lượng · Chủ động · Phương pháp"
+          ]
+        ],
+        "sourceSlides": [
+          115,
+          117,
+          118,
+          122,
+          124,
+          127,
+          129,
+          132,
+          136
+        ],
+        "visualType": "compare",
+        "flow": false
       }
     ]
   }
