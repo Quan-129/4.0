@@ -50,6 +50,10 @@ try{
  assert.equal(await rail.locator('.shadow-tab').count(),12);
  for(const width of [320,390,1280]){
   await page.setViewportSize({width,height:844});
+  const compactHeader=page.locator('.co3117-compact-header');
+  assert.ok(await compactHeader.evaluate((el,limit)=>el.getBoundingClientRect().height<=limit,width>700?92:148),'compact header at '+width);
+  assert.ok(await page.getByRole('button',{name:'Mở bản chép A4'}).isVisible());
+  assert.equal(await page.locator('.co3117-compact-header progress').count(),1);
   assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth));
   assert.ok(await rail.evaluate(el=>new Set([...el.children].map(x=>Math.round(x.getBoundingClientRect().top))).size===1),'one row at '+width);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'CO3117 overflow at '+width);
