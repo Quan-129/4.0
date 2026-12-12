@@ -43,6 +43,25 @@ try{
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);}
  await context.setOffline(false);
  for(const code of ['SP1007','SP1037','CO3117']){await page.goto(url+'/#/course/'+code+'/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('.im1019-shadowing').count(),0);}
+ // CO3117 Day 12: compact rail and navigation, desktop/mobile.
+ await page.goto(url+'/#/course/CO3117/131');
+ const rail=page.locator('.co3117-cluster-rail');
+ await rail.locator('.shadow-tab').first().waitFor();
+ assert.equal(await rail.locator('.shadow-tab').count(),12);
+ for(const width of [320,390,1280]){
+  await page.setViewportSize({width,height:844});
+  assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth));
+  assert.ok(await rail.evaluate(el=>new Set([...el.children].map(x=>Math.round(x.getBoundingClientRect().top))).size===1),'one row at '+width);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'CO3117 overflow at '+width);
+ }
+ await page.getByRole('button',{name:'Cuộn cụm sang phải'}).click();
+ await page.waitForFunction(()=>document.querySelector('.co3117-cluster-rail').scrollLeft>0);
+ await rail.locator('.shadow-tab').last().locator('button').click();
+ await page.getByRole('heading',{name:'Nhận diện đề xác suất',exact:true}).waitFor();
+ assert.equal(await rail.locator('.shadow-tab').last().locator('button').getAttribute('aria-current'),'true');
+ await rail.locator('.shadow-tab').first().locator('button').click();
+ await page.getByRole('heading',{name:'Đọc dữ kiện',exact:true}).waitFor();
+
  console.log('PASS: actual Chromium, local fixture, wrong/right NFC, star replay, draft, cold offline reopen, old routes, viewport checks.');
  await context.close();
 }finally{await browser?.close();server.kill();}
