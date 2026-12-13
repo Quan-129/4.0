@@ -11,6 +11,28 @@ try{
  browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844}});let page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).waitFor();
  assert.match(await page.locator('.garden-stats').textContent(),/0\/55/);
+ assert.equal(await page.locator('.garden-branch-list').count(),0);
+ assert.equal(await page.locator('.garden-svg [data-node]').count(),4);
+ await page.getByRole('tab',{name:'Danh sách'}).click();
+ assert.equal(await page.locator('.garden-branch-list button').count(),19);
+ await page.getByRole('textbox',{name:'Tìm kiến thức'}).fill('Khái niệm tư tưởng Hồ Chí Minh');
+ assert.equal(await page.locator('.garden-branch-list button').count(),1);
+ await page.locator('.garden-branch-list button').click();
+ await page.waitForFunction(()=>document.querySelector('.garden-svg')?.getAttribute('data-scope')==='cl:1');
+ assert.equal(await page.locator('.garden-svg [data-node]').count(),4);
+ await page.getByRole('button',{name:'Toàn cây'}).click();
+ await page.waitForFunction(()=>document.querySelector('.garden-svg')?.getAttribute('data-scope')==='root');
+ await page.getByRole('tab',{name:'Tiến độ'}).click();
+ assert.equal(await page.locator('.garden-meter progress').count(),5);
+ await page.getByRole('tab',{name:'Hôm nay'}).click();
+ await page.setViewportSize({width:1440,height:900});
+ await page.waitForTimeout(350);
+ const geometry=await page.evaluate(()=>{const tree=document.querySelector('.garden-tree').getBoundingClientRect(),panel=document.querySelector('.garden-panel').getBoundingClientRect(),viewport=document.querySelector('.garden-viewport').getBoundingClientRect(),ns=[...document.querySelectorAll('.garden-svg [data-node]')].map(n=>n.getBoundingClientRect());return {share:tree.width/(tree.width+panel.width),fits:ns.every(r=>r.left>=viewport.left-1&&r.right<=viewport.right+1&&r.top>=viewport.top-1&&r.bottom<=viewport.bottom+1),visibleText:document.querySelector('.garden-svg [data-node] text').getBoundingClientRect().height}});
+ assert.ok(geometry.share>=.68,'tree share '+geometry.share);
+ assert.ok(geometry.fits,'overview nodes must fit viewport');
+ assert.ok(geometry.visibleText>=15,'overview labels too small: '+geometry.visibleText);
+ await page.setViewportSize({width:390,height:844});
+
  await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).click();await page.locator('.garden-target').waitFor();
  const target=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ câu chốt'}).fill(target.normalize('NFD'));
  await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).click();await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
