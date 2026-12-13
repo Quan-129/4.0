@@ -69,7 +69,7 @@ test('day 11.9 adds 21 chapter 6 leaves and preserves all earlier progress',()=>
 
 test('day 11.10 completes the tree with 20 chapter 6 ethics leaves and preserves old progress',()=>{const fresh=leaves.filter(l=>l.cluster.day===120);assert.equal(fresh.length,20);assert.equal(new Set(fresh.map(l=>l.cluster.id)).size,7);assert.ok(fresh.every(l=>l.chapter===6&&!health([],l.id,day).grown));assert.ok(fresh.every(l=>l.part.sourceSlides.every(n=>n>=317&&n<=349||n===362)));assert.ok(fresh.every(l=>gameFor(l,4).options.length===4));const old=leaves.filter(l=>l.cluster.day<120),get=(l:typeof leaves[number])=>health([],l.id,day,old.includes(l));assert.ok(planReviewRound(leaves,get,()=>false,day).every(t=>old.some(l=>l.id===t.leafId)));assert.equal(planSession(leaves,get,()=>false,day,()=>.3).find(t=>t.kind==='grow')?.leafId,'SP1037:71:0');assert.deepEqual([...new Set(leaves.map(l=>l.cluster.day))],[111,112,113,114,115,116,117,118,119,120]);});
 
-import {makeEffortPlan,effortStatus,planEffortSession,adaptNewRecall,validEffortPlan,newerPlan} from '../apps/web/src/garden-effort-domain.ts';
+import {makeEffortPlan,effortStatus,planEffortSession,adaptNewRecall,validEffortPlan,newerPlan,forecastWorkload} from '../apps/web/src/garden-effort-domain.ts';
 const sample=leaves.slice(0,100),never=()=>false,plan=makeEffortPlan(day,5,100,1);
 const learn=(n:number,d=day):Event[]=>sample.slice(0,n).flatMap((l,i)=>['grow','correct'].map((kind,j)=>({user_id:'a',event_id:i+':'+j,leaf_id:l.id,kind:kind as Event['kind'],day:d,created_at:d+'T12:0'+j+':00Z'})));
 test('effort deadline counts calendar days and accelerates only for verified surplus',()=>{
@@ -92,4 +92,22 @@ test('old review first, no duplicate recall credit, and plan updates are validat
  const old=(l:typeof leaves[number])=>l===sample[99],get=(l:typeof leaves[number])=>health([],l.id,day,old(l));
  const s=effortStatus(sample,[],old,day,plan),tasks=planEffortSession(sample,get,never,day,s,plan.pace);assert.equal(tasks[0].leafId,sample[99].id);assert.equal(tasks[0].phase,'review');assert.equal(s.reviewTarget,1);
  const p=makeEffortPlan(day,2,99,2);assert.ok(validEffortPlan(p));assert.deepEqual(newerPlan(p,plan),p);assert.deepEqual(newerPlan(plan,p),p);assert.equal(validEffortPlan({...p,deadline:'2026-02-30'}),false);
+});
+
+test('forecast uses actual intervals, finishes the new quota and never writes events',()=>{
+ const events:Event[]=[],s=effortStatus(sample,events,never,day,plan),rows=forecastWorkload(sample,events,never,day,s,7);
+ assert.deepEqual(rows.map(r=>r.newCount),[20,20,20,20,20,0,0]);
+ assert.deepEqual(rows.map(r=>r.reviewCount),[0,20,20,20,40,40,20]);
+ assert.equal(rows[6].day,plusDays(day,6));assert.equal(events.length,0);
+ const slow=makeEffortPlan(day,10,100,2);assert.equal(forecastWorkload(sample,events,never,day,effortStatus(sample,events,never,day,slow))[0].newCount,10);
+});
+test('forecast today shows only unmet work, includes unverified new leaves and respects real recall due dates',()=>{
+ const events=learn(10),s=effortStatus(sample,events,never,day,plan),rows=forecastWorkload(sample,events,never,day,s,15);
+ assert.equal(rows[0].newCount,10);assert.equal(rows[1].reviewCount,20);assert.equal(rows.reduce((n,r)=>n+r.newCount,0),90);
+ const old=(l:typeof leaves[number])=>l===sample[99];
+ const historical:Event[]=[{user_id:'a',event_id:'old1',leaf_id:sample[99].id,kind:'correct',day:plusDays(day,-1),created_at:plusDays(day,-1)+'T12:00:00Z'}];
+ const withOld=forecastWorkload(sample,historical,old,day,effortStatus(sample,historical,old,day,plan),7);
+ assert.equal(withOld[0].reviewCount,1);assert.equal(withOld[3].reviewCount,21);
+ const incomplete=learn(1).slice(0,1);
+ assert.equal(forecastWorkload(sample,incomplete,never,day,effortStatus(sample,incomplete,never,day,plan))[0].newCount,20);
 });

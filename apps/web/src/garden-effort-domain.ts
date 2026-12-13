@@ -79,3 +79,23 @@ export function adaptNewRecall(tasks:Task[],cursor:number,leaf:Leaf,ok:boolean):
  const attempt=(current.attempt??0)+1;
  return [...tasks.slice(0,cursor+1),{kind:'water',id:current.id+':repair',leafId:leaf.id,phase:'new',attempt},{kind:'game',id:current.id+':retry',leafId:leaf.id,phase:'new',variant,attempt},...tasks.slice(cursor+1)];
 }
+
+export type ForecastDay={day:string,newCount:number,reviewCount:number};
+/** Read-only projection: remaining work today, then scheduled work assuming each
+ * preceding day's targets are completed correctly. Use the actual recall intervals
+ * through health(), not a constant review multiplier. Never persist synthetic events. */
+export function forecastWorkload(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,today:string,status:EffortStatus,horizon=7):ForecastDay[]{
+ const projected=events.filter(e=>e.day<=today).slice(),out:ForecastDay[]=[];
+ const size=Math.max(1,Math.min(15,Math.floor(horizon)||7));
+ for(let i=0;i<size;i++){
+  const day=plusDays(today,i),s=i===0?status:statsFor(all,projected,legacy,day,status.deadline);
+  const pending=s.newPending,quota=Math.max(0,s.newTarget-s.newDone-pending.length);
+  const fresh=s.freshIds.slice(0,quota);
+  out.push({day,newCount:pending.length+fresh.length,reviewCount:s.reviewPending.length});
+  const add=(id:string,kind:Event['kind'],order:number)=>projected.push({user_id:'forecast',event_id:'forecast:'+day+':'+id+':'+kind,leaf_id:id,kind,day,created_at:day+'T23:59:59.99'+order+'Z'});
+  for(const id of s.reviewPending)add(id,'correct',2);
+  for(const id of pending)add(id,'correct',2);
+  for(const id of fresh){add(id,'grow',1);add(id,'correct',2)}
+ }
+ return out;
+}
