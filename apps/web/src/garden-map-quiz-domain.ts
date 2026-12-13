@@ -1,4 +1,5 @@
-import {mapQuestions,mapTopics,type MapQuestion} from './sp1007-map-questions.ts';
+import {mapQuestions,mapTopics,mapQuestionCount,type MapQuestion} from './sp1007-map-questions.ts';
+import {mapKnowledgeNodes,mapQuestionNodes} from './sp1007-map-knowledge.ts';
 import {plusDays,type Event,type Task} from './garden-domain.ts';
 import {dayDiff,type EffortPlan,type ReviewMode} from './garden-effort-domain.ts';
 export const mapById=new Map(mapQuestions.map(q=>[q.id,q]));
@@ -9,12 +10,29 @@ export const mapQuestionHealth=(events:Event[],id:string,day:string)=>{
  return {seen:rows.length>0,weak,level,due,last,correct:rows.at(-1)?.kind==='correct',today:rows.at(-1)?.day===day};
 };
 export function mapProgress(events:Event[],day:string){
- const h=new Map(mapQuestions.map(q=>[q.id,mapQuestionHealth(events,q.id,day)]));
+ const groups=new Map<string,Event[]>();for(const e of events){const rows=groups.get(e.leaf_id)??[];rows.push(e);groups.set(e.leaf_id,rows)}
+ const h=new Map(mapQuestions.map(q=>[q.id,mapQuestionHealth(groups.get(q.id)??[],q.id,day)]));
  const topics=mapTopics.map(m=>{const qs=mapQuestions.filter(q=>q.map===m.n),seen=qs.filter(q=>h.get(q.id)!.seen).length,correct=qs.filter(q=>h.get(q.id)!.correct).length,due=qs.filter(q=>{const s=h.get(q.id)!;return s.seen&&(s.weak||s.due<=day)}).length;return {n:m.n,seen,correct,total:qs.length,due,state:seen===0?'new':due?'due':correct===qs.length?'mastered':'learning'}});
  return {h,topics,seen:mapQuestions.filter(q=>h.get(q.id)!.seen).length,correct:mapQuestions.filter(q=>h.get(q.id)!.correct).length,due:mapQuestions.filter(q=>{const s=h.get(q.id)!;return s.seen&&(s.weak||s.due<=day)}).length,complete:topics.filter(m=>m.correct===m.total).length};
 }
+// Link each question to its specific nodes and propagate once to each ancestor.
+const knowledgeById=new Map(mapKnowledgeNodes.map(n=>[n.id,n]));
+const nodeQuestionIds=new Map(mapKnowledgeNodes.map(n=>[n.id,new Set<string>()]));
+for(const q of mapQuestions)for(const id of mapQuestionNodes[q.id]??[]){
+ let n=knowledgeById.get(id);while(n){nodeQuestionIds.get(n.id)!.add(q.id);n=n.parent?knowledgeById.get(n.parent):undefined}
+}
+export type MapNodeState='reference'|'new'|'learning'|'weak'|'due'|'mastered';
+export function mapNodeProgress(h:ReturnType<typeof mapProgress>['h'],day:string){
+ return mapKnowledgeNodes.map(n=>{
+  const ids=[...nodeQuestionIds.get(n.id)!];let seen=0,correct=0,weak=0,due=0;
+  for(const id of ids){const s=h.get(id);if(!s)continue;if(s.seen)seen++;if(s.correct)correct++;if(s.weak)weak++;if(s.seen&&(s.weak||s.due<=day))due++}
+  const total=ids.length,complete=total>0&&correct===total;
+  const state:MapNodeState=!total?'reference':!seen?'new':weak?'weak':complete?(due?'due':'mastered'):'learning';
+  return {id:n.id,map:n.map,total,seen,correct,due,weak,complete,state};
+ })
+}
 export function mapDayPlan(events:Event[],day:string,plan:EffortPlan,mode:ReviewMode){
- const p=mapProgress(events,day),morning=mapProgress(events.filter(e=>e.day<day),day),days=Math.max(1,dayDiff(day,plan.deadline)+1),target=Math.ceil((180-morning.seen)/days),fresh=mapQuestions.filter(q=>!p.h.get(q.id)!.seen);
+ const p=mapProgress(events,day),morning=mapProgress(events.filter(e=>e.day<day),day),days=Math.max(1,dayDiff(day,plan.deadline)+1),target=Math.ceil((mapQuestionCount-morning.seen)/days),fresh=mapQuestions.filter(q=>!p.h.get(q.id)!.seen);
  const newDone=mapQuestions.filter(q=>!morning.h.get(q.id)!.seen&&p.h.get(q.id)!.seen).length;
  const order=(a:MapQuestion,b:MapQuestion)=>{const x=morning.h.get(a.id)!,y=morning.h.get(b.id)!;return Number(y.weak)-Number(x.weak)||x.due.localeCompare(y.due)||x.level-y.level||a.id.localeCompare(b.id)};
  const due=mapQuestions.filter(q=>{const s=morning.h.get(q.id)!;return s.seen&&(s.weak||s.due<=day)}).sort(order);
