@@ -212,6 +212,7 @@ try{
  for(const n of [1,24,36]){await fast.locator('.garden-map-picker select').selectOption(String(n));await mapFrame.locator('body[data-focus-id="map:'+n+'"]').waitFor();assert.equal(await mapFrame.locator('.node').count(),556)}
  await fast.locator('.garden-map-picker select').selectOption('24');
  await fast.locator('.map-quiz-home').waitFor();
+ await mapFrame.locator('.node[data-id="map:24"][data-progress="0/14"]').waitFor();
  assert.equal(await fast.locator('.law-map-shell .garden-tree-controls').count(),1);
  assert.equal(await fast.locator('.map-quiz-home .garden-mode-card').count(),3);
  assert.equal(await fast.locator('.map-quiz-home .garden-effort-settings').count(),1);
@@ -219,14 +220,15 @@ try{
  await fast.locator('.garden-forecast-dialog[open]').waitFor();
  assert.match(await fast.locator('.garden-forecast-dialog[open]').textContent(),/Đơn vị: câu/);
  await fast.getByRole('button',{name:'Đóng biểu đồ',exact:true}).click();
- assert.match(await fast.locator('.map-quiz-home .garden-effort-targets').textContent(),/0\/36 câu/);
+ assert.match(await fast.locator('.map-quiz-home .garden-effort-targets').textContent(),/0\/72 câu/);
  await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().waitFor();
  assert.equal(await fast.locator('.garden-map-quiz .map-quiz-answers button').count(),4);
+ await mapFrame.locator('.node.studying-knowledge').first().waitFor();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().click();
  await fast.locator('.garden-map-quiz .garden-feedback').waitFor();
  assert.match(await fast.locator('.garden-map-quiz .garden-feedback').textContent(),/Đáp án:/);
- assert.match(await fast.locator('.garden-stats').textContent(),/1\/180/);
+ assert.match(await fast.locator('.garden-stats').textContent(),/1\/360/);
  await fast.getByRole('button',{name:'Đã hiểu – tiếp tục',exact:true}).click();
  await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
  await fast.getByRole('button',{name:'Tab 1',exact:true}).click();
