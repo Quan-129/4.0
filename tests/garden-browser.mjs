@@ -44,8 +44,24 @@ try{
  await page.setViewportSize({width:390,height:844});
 
  await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).click();await page.locator('.garden-target').waitFor();
- const target=await page.locator('.garden-target').textContent();const input=page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'});await input.fill(target.slice(0,8)+'!');assert.ok(await page.locator('.garden-type-text .correct').count()>=8);assert.ok(await page.locator('.garden-type-text .wrong').count()>=1);assert.ok(await page.locator('.garden-lesson-visual .garden-visual-node').count()>0);assert.equal(await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).isDisabled(),true);await input.fill(target.normalize('NFD'));await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
+ const target=await page.locator('.garden-target').textContent();const input=page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'});await input.fill(target.slice(0,8)+'!');assert.ok(await page.locator('.garden-type-text .correct').count()>=8);assert.ok(await page.locator('.garden-type-text .wrong').count()>=1);assert.ok(await page.locator('.garden-lesson-visual .garden-visual-node').count()>0);assert.equal(await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).isDisabled(),true);
+ const routeBeforePause=page.url(),draftBeforePause=await input.inputValue(),textBeforePause=await page.locator('.garden-target').textContent();
+ assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),24);
+ await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(100);
+ assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),28);
+ const geometryBeforePause=await page.locator('.garden-panel').evaluate(e=>e.getBoundingClientRect().width);
+ await page.getByRole('button',{name:'Tạm dừng',exact:true}).click();
+ await page.locator('.garden-paused-note').waitFor();
+ assert.equal(page.url(),routeBeforePause);assert.equal(await input.isDisabled(),true);assert.equal(await input.inputValue(),draftBeforePause);assert.equal(await page.locator('.garden-target').textContent(),textBeforePause);
+ assert.equal(await page.locator('.garden-panel').evaluate(e=>e.getBoundingClientRect().width),geometryBeforePause);
+ await page.getByRole('button',{name:'Tiếp tục học',exact:true}).click();await input.isEnabled();assert.equal(await input.inputValue(),draftBeforePause);assert.equal(page.url(),routeBeforePause);
+ await page.setViewportSize({width:390,height:844});
+ await input.fill(target.normalize('NFD'));await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
  for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}
+ const linkedBefore=await page.locator('.garden-game-card.linked').count();assert.ok(linkedBefore>0);
+ await page.getByRole('button',{name:'Tạm dừng',exact:true}).click();await page.locator('.garden-paused-note').waitFor();
+ assert.equal(page.url(),routeBeforePause);assert.equal(await page.getByRole('button',{name:'Kiểm tra'}).isDisabled(),true);assert.equal(await page.locator('.garden-game-card.linked').count(),linkedBefore);
+ await page.getByRole('button',{name:'Tiếp tục học',exact:true}).click();
  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.reload();await page.locator('.garden-feedback').waitFor();assert.equal(await page.getByRole('button',{name:'Kiểm tra'}).isDisabled(),true);
  await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();
