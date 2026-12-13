@@ -238,7 +238,19 @@ try{
  await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
  await fast.getByRole('button',{name:'Về chế độ học Tab 2'}).click();
  await fast.locator('.map-quiz-home').waitFor();
- const mapNode=mapFrame.locator('.node[data-id="map:24"]');const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
+ // On narrow screens the quiz controls scroll the outer page below the canvas.
+ // Return to the visible canvas and refit before performing a real pointer drag.
+ await fast.locator('.law-map-frame').scrollIntoViewIfNeeded();
+ await fast.locator('.garden-map-picker select').selectOption('24');
+ await mapFrame.locator('body[data-focus-id="map:24"]').waitFor();
+ await fast.locator('.law-map-frame').scrollIntoViewIfNeeded();
+ const mapNode=mapFrame.locator('.node[data-id="map:24"]');
+ await mapNode.scrollIntoViewIfNeeded();
+ await mapNode.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
+ const hit=await mapNode.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.node')===el});
+ assert.ok(hit,'drag starts on the visible map root');
+ assert.ok(await fast.evaluate(({x,y})=>document.elementFromPoint(x,y)?.classList.contains('law-map-frame'),{x:b.x+b.width/2,y:b.y+b.height/2}),'canvas is visible in outer viewport');
  const cameraBefore=await mapFrame.locator('#svg').getAttribute('viewBox');
  await fast.mouse.move(b.x+b.width/2,b.y+b.height/2);await fast.mouse.down();await fast.mouse.move(b.x+b.width/2+30,b.y+b.height/2+20,{steps:7});await fast.mouse.up();
  assert.notEqual(await mapFrame.locator('#svg').getAttribute('viewBox'),cameraBefore,'pan over node');
