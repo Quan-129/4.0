@@ -35,3 +35,5 @@
 .shadow-axis-band-row i{height:5px;background:#a78bfa;border-radius:3px}
 .shadow-axis-band-row:nth-child(even) i{background:#38bdf8}
 .shadow-axis>small{font-size:11px;line-height:1.4;opacity:.82}
+
+.shadow-family{display:grid;gap:8px;border:1px solid #8b5cf655;border-radius:9px;padding:8px;min-width:0}.shadow-family svg{display:block;width:100%;height:auto;overflow:visible}.shadow-family svg text{fill:currentColor}.shadow-family-share{fill:#8b5cf62a;stroke:#a78bfa;stroke-width:1}.shadow-family-branch{fill:#64748b22;stroke:#94a3b8;stroke-dasharray:3 2}.shadow-family>small{font-size:11px;line-height:1.4;opacity:.85}
