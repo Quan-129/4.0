@@ -296,9 +296,11 @@ try{
  await fast.getByRole('button',{name:'Chọn môn Vườn tri thức'}).click();
  const marketing=fast.locator('.garden-course-row[data-course="IM1019"]');await marketing.click();
  const mm=fast.frameLocator('.law-map-frame');
- await mm.locator('body[data-map-trees="10"][data-total-nodes="121"]').waitFor();
- assert.equal(await mm.locator('.node').count(),121);
- assert.match(await fast.locator('.garden-stats').textContent(),/0\/80/);
+ await mm.locator('body[data-map-trees="20"][data-total-nodes="272"]').waitFor();
+ assert.equal(await mm.locator('.node').count(),272);
+ assert.match(await fast.locator('.garden-stats').textContent(),/0\/185/);
+ await fast.locator('.garden-map-picker select').selectOption('20');
+ await mm.locator('body[data-focus-id="map:20"]').waitFor();
  await fast.locator('.garden-map-picker select').selectOption('1');
  await mm.locator('body[data-focus-id="map:1"]').waitFor();
  await fast.getByRole('button',{name:'Luyện cây đang chọn',exact:true}).click();
@@ -306,9 +308,9 @@ try{
  await answers.filter({hasText:'Need'}).filter({hasNotText:'Want'}).filter({hasNotText:'Demand'}).click();
  await fast.locator('.garden-feedback').waitFor();
  await mm.locator('.node[data-id="map:1.0.0"][data-learned="true"]').waitFor();
- assert.match(await fast.locator('.garden-stats').textContent(),/1\/80/);
+ assert.match(await fast.locator('.garden-stats').textContent(),/1\/185/);
  await fast.reload();await fast.locator('.map-quiz-home').waitFor();
- assert.match(await fast.locator('.garden-stats').textContent(),/1\/80/);
+ assert.match(await fast.locator('.garden-stats').textContent(),/1\/185/);
  await fastContext.close();
  console.log('PASS Garden Quick Play, session percent, understood shortcut, progress, feedback reload, offline, mobile and original shadowing isolation');
 }finally{await browser?.close();server.kill()}
