@@ -19,8 +19,10 @@ export function newerPlan(local:EffortPlan|undefined,remote:unknown):EffortPlan|
 type DayStats={newTarget:number,newDone:number,reviewTarget:number,reviewDone:number,reviewIds:string[],reviewPending:string[],newPending:string[],freshIds:string[],extraCorrect:number,remaining:number,weakNew:boolean};
 function statsFor(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,day:string,deadline:string):DayStats{
  const prior=events.filter(e=>e.day<day),through=events.filter(e=>e.day<=day),current=through.filter(e=>e.day===day);
- const morning=new Map(all.map(l=>[l.id,health(prior,l.id,day,legacy(l))]));
- const now=new Map(all.map(l=>[l.id,health(through,l.id,day,legacy(l))]));
+ const group=(rows:Event[])=>{const map=new Map<string,Event[]>();for(const e of rows){const list=map.get(e.leaf_id)??[];list.push(e);map.set(e.leaf_id,list)}return map};
+ const before=group(prior),after=group(through);
+ const morning=new Map(all.map(l=>[l.id,health(before.get(l.id)??[],l.id,day,legacy(l))]));
+ const now=new Map(all.map(l=>[l.id,health(after.get(l.id)??[],l.id,day,legacy(l))]));
  const rows=new Map<string,Event[]>();for(const e of current){const list=rows.get(e.leaf_id)??[];list.push(e);rows.set(e.leaf_id,list)}
  const recalled=(id:string)=>{const last=(rows.get(id)??[]).filter(e=>e.kind==='correct'||e.kind==='wrong').sort((a,b)=>(a.created_at??'').localeCompare(b.created_at??'')||a.event_id.localeCompare(b.event_id)).at(-1);return last?.kind==='correct'};
  const newToday=all.filter(l=>!morning.get(l.id)!.grown&&now.get(l.id)!.grown);
@@ -50,10 +52,10 @@ export function effortStatus(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,
  const target=s.newTarget+s.reviewTarget,base=Math.min(s.newDone,s.newTarget)+s.reviewDone;
  const complete=base===target&&!s.weakNew;
  const extras=complete?Math.max(0,s.newDone-s.newTarget)+s.extraCorrect:0;
- const units=base+extras,percent=target?Math.floor(units*100/target):100+extras*100;
+ const units=base+extras,rawPercent=target?Math.floor(units*100/target):100,percent=complete?rawPercent:Math.min(99,rawPercent);
  const cycle=Math.max(1,Math.ceil(percent/100)),fill=percent===0?0:percent%100||100;
  const allDone=s.remaining===0&&s.newPending.length===0;
- return {...s,deadline,originalDeadline:plan.deadline,daysLeft:allDone?0:Math.max(1,dayDiff(today,deadline)+1),overdue:today>deadline&&!allDone,complete,percent:!complete?Math.min(99,percent):percent,cycle,fill,units,target};
+ return {...s,deadline,originalDeadline:plan.deadline,daysLeft:allDone?0:Math.max(1,dayDiff(today,deadline)+(complete?0:1)),overdue:today>deadline&&!allDone,complete,percent,cycle,fill,units,target};
 }
 /** The regular session covers today's unmet goals, old recall first. Extra rounds
  * after 100% advance another day's worth of new material, not duplicate reviews. */
