@@ -9,7 +9,7 @@ const url='http://127.0.0.1:4177';let browser;
 try{
  for(let n=0;n<60;n++){try{if((await fetch(url)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
  browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844}});let page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Chăm sóc cây'}).waitFor();
+ await page.goto(url+'/#/garden');await page.locator('.garden-course-picker').waitFor();const courseRow=page.locator('.garden-course-row[data-course="SP1037"]');await courseRow.waitFor();await page.waitForFunction(()=>!document.querySelector('.garden-course-row[data-course="SP1037"]').disabled);assert.equal(await courseRow.getByRole('progressbar').getAttribute('aria-valuemax'),'175');assert.equal(await courseRow.getByRole('progressbar').getAttribute('aria-valuenow'),'0');await courseRow.click();await page.getByRole('button',{name:'Chăm sóc cây'}).waitFor();assert.equal(new URL(page.url()).hash,'#/garden/SP1037');await page.getByRole('button',{name:'Chọn môn Vườn tri thức'}).click();await courseRow.waitFor();await courseRow.click();await page.getByRole('button',{name:'Chăm sóc cây'}).waitFor();
  assert.match(await page.locator('.garden-stats').textContent(),/0\/175/);
  assert.equal(await page.locator('.garden-home').isVisible(),true);
  assert.equal(await page.locator('.garden-panel .garden-mode-card').count(),2);
@@ -112,6 +112,7 @@ try{
  await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();await page.waitForTimeout(400);
  assert.equal(await page.locator('.garden-svg').getAttribute('data-scope'),'ch:1');assert.equal(await page.locator('.garden-svg > g').getAttribute('transform'),beforeNextLeaf,'new leaf in same chapter must not refocus');assert.notEqual(await page.locator('.garden-node.active').getAttribute('data-node'),firstActive);
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width)}
+ await page.getByRole('button',{name:'Chọn môn Vườn tri thức'}).click();await courseRow.waitFor();assert.equal(await courseRow.getByRole('progressbar').getAttribute('aria-valuenow'),'1');
  await page.close();await context.setOffline(true);page=await context.newPage();await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/175/);
  await context.setOffline(false);
  // Skip unfinished daily activities without recording progress. Only the first leaf was learned.
