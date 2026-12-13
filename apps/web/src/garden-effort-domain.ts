@@ -1,4 +1,4 @@
-import {balanceSchedule,reviewWeight} from './garden-balance-domain';
+import {balanceSchedule,reviewWeight} from './garden-balance-domain.ts';
 import {health,plusDays,gameFor,planReviewRound,type Event,type Leaf,type Health,type Task} from './garden-domain.ts';
 
 // A deadline is inclusive. It never rolls forward merely because a learner misses a day.
