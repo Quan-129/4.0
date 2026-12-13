@@ -27,7 +27,7 @@ const authored:Record<string,[string,string[]]>={"SP1037:1:0":["Phạm vi của 
 export function gameFor(leaf:Leaf,variant:number):Game{
  const pairs=leaf.part.visual.filter(p=>p[0]&&p[1]).filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]||q[1]===p[1])===i);const [a,b]=pairs[0];const kind=gameKinds[variant%5];const n=pairs.length;
  const explanation=leaf.part.text;
- if(kind==='order'&&leaf.part.visualType==='timeline'&&n>=2&&pairs.every(p=>/^\d|^Sau bình định/.test(p[0])))return {kind,prompt:'Sắp xếp các mốc theo thứ tự trong bài học',items:pairs.map(p=>p[0]+' — '+p[1]),answers:pairs.map((_,i)=>i),options:[],explanation};
+ if(kind==='order'&&leaf.part.visualType==='timeline'&&n>=2&&pairs.every(p=>/^\d|^Sau bình định/.test(p[0])))return {kind,prompt:'Sắp xếp các mốc theo thứ tự trong bài học',items:pairs.map(p=>p[1]),answers:pairs.map((_,i)=>i),options:[],explanation};
  if(kind==='spot'&&n>=2)return {kind,prompt:'Chọn cặp bị ghép sai',items:pairs.map(([x,y],i)=>x+' — '+(i===0?pairs[1][1]:y)),answers:[0],options:[],explanation};
  if(kind==='choice'||n<2){const q=authored[leaf.id];if(q)return {kind:'choice',prompt:q[0],items:[],answers:[0],options:q[1],explanation};const other=leaves.filter(l=>l.id!==leaf.id&&l.cluster.id!==leaf.cluster.id).flatMap(l=>l.part.visual.map(p=>p[1])).filter(x=>x&&x!==b);const options=[b,...new Set(other)].slice(0,4);return {kind:'choice',prompt:'Trong mục '+leaf.part.title+', '+a+' gắn với nội dung nào?',items:[],answers:[0],options,explanation};}
  return {kind:kind==='sort'?'sort':'match',prompt:kind==='sort'?'Đưa các đặc điểm về đúng nhóm':'Ghép các luận điểm với ý nghĩa tương ứng',items:pairs.map(p=>kind==='sort'?p[1]:p[0]),options:pairs.map(p=>kind==='sort'?p[0]:p[1]),answers:pairs.map((_,i)=>i),explanation};
@@ -42,4 +42,17 @@ export function planSession(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boole
  for(let i=0;i<Math.max(fresh.length,review.length);i++){if(review[i]){add('water',review[i]);add('game',review[i],Math.floor(random()*5));}if(fresh[i]){add('grow',fresh[i]);add('game',fresh[i],i%5);if(!all.some(l=>l.cluster.id===fresh[i].cluster.id&&!get(l).grown&&!fresh.slice(0,i+1).includes(l)))add('summary',fresh[i]);}}
  if(!fresh.length&&old.length){for(const l of weighted(old.filter(l=>!review.includes(l)),weight,4,random))add('game',l,Math.floor(random()*5));}
  return out;
+}
+
+/** Continuous review works in complete rounds: weakest learned leaves first,
+ * no repeated leaf until all eligible leaves have had a turn. New leaves stay out. */
+export function planReviewRound(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,round=0):Task[]{
+ const rank=(l:Leaf)=>{const h=get(l);const overdue=h.due===null||h.due<=today;const days=h.due&&overdue?Math.min(30,Math.max(0,Math.floor((Date.parse(today)-Date.parse(h.due))/86400000))):0;return (h.weak?1000:0)+(overdue?100:0)+(5-h.level)*12+days+(star(l)?3:0)-(h.lastWater===today?2:0)};
+ return all.filter(l=>get(l).grown).sort((a,b)=>rank(b)-rank(a)||a.cluster.day-b.cluster.day||a.cluster.id-b.cluster.id||a.index-b.index).flatMap(l=>{
+  const variants=Array.from({length:5},(_,i)=>(i+round+l.index)%5);
+  // Prefer exam-style recognition and a different mechanism; timeline when available.
+  const first=l.part.visualType==='timeline'&&gameFor(l,2).kind==='order'?2:4;
+  const second=variants.find(v=>gameFor(l,v).kind!==gameFor(l,first).kind);
+  return [{kind:'water',id:'r'+round+':water:'+l.id,leafId:l.id},{kind:'game',id:'r'+round+':game:'+l.id+':0',leafId:l.id,variant:first},...(second===undefined?[]:[{kind:'game' as const,id:'r'+round+':game:'+l.id+':1',leafId:l.id,variant:second}])] as Task[];
+ });
 }
