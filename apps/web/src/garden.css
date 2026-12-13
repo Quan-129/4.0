@@ -260,3 +260,9 @@ html:has(.garden-layout){scrollbar-gutter:stable}
 .garden-step{justify-content:flex-start}
 @container (max-width:350px){.garden-home{gap:10px;padding:2px}.garden-shell .garden-mode-card{padding:10px 9px 8px}.garden-mode-top{grid-template-columns:28px minmax(0,1fr) 14px;gap:6px}.garden-mode-symbol{width:28px;font-size:26px}.garden-mode-copy small,.garden-mode-foot,.garden-home-metrics{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.garden-mode-daily::before{transition:none}}
+
+/* Active learning marker is separate from the leaf's mastery color. */
+.garden-shell .garden-locate{display:inline-flex;align-items:center;gap:5px;color:#c7f4d2;border-color:#77ad88;background:#294a36;font-weight:650;font-size:13px;white-space:nowrap}
+.garden-node.studying-leaf{filter:drop-shadow(0 0 4px #c9ffda88) drop-shadow(0 0 9px #90e5ac55)}
+.garden-study-halo{opacity:.9;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+.garden-node.studying-leaf text{font-weight:800}
