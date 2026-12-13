@@ -6,7 +6,7 @@ const maps=JSON.parse(document.getElementById('data').textContent),$=id=>documen
 const chapterNames=['Nhà nước và pháp luật','Hình sự, tố tụng hình sự và PCTN','Dân sự và tố tụng dân sự','Lao động','Sở hữu trí tuệ','Quyền con người'];
 const colors=['#8cc9ed','#c5acee','#9ed9a8','#edc984','#8bd9d4','#f0a5a2'];
 const seqs=[[3,4,5,6,7],[8,9,10,11,12,13,14,15],[18,19],[20,21,22,23,24,25,26],[27,28,29,30,31],[29,32,33],[34,35]];
-let learned=new Set(),index=-1,related=[],selected='root',focusId='root',nodes=[],edges=[],bounds,base,view;
+let mapProgressById=new Map();let learned=new Set(),index=-1,related=[],selected='root',focusId='root',nodes=[],edges=[],bounds,base,view;
 try{const s=JSON.parse(localStorage.getItem('SP1007_maps_v1')||'{}');learned=new Set((s.learned||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=36))}catch{}
 function save(){try{localStorage.setItem('SP1007_maps_v1',JSON.stringify({learned:[...learned],index:Math.max(0,index)}))}catch{}}
 if(document.body.dataset.embed==='1'||new URLSearchParams(location.search).has('embed'))document.body.classList.add('embedded');
@@ -87,12 +87,12 @@ function draw(){
  nodes.forEach(n=>{
   const leaf=!n.children.length,g=el('g',{class:'node'+(leaf?' leaf':'')+(n.id===selected?' selected':''),tabindex:0,role:'button','aria-label':n.t,'data-id':n.id,'data-map-id':n.goMap||'','data-chapter-id':n.goChapter||'','data-owner-map':n.map||'',transform:'translate('+n.x+' '+n.y+')',color:n.color});
   nodeElements.set(n.id,g);
-  el('rect',{class:'outer',x:-n.w/2,y:-n.h/2,width:n.w,height:n.h,rx:n.depth===1?24:10,fill:n.depth===1?'#2b5039':n.depth===2?'#20382b':leaf?'#101a18':'#192d23','fill-opacity':leaf?.84:1,stroke:leaf?'none':n.color,'stroke-width':n.depth===1?4:n.depth===2?2.8:1.2},g);
+  el('rect',{class:'outer',x:-n.w/2,y:-n.h/2,width:n.w,height:n.h,rx:n.depth===1?24:10,fill:n.depth===1?'#2b5039':n.depth===2?'#20382b':leaf?'#101a18':'#192d23','fill-opacity':leaf?.84:1,stroke:leaf?'none':n.goMap&&mapProgressById.has(n.goMap)?({new:'#6c7e72',learning:'#9ddcb0',due:'#e4bd65',mastered:'#58bd80'}[mapProgressById.get(n.goMap).state]||n.color):n.color,'stroke-width':n.depth===1?4:n.depth===2?2.8:1.2},g);
   
   const ht=n.lines.length*25+n.sub.length*20,top=-ht/2+19;
   n.lines.forEach((l,i)=>tx(g,0,top+i*25,l,20,n.depth<=2?n.color:'#eef5ee',750));
   n.sub.forEach((l,i)=>tx(g,0,top+n.lines.length*25+i*20,l,16,'#c3d9c9',500));
-  if(n.goMap&&learned.has(n.goMap))tx(g,n.w/2-15,-n.h/2+18,'✓',16,'#a4e6b4',800);
+  if(n.goMap&&(mapProgressById.has(n.goMap)?mapProgressById.get(n.goMap).correct===mapProgressById.get(n.goMap).total:learned.has(n.goMap)))tx(g,n.w/2-15,-n.h/2+18,'✓',16,'#a4e6b4',800);
   g.onclick=e=>{if(e.detail===0&&!moved)pick(n)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}};
  });
 }
@@ -104,18 +104,18 @@ function focus(id){focusId=id;base=fitRect(bounds);view=id==='root'?{...base}:fi
 function zoom(f,rx=.5,ry=.5){let w=Math.min(base.w*3,Math.max(180,view.w*f)),h=w*view.h/view.w;view={x:view.x+(view.w-w)*rx,y:view.y+(view.h-h)*ry,w,h};update()}
 function detail(n,open=true){
  selected=n.id;index=n.map?n.map-1:-1;const m=maps[index];document.body.dataset.mapNumber=m?String(m.n):'';
- $('title').textContent=m?String(m.n).padStart(2,'0')+' · '+m.title:'Toàn cảnh · 36 cây tư duy';
+ $('title').textContent=m?String(m.n).padStart(2,'0')+' · '+m.title:'Toàn cảnh · 36 cây tư duy';if(document.body.classList.contains('embedded'))parent.postMessage({type:'sp1007-map-selected',n:m?.n||0},'*');
  $('detailTitle').textContent=n.t;$('detail').textContent=n.d||n.s||m?.goal||'';$('trap').textContent=m?'Dễ nhầm: '+m.trap:'';$('source').textContent=m?'Nguồn: '+m.source:'';
  $('detailPanel').hidden=!open;
  world.querySelectorAll('.node.selected').forEach(g=>g.classList.remove('selected'));world.querySelector('[data-id="'+n.id+'"]')?.classList.add('selected');menu();
 }
 function pick(n){detail(n)}
 function load(i){const m=maps[i];if(!m)return;const n=nodes.find(n=>n.id==='map:'+m.n);if(n){detail(n,false);focus(n.id);save()}}
-function all(){selected='root';index=-1;document.body.dataset.mapNumber='';$('title').textContent='Toàn cảnh · 36 cây tư duy';$('detailPanel').hidden=true;world.querySelectorAll('.node.selected').forEach(g=>g.classList.remove('selected'));menu();focus('root')}
+function all(){selected='root';index=-1;if(document.body.classList.contains('embedded'))parent.postMessage({type:'sp1007-map-selected',n:0},'*');document.body.dataset.mapNumber='';$('title').textContent='Toàn cảnh · 36 cây tư duy';$('detailPanel').hidden=true;world.querySelectorAll('.node.selected').forEach(g=>g.classList.remove('selected'));menu();focus('root')}
 function menu(){
- const picker=$('mapList');for(const o of picker.options){const n=Number(o.value);if(n){const m=maps[n-1];o.textContent=String(n).padStart(2,'0')+' · '+m.title+(learned.has(n)?' ✓':'')}}
+ const picker=$('mapList');for(const o of picker.options){const n=Number(o.value);if(n){const m=maps[n-1];o.textContent=String(n).padStart(2,'0')+' · '+m.title+((mapProgressById.has(n)?mapProgressById.get(n).correct===mapProgressById.get(n).total:learned.has(n))?' ✓':'')}}
  picker.value=index>=0?String(index+1):'';
- $('learn').hidden=index<0;$('learn').textContent=learned.has(index+1)?'✓ Đã hiểu · hoàn tác':'Đã hiểu ✓';
+ $('learn').hidden=index<0||document.body.classList.contains('embedded');$('learn').textContent=learned.has(index+1)?'✓ Đã hiểu · hoàn tác':'Đã hiểu ✓';
 }
 $('mapList').append(new Option('Toàn bộ 36 sơ đồ',''));
 for(const m of maps){$('mapList').append(new Option(String(m.n).padStart(2,'0')+' · '+m.title,String(m.n)))}
@@ -163,5 +163,6 @@ const ro=new ResizeObserver(()=>{const r=svg.getBoundingClientRect();if(!bounds|
 buildTree();draw();
 function applyHash(){const q=new URLSearchParams(location.hash.slice(1));related=(document.body.dataset.related||q.get('related')||'').split(',').map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=36);const n=Number(document.body.dataset.mapTarget||q.get('map'));if(n>=1&&n<=36&&Number.isInteger(n))load(n-1);else all()}
 window.addEventListener('hashchange',applyHash);applyHash();
+window.addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data;if(d?.type==='sp1007-map-focus'&&Number.isInteger(d.n)&&d.n>=1&&d.n<=36){load(d.n-1)}else if(d?.type==='sp1007-map-progress'&&Array.isArray(d.topics)){mapProgressById=new Map(d.topics.map(v=>[v.n,v]));draw();menu()}});
 
 </script></body></html>
