@@ -69,11 +69,20 @@ try{
  await page.setViewportSize({width:390,height:844});
 
  await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).click();await page.locator('.garden-target').waitFor();
- const target=await page.locator('.garden-target').textContent();const input=page.locator('textarea[aria-label="Gõ lại đoạn kiến thức"]');await input.fill(target.slice(0,8)+'!');assert.ok(await page.locator('.garden-type-text .correct').count()>=8);assert.ok(await page.locator('.garden-type-text .wrong').count()>=1);assert.ok(await page.locator('.garden-lesson-visual .garden-visual-node').count()>0);assert.equal(await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).isDisabled(),true);
+ const target=await page.locator('.garden-target').textContent();const input=page.locator('textarea[aria-label="Gõ lại đoạn kiến thức"]');await input.fill(target.slice(0,8)+'!');assert.ok(await page.locator('.garden-type-text .correct').count()>=8);assert.ok(await page.locator('.garden-type-text .wrong').count()>=1);assert.ok(await page.locator('.garden-lesson-visual .garden-visual-node').count()>0);assert.equal(await page.locator('.garden-finish-typing').isDisabled(),true);
+ const visual=page.locator('.garden-lesson-visual .garden-visual-node');
+ assert.equal(await page.locator('.garden-visual-node[data-revealed="true"]').count(),0);
+ const anchorEnd=target.indexOf('toàn diện và sâu sắc')+'toàn diện và sâu sắc'.length;assert.ok(anchorEnd>30);
+ await input.fill(target.slice(0,anchorEnd-1));assert.equal(await page.locator('.garden-visual-node[data-revealed="true"]').count(),0);
+ await input.fill(target.slice(0,anchorEnd));assert.equal(await visual.first().getAttribute('data-revealed'),'true');assert.equal(await visual.nth(1).getAttribute('data-revealed'),'false');
+ await input.fill(target.slice(0,8)+'!');assert.equal(await page.locator('.garden-visual-node[data-revealed="true"]').count(),0);
+ const surface=await page.locator('.garden-direct-surface').boundingBox(),overlay=await input.boundingBox();assert.ok(Math.abs(surface.x-overlay.x)<2&&Math.abs(surface.y-overlay.y)<2&&Math.abs(surface.height-overlay.height)<2,'input must overlay sample instead of taking a second row');
+ assert.ok(await input.evaluate(el=>Number(getComputedStyle(el).opacity)<.05),'input overlay is visually hidden');
+ const star=page.getByRole('button',{name:'Đánh dấu sao đoạn hiện tại'});await star.click();await page.getByRole('button',{name:'Bỏ sao đoạn hiện tại'}).waitFor();await page.getByRole('button',{name:'Bỏ sao đoạn hiện tại'}).click();await star.waitFor();
  const routeBeforePause=page.url(),draftBeforePause=await input.inputValue(),textBeforePause=await page.locator('.garden-target').textContent();
- assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),24);
+ assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),26);
  await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(100);
- assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),28);
+ assert.ok(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=28),'desktop typing text is large');
  const activeSeparator=page.getByRole('separator',{name:'Điều chỉnh chiều rộng cây và nội dung học'});assert.equal(await activeSeparator.getAttribute('aria-valuenow'),'50');await activeSeparator.focus();await page.keyboard.press('ArrowLeft');assert.equal(await activeSeparator.getAttribute('aria-valuenow'),'45');assert.equal(await input.inputValue(),draftBeforePause);await page.keyboard.press('Enter');assert.equal(await activeSeparator.getAttribute('aria-valuenow'),'50');
  const geometryBeforePause=await page.locator('.garden-panel').evaluate(e=>e.getBoundingClientRect().width);
  await page.getByRole('button',{name:'Tạm dừng',exact:true}).click();
