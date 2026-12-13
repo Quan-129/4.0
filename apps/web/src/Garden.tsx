@@ -17,37 +17,68 @@ const nodeById=new Map(nodes.map(n=>[n.id,n]));
 const scopeOf=(id:string)=>byId.has(id)?'cl:'+byId.get(id)!.cluster.id:nodeById.has(id)?id:'root';
 const scopedLeaves=(id:string)=>leaves.filter(l=>id==='root'||id==='ch:'+l.chapter||id==='cl:'+l.cluster.id||id===l.id);
 function wrap(title:string,max:number){const lines:string[]=[];let line='';for(const word of title.split(/\s+/u)){if(line&&(line+' '+word).length>max){lines.push(line);line=''}line+=(line?' ':'')+word;}if(line)lines.push(line);return lines;}
-/** Semantic zoom: show one parent and its immediate children. A central trunk
- * keeps wide text labels readable instead of fitting 55 leaves into one frame. */
-function gardenLayout(scope:string,view:Size){
- const parent=nodeById.get(scope)??nodes[0],children=nodes.filter(n=>n.parent_id===parent.id);
- const W=Math.max(300,view.width-36),gutter=Math.max(36,Math.min(100,W*.11)),w=Math.min(330,(W-gutter)/2),font=W<500?15:19;
- const center=W/2,rootWidth=Math.min(W-12,360),rootLines=wrap(parent.title,Math.floor(rootWidth/(font*.56))),rootHeight=Math.max(72,rootLines.length*(font+5)+34);
- const root:LayoutNode={...parent,x:center-rootWidth/2,y:12,width:rootWidth,height:rootHeight,lines:rootLines};
- const placed:LayoutNode[]=[root];let y=root.y+root.height+55;
- for(let i=0;i<children.length;i+=2){const row=children.slice(i,i+2).map(n=>({...n,lines:wrap(n.title,Math.max(11,Math.floor((w-24)/(font*.56))))}));const height=Math.max(76,...row.map(n=>n.lines.length*(font+5)+34));row.forEach((n,j)=>placed.push({...n,x:j===0?center-gutter/2-w:center+gutter/2,y,width:w,height,lines:n.lines}));y+=height+18;}
- return {nodes:placed,bounds:{x:0,y:0,width:W,height:Math.max(root.y+root.height+16,y-4)},font,center};
+/** Stable, full-tree layout: balance chapter canopies by measured height.
+ * Each canopy has two columns of clusters, each cluster has two columns of leaves.
+ * Dedicated branch corridors keep connectors out of the text rectangles. */
+function gardenLayout(){
+ const placed:LayoutNode[]=[],edges:{id:string,d:string,depth:number}[]=[];
+ const kids=(id:string)=>nodes.filter(n=>n.parent_id===id);
+ const chapterWidth=784,clusterWidth=344,leafWidth=152,leafGap=40,colGap=64,rowGap=22;
+ const font=(depth:number)=>depth===1?34:depth===2?29:depth===3?22:16;
+ function box(n:MindNode,width:number,x=0,y=0):LayoutNode{const f=font(n.depth),lines=wrap(n.title,Math.max(10,Math.floor((width-20)/(f*.54))));return {...n,x,y,width,height:Math.max(n.depth===4?52:76,lines.length*(f+3)+(n.depth===4?16:34)),lines};}
+ function cluster(n:MindNode){const root=box(n,clusterWidth);const children=kids(n.id).map(l=>box(l,leafWidth));const local=[root];let y=root.height+20;
+  for(let i=0;i<children.length;i+=2){const row=children.slice(i,i+2),h=Math.max(...row.map(l=>l.height));row.forEach((l,j)=>local.push({...l,x:j*(leafWidth+leafGap),y,height:h}));y+=h+10;}
+  return {root,local,height:y-10};
+ }
+ function canopy(n:MindNode){const root=box(n,chapterWidth-40,20),groups=kids(n.id).map(cluster),local=[root],links:typeof edges=[];let y=root.height+34;
+  const cx=chapterWidth/2;
+  for(let i=0;i<groups.length;i+=2){const row=groups.slice(i,i+2),h=Math.max(...row.map(g=>g.height));row.forEach((g,j)=>{const x=16+j*(clusterWidth+colGap),center=x+clusterWidth/2,edge=j===0?x+clusterWidth:x,cy=y+g.root.height/2;
+   for(const l of g.local)local.push({...l,x:l.x+x,y:l.y+y});
+   links.push({id:g.root.id,depth:3,d:`M${cx} ${cy-18} Q${cx} ${cy} ${edge} ${cy}`});
+   const ls=g.local.slice(1),last=ls.at(-1);
+   if(last)links.push({id:g.root.id+':stem',depth:4,d:`M${center} ${y+g.root.height} V${y+last.y+last.height/2}`});
+   for(const l of ls){const mid=y+l.y+l.height/2,side=l.x===0?x+l.width:x+l.x;links.push({id:l.id,depth:4,d:`M${center} ${mid-12} Q${center} ${mid} ${side} ${mid}`});}
+  });y+=h+rowGap;}
+  const last=local.filter(l=>l.depth===3).at(-1);
+  if(last)links.unshift({id:n.id+':stem',depth:3,d:`M${cx} ${root.height} V${last.y+last.height/2}`});
+  return {n,root,local,links,height:y-rowGap};
+ }
+ const root=box(nodes[0],480),canopies=kids('root').map(canopy),sides:[typeof canopies,typeof canopies]=[[],[]],heights=[0,0];
+ for(const c of [...canopies].sort((a,b)=>b.height-a.height||a.n.order-b.n.order)){const side=heights[0]<=heights[1]?0:1;sides[side].push(c);heights[side]+=c.height+34;}
+ sides.forEach(s=>s.sort((a,b)=>a.n.order-b.n.order));
+ const gap=124,W=chapterWidth*2+gap,center=W/2,top=root.height+46;placed.push({...root,x:center-root.width/2,y:0});
+ sides.forEach((side,i)=>{let y=top;const x=i===0?0:chapterWidth+gap,lane=center+(i===0?-25:25);
+  for(const c of side){const cy=y+c.root.height/2,edge=i===0?x+c.root.x+c.root.width:x+c.root.x;
+   edges.push({id:c.n.id,depth:2,d:`M${center} ${root.height} Q${lane} ${root.height+20} ${lane} ${root.height+40} V${cy-18} Q${lane} ${cy} ${edge} ${cy}`});
+   for(const n of c.local)placed.push({...n,x:n.x+x,y:n.y+y});
+   for(const e of c.links)edges.push({...e,d:e.d,offset:{x,y}} as typeof e&{offset:{x:number,y:number}});
+   y+=c.height+34;
+  }
+ });
+ const bounds={x:-8,y:-8,width:W+16,height:Math.max(...placed.map(n=>n.y+n.height))+16};
+ return {nodes:placed,edges:edges as (typeof edges[number]&{offset?:Point})[],bounds,font};
 }
+const fullLayout=gardenLayout();
 const normal=(v:string)=>v.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('vi');
 function Tree({get,focus,onPick,active}:{get:(l:Leaf)=>Health,focus:string,active:string,onPick:(id:string)=>void}){
  const host=useRef<HTMLDivElement>(null),world=useRef<SVGGElement>(null),cam=useRef<Camera>({x:0,y:0,scale:1}),raf=useRef(0),pointers=useRef(new Map<number,Point>()),prev=useRef<ReturnType<typeof measurePointers>>(null),moved=useRef(false),start=useRef<Point|null>(null);
  const [zoom,setZoom]=useState(100),[view,setView]=useState<Size>({width:760,height:600});
- const scope=scopeOf(focus),layout=useMemo(()=>gardenLayout(scope,view),[scope,view.width,view.height]),positions=new Map(layout.nodes.map(n=>[n.id,n]));
- const parent=nodeById.get(scope),up=parent?.parent_id??'root';
+ const scope=scopeOf(focus),layout=fullLayout;
+ const parent=nodeById.get(focus),up=parent?.parent_id??'root';
  function paint(c:Camera){cam.current=c;world.current?.setAttribute('transform','translate('+c.x+' '+c.y+') scale('+c.scale+')');setZoom(Math.round(c.scale*100))}
  function cancel(){cancelAnimationFrame(raf.current)}
  function animate(to:Camera){cancel();if(matchMedia('(prefers-reduced-motion: reduce)').matches){paint(to);return}const from=cam.current,t=performance.now();function frame(now:number){const p=Math.min(1,(now-t)/300),k=1-(1-p)**3;paint({x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,scale:from.scale+(to.scale-from.scale)*k});if(p<1)raf.current=requestAnimationFrame(frame)}raf.current=requestAnimationFrame(frame)}
- function target(){return fitCamera(layout.bounds,view,12,1.25)}
+ function target(id=focus){if(id==='root')return fitCamera(layout.bounds,view,12,1.25);const group=layout.nodes.filter(n=>n.id===id||(id.startsWith('ch:')&&scopedLeaves(id).some(l=>l.id===n.id||'cl:'+l.cluster.id===n.id))||(id.startsWith('cl:')&&n.parent_id===id));if(!group.length)return fitCamera(layout.bounds,view,12,1.25);const x=Math.min(...group.map(n=>n.x)),y=Math.min(...group.map(n=>n.y)),width=Math.max(...group.map(n=>n.x+n.width))-x,height=Math.max(...group.map(n=>n.y+n.height))-y;return fitCamera({x:x-24,y:y-28,width:width+48,height:height+56},view,18,byId.has(id)?1.55:1.25)}
  useLayoutEffect(()=>{const el=host.current;if(!el)return;const measure=()=>{const width=el.clientWidth,height=el.clientHeight;if(width>0&&height>0)setView(v=>v.width===width&&v.height===height?v:{width,height})};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>ro.disconnect()},[]);
- useLayoutEffect(()=>{paint(target());return cancel},[scope,view.width,view.height]);
- useEffect(()=>{const n=positions.get(focus);if(byId.has(focus)&&n){const fit=target();if(fit.scale<.82)animate(fitCamera({x:n.x-40,y:n.y-75,width:n.width+80,height:n.height+150},view,18,1.15));else animate(fit)}},[focus,scope,view.width,view.height]);
+ useLayoutEffect(()=>{paint(target());return cancel},[view.width,view.height]);
+ useEffect(()=>{animate(target());return cancel},[focus]);
  const change=(f:number)=>{cancel();paint(zoomCamera(cam.current,{x:view.width/2,y:view.height/2},f,.05,4))};
  const point=(e:{clientX:number,clientY:number})=>{const r=host.current!.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
- const root=layout.nodes[0],last=layout.nodes.at(-1)!;
- return <div className="garden-tree"><div className="garden-tree-controls"><button onClick={()=>{onPick('root');if(scope==='root')animate(target())}}>Toàn cây</button>{scope!=='root'&&<button onClick={()=>onPick(up)}>↑ Cấp trên</button>}<span className="garden-breadcrumb">{scope==='root'?'Toàn cảnh':parent?.title}</span><button onClick={()=>change(1.25)} aria-label="Phóng to">+</button><button onClick={()=>change(.8)} aria-label="Thu nhỏ">−</button><button onClick={()=>animate(target())} aria-label="Vừa khung cây">{zoom}%</button></div><div className="garden-viewport" ref={host} onWheel={e=>{cancel();paint(zoomCamera(cam.current,point(e),Math.exp(-e.deltaY*.0015),.05,4))}} onPointerDown={e=>{cancel();const p=point(e);if(!pointers.current.size){moved.current=false;start.current=p}pointers.current.set(e.pointerId,p);prev.current=measurePointers([...pointers.current.values()]);}} onPointerMove={e=>{if(!pointers.current.has(e.pointerId))return;const p=point(e);pointers.current.set(e.pointerId,p);const cur=measurePointers([...pointers.current.values()]),last=prev.current;if(cur&&last&&(pointers.current.size>1||start.current&&Math.hypot(p.x-start.current.x,p.y-start.current.y)>4)){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);paint(gestureCamera(cam.current,last,cur,last.distance&&cur.distance?cur.distance/last.distance:1,.05));}prev.current=cur;}} onPointerUp={e=>{pointers.current.delete(e.pointerId);prev.current=measurePointers([...pointers.current.values()]);}} onPointerCancel={e=>{pointers.current.delete(e.pointerId);prev.current=measurePointers([...pointers.current.values()]);}}>
- <svg className="garden-svg" aria-label="Cây tri thức tương tác" data-scope={scope}><g ref={world}>{layout.nodes.length>1&&<path d={`M${layout.center} ${root.y+root.height} V${last.y+last.height/2}`} stroke="#9c7950" strokeWidth="9" strokeLinecap="round" fill="none"/>}{layout.nodes.slice(1).map(n=>{const l=byId.get(n.id),grown=l?get(l).grown:scopedLeaves(n.id).some(x=>get(x).grown),left=n.x<layout.center,edge=left?n.x+n.width:n.x;return <path key={n.id} d={`M${layout.center} ${n.y+n.height/2-24} Q${layout.center} ${n.y+n.height/2} ${edge} ${n.y+n.height/2}`} stroke={grown?'#a98658':'#637467'} strokeWidth={l?4:7} strokeLinecap="round" strokeDasharray={grown?undefined:'5 7'} fill="none"/>})}
- {layout.nodes.map(n=>{const l=byId.get(n.id),h=l?get(l):null,kids=scopedLeaves(n.id),grown=kids.filter(x=>get(x).grown).length,need=kids.filter(x=>{const s=get(x);return s.grown&&(!s.due||s.due<=dayKey())}).length;return <g key={n.id} data-node={n.id} transform={`translate(${n.x} ${n.y})`} onClick={()=>{if(!moved.current)onPick(n.id)}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick(n.id)}}} role="button" tabIndex={0} aria-label={n.title+(h?' · '+h.label:'')} className={'garden-node'+(active===n.id?' active':'')}>{l&&h?<><path d={`M3 ${n.height/2} Q3 -2 ${n.width*.42} 5 Q${n.width*.88} -3 ${n.width-3} ${n.height/2} Q${n.width*.84} ${n.height+3} ${n.width*.46} ${n.height-5} Q4 ${n.height+3} 3 ${n.height/2}Z`} fill={h.fill} stroke={colors[l.kind]} strokeWidth={active===n.id?4:3} opacity={h.grown?1:.72}/><title>{h.label}</title></>:<rect width={n.width} height={n.height} rx="15" fill={n.id===scope?'#31573c':'#213e2e'} stroke={n.id===scope?'#a4e2b3':'#779b80'} strokeWidth={2}/>}
- <text x={n.width/2} y={(n.height-(n.lines.length-1)*(layout.font+5))/2+(l?5:-5)} fill={h&&h.grown?'#11291b':'#f1f8f2'} textAnchor="middle" fontSize={layout.font} fontWeight="650">{n.lines.map((s,i)=><tspan key={i} x={n.width/2} dy={i?layout.font+5:0}>{s}</tspan>)}</text>{!l&&<text x={n.width/2} y={n.height-10} textAnchor="middle" fontSize={Math.max(11,layout.font-5)} fill="#c0dcc5">{grown}/{kids.length} lá · {need} cần ôn</text>}</g>})}</g></svg></div><div className="garden-chapters">{titles.map((t,i)=><button key={t} aria-pressed={scope==='ch:'+(i+1)||scopedLeaves(scope).some(l=>l.chapter===i+1)&&scope!=='root'} onClick={()=>onPick('ch:'+(i+1))}>Chương {i+1}</button>)}<span>Chạm cành để mở · Kéo / zoom để khám phá</span></div></div>
+ const selectedLeaves=new Set(scopedLeaves(focus).map(l=>l.id));
+ return <div className="garden-tree"><div className="garden-tree-controls"><button onClick={()=>{onPick('root');animate(target('root'))}}>Toàn cây</button>{focus!=='root'&&<button onClick={()=>onPick(up)}>↑ Cấp trên</button>}<span className="garden-breadcrumb">{focus==='root'?'Toàn cảnh · toàn bộ cây':parent?.title}</span><button onClick={()=>change(1.25)} aria-label="Phóng to">+</button><button onClick={()=>change(.8)} aria-label="Thu nhỏ">−</button><button onClick={()=>{onPick('root');animate(target('root'))}} aria-label="Vừa khung cây">{zoom}%</button></div><div className="garden-viewport" ref={host} onWheel={e=>{cancel();paint(zoomCamera(cam.current,point(e),Math.exp(-e.deltaY*.0015),.05,4))}} onPointerDown={e=>{cancel();const p=point(e);if(!pointers.current.size){moved.current=false;start.current=p}pointers.current.set(e.pointerId,p);prev.current=measurePointers([...pointers.current.values()]);}} onPointerMove={e=>{if(!pointers.current.has(e.pointerId))return;const p=point(e);pointers.current.set(e.pointerId,p);const cur=measurePointers([...pointers.current.values()]),last=prev.current;if(cur&&last&&(pointers.current.size>1||start.current&&Math.hypot(p.x-start.current.x,p.y-start.current.y)>4)){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);paint(gestureCamera(cam.current,last,cur,last.distance&&cur.distance?cur.distance/last.distance:1,.05));}prev.current=cur;}} onPointerUp={e=>{pointers.current.delete(e.pointerId);prev.current=measurePointers([...pointers.current.values()]);}} onPointerCancel={e=>{pointers.current.delete(e.pointerId);prev.current=measurePointers([...pointers.current.values()]);}}>
+ <svg className="garden-svg" aria-label="Cây tri thức tương tác" data-scope={scope}><g ref={world}>{layout.edges.map((edge,i)=>{const id=edge.id.replace(/:stem$/,''),l=byId.get(id),grown=l?get(l).grown:scopedLeaves(id).some(x=>get(x).grown);return <path key={i} d={edge.d} transform={edge.offset?`translate(${edge.offset.x} ${edge.offset.y})`:undefined} stroke={grown?'#a98658':'#637467'} strokeWidth={edge.depth===2?11:edge.depth===3?6:3} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={grown?undefined:'5 7'} fill="none"/>})}
+ {layout.nodes.map(n=>{const l=byId.get(n.id),h=l?get(l):null,kids=scopedLeaves(n.id),grown=kids.filter(x=>get(x).grown).length,need=kids.filter(x=>{const s=get(x);return s.grown&&(!s.due||s.due<=dayKey())}).length;return <g key={n.id} data-node={n.id} data-depth={n.depth} data-parent={n.parent_id??''} transform={`translate(${n.x} ${n.y})`} onClick={()=>{if(!moved.current)onPick(n.id)}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick(n.id)}}} role="button" tabIndex={0} aria-label={n.title+(h?' · '+h.label:'')} className={'garden-node'+(active===n.id?' active':'')} opacity={focus==='root'||n.id===focus||n.depth<=2||kids.some(x=>selectedLeaves.has(x.id))?1:.65}>{l&&h?<><path d={`M3 ${n.height/2} Q3 -2 ${n.width*.42} 5 Q${n.width*.88} -3 ${n.width-3} ${n.height/2} Q${n.width*.84} ${n.height+3} ${n.width*.46} ${n.height-5} Q4 ${n.height+3} 3 ${n.height/2}Z`} fill={h.fill} stroke={colors[l.kind]} strokeWidth={active===n.id?4:3} opacity={h.grown?1:.72}/><title>{h.label}</title></>:<rect width={n.width} height={n.height} rx="15" fill={n.id===scope?'#31573c':'#213e2e'} stroke={n.id===scope?'#a4e2b3':'#779b80'} strokeWidth={2}/>}
+ <text x={n.width/2} y={(n.height-(n.lines.length-1)*(layout.font(n.depth)+3))/2+(l?5:-5)} fill={h&&h.grown?'#11291b':'#f1f8f2'} textAnchor="middle" fontSize={layout.font(n.depth)} fontWeight="650">{n.lines.map((s,i)=><tspan key={i} x={n.width/2} dy={i?layout.font+5:0}>{s}</tspan>)}</text>{!l&&<text x={n.width/2} y={n.height-10} textAnchor="middle" fontSize={Math.max(12,layout.font(n.depth)-7)} fill="#c0dcc5">{grown}/{kids.length} lá · {need} cần ôn</text>}</g>})}</g></svg></div><div className="garden-chapters">{titles.map((t,i)=><button key={t} aria-pressed={scope==='ch:'+(i+1)||scopedLeaves(scope).some(l=>l.chapter===i+1)&&scope!=='root'} onClick={()=>onPick('ch:'+(i+1))}>Chương {i+1}</button>)}<span>Chạm cành để zoom · Toàn cây luôn được giữ</span></div></div>
 }
 function GameView({game,seed,onResult,disabled}:{game:Game,seed:number,onResult:(ok:boolean)=>void,disabled:boolean}){
  const random=useMemo(()=>{let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}},[seed]);
