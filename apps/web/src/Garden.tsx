@@ -16,6 +16,7 @@ export type GardenShadow={ready:boolean,state:(id:number)=>{selfReported:boolean
 type GardenProps={store:GardenStore,shadow:GardenShadow,exit:()=>void};
 function createGardenView(curriculum:GardenCurriculum){
  const {leaves,titles,title,code,range}=curriculum;
+ const dailyVersion=code==='SP1007'?6:5;
 const byId=new Map(leaves.map(l=>[l.id,l]));
 const clusters=[...new Map(leaves.map(l=>[l.cluster.id,l.cluster])).values()];
 const node=(id:string,parent_id:string|null,depth:number,order:number,title:string):MindNode=>({id,parent_id,depth,order,title,kind:'garden',prepare:''});
@@ -49,7 +50,7 @@ function gardenLayout(){
   });y+=h+rowGap;}
   return {n,root,local,links,height:y-rowGap};
  }
- const columnCount=code==='SP1007'?2:3;
+ const columnCount=3;
  const root=box(nodes[0],760),canopies=kids('root').map(canopy),sides:typeof canopies[]=Array.from({length:columnCount},()=>[]),heights=Array(columnCount).fill(0) as number[];
  for(const c of [...canopies].sort((a,b)=>b.height-a.height||a.n.order-b.n.order)){const side=heights.indexOf(Math.min(...heights));sides[side].push(c);heights[side]+=c.height+40;}
  sides.forEach(s=>s.sort((a,b)=>a.n.order-b.n.order));
@@ -115,6 +116,7 @@ function LessonVisual({part,leafId,progress}:{part:Part,leafId?:string,progress?
  return <aside className={'garden-lesson-visual garden-visual-v2 '+part.visualType} aria-label="Minh họa kiến thức">
  <div className="garden-visual-top"><strong>{label}</strong><small>{part.sourceLabel??'Slide '+part.sourceSlides.join(', ')}</small></div>
  {part.axis&&<section className="shadow-axis" aria-label={part.axis.caption}><div className="shadow-axis-line"><span className="shadow-axis-arrow" aria-hidden="true">›</span>{part.axis.marks.map((m,i)=><span className="shadow-axis-mark" key={i} style={{left:m.at+'%'}}><i/><b>{m.label}</b></span>)}</div><div className="shadow-axis-bands">{part.axis.bands.map((b,i)=><div className="shadow-axis-band-row" key={i}><span style={{left:b.from+'%',width:(b.to-b.from)+'%'}}><i/>{b.label}</span></div>)}</div><small>{part.axis.caption}</small></section>}
+ {part.tree&&<section className="shadow-family"><svg role="img" aria-label={part.tree.caption} viewBox={'0 0 380 '+(Math.max(...part.tree.nodes.map(n=>n.y))+35)}>{part.tree.edges.map(([from,to])=>{const a=part.tree!.nodes.find(n=>n.id===from),b=part.tree!.nodes.find(n=>n.id===to);if(!a||!b)return null;const mid=(a.y+b.y)/2;return <path key={from+':'+to} d={'M'+a.x+' '+(a.y+21)+' V'+mid+' H'+b.x+' V'+(b.y-21)} fill="none" stroke="currentColor" strokeOpacity=".48" strokeWidth="1.6"/>;})}{part.tree.nodes.map(n=><g key={n.id} transform={'translate('+n.x+' '+n.y+')'}><rect x="-45" y="-21" width="90" height="42" rx="7" className={n.branch?'shadow-family-branch':'shadow-family-share'}/><text textAnchor="middle" y="-4" fontSize="10.5">{n.label}</text><text textAnchor="middle" y="12" fontSize="11.5" fontWeight="700">{n.amount}</text></g>)}</svg><small>{part.tree.caption}</small></section>}{part.tables?.map((table,i)=><section key={i} className="shadow-estate-table"><strong>{table.title}</strong><small>Đơn vị: triệu đồng</small><div className="shadow-estate-scroll" tabIndex={0} aria-label={'Bảng chia '+table.title}><table><thead><tr>{['Người','DC','PL','P','M','+/−','KQ'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{table.rows.map((r,j)=><tr key={j}>{r.map((v,k)=>k===0?<th key={k} scope="row">{v}</th>:<td key={k} className={k===5?(v.startsWith('+')?'estate-plus':v.startsWith('−')?'estate-minus':''):k===6?'estate-result':''}>{v}</td>)}</tr>)}</tbody><tfoot><tr><th scope="row" colSpan={6}>Tổng kết quả</th><td>{table.total}</td></tr></tfoot></table></div><small>{table.caption}</small></section>)}
  {part.stage!==undefined&&<section className="garden-stage-list" aria-label="Năm giai đoạn theo slide 79"><strong>Tiến trình hình thành tư tưởng</strong>{formationStages.map(s=><div key={s.id} className={s.id===part.stage?'current':''} aria-current={s.id===part.stage?'step':undefined}><b>{s.date}</b><span>{s.label}</span></div>)}</section>}
  <div className={'garden-visual-nodes '+(part.flow?'linked':'')}>{part.visual.map(([a,b],i)=><div className={'garden-visual-node '+(lit(i)?'revealed':'pending')} data-revealed={lit(i)?'true':'false'} key={i}><span className="garden-node-index">{lit(i)?'✓':String(i+1).padStart(2,'0')}</span><strong>{a}</strong>{b&&<span>{b}</span>}</div>)}</div>
  {part.visualType==='tree'&&<div className={'garden-visual-result '+(allLit?'revealed':'pending')}>{title}</div>}
@@ -196,13 +198,13 @@ return function GardenView({store,shadow,exit}:GardenProps){
   if(mode==='daily'&&!store.effortPlan?.reviewMode)await store.setEffortPlan(chosen);
   const daily=()=>planEffortSession(leaves,get,star,today,effortStatus(leaves,store.events,legacy,today,chosen),chosen.pace);
   if(saved){let tasks=reconcileQueue((saved.schedulerVersion??0)>=2?saved.tasks:upgradeQueue(saved.tasks,saved.cursor),saved.cursor,store.events,saved.pausedAt??now,id=>{const l=byId.get(id);return !!l&&get(l).grown},saved.feedback);
-   if(mode==='daily'&&(saved.schedulerVersion!==5||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
+   if(mode==='daily'&&(saved.schedulerVersion!==dailyVersion||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
     const current=tasks[saved.cursor];if(current)tasks=[...tasks.slice(0,saved.cursor),...tasks.slice(saved.cursor).filter(t=>t.leafId===current.leafId),...daily().filter(t=>t.leafId!==current.leafId)];
    }
-   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?5:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
+   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?dailyVersion:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
    else if(mode==='review'){const round=(saved.round??0)+1;next={...saved,tasks:reviewRound(round),cursor:0,round,feedback:undefined,paused:false,pausedAt:undefined,schedulerVersion:2};}}
   if(!next){const tasks=mode==='daily'?daily():reviewRound(0);
-   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?5:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
+   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?dailyVersion:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
   if(!next.tasks.length){setErr('Chưa có kiến thức phù hợp để học.');return}
   await store.setSession(next);setPanelOpen(true)
  });

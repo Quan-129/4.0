@@ -203,16 +203,27 @@ test('extra learning redistributes the remaining quota without moving the chosen
 
 import {gardenCurricula} from '../apps/web/src/garden-domain.ts';
 import {clusters as legalSource} from '../apps/web/src/sp1007-shadowing-domain.ts';
-test('SP1007 days 11.1–11.4 reuse exact source paragraphs, keep stable ordinals and omit review duplicates',()=>{
+test('SP1007 days 11.1–11.10 reuse exact source paragraphs, keep stable ordinals and omit review duplicates',()=>{
  const legal=gardenCurricula.SP1007.leaves;
- assert.equal(legal.length,64);assert.deepEqual([1,2,3,4].map(n=>legal.filter(l=>l.chapter===n).length),[15,15,17,17]);
- assert.equal(new Set(legal.map(l=>l.id)).size,64);
+ assert.equal(legal.length,164);assert.deepEqual(Array.from({length:10},(_,i)=>i+1).map(n=>legal.filter(l=>l.chapter===n).length),[15,15,17,17,17,17,17,17,17,15]);
+ assert.equal(legal.filter(l=>l.chapter<=4).length,64);
+ assert.equal(new Set(legal.map(l=>l.id)).size,164);
  assert.ok(legal.every(l=>!leaves.some(x=>x.id===l.id)));
- for(const l of legal){const p=legalSource.find(c=>c.id===l.cluster.id)!.parts[l.index];assert.equal(l.part.text,p.text);assert.deepEqual(l.part.visual,p.visual);assert.deepEqual(l.part.axis,p.axis);assert.ok(l.part.sourceLabel?.includes('SP1007'));assert.ok(!/^Ôn\s/u.test(l.part.title));
+ for(const l of legal){const p=legalSource.find(c=>c.id===l.cluster.id)!.parts[l.index];assert.equal(l.part.text,p.text);assert.deepEqual(l.part.visual,p.visual);assert.deepEqual(l.part.axis,p.axis);assert.deepEqual(l.part.tree,p.tree);assert.deepEqual(l.part.tables,p.tables);assert.ok(l.part.sourceLabel?.includes('SP1007'));assert.ok(!/^(Ôn\s|Tổng ôn\s)/u.test(l.part.title));
   for(let v=0;v<5;v++){const g=gameFor(l,v);assert.equal(g.explanation,p.text);assert.ok(g.answers.length>0);assert.ok(g.answers.every(a=>a>=0&&a<(g.options.length||g.items.length)));if(g.kind==='choice')assert.equal(new Set(g.options).size,4);else if(g.kind==='match'||g.kind==='sort')assert.equal(new Set(g.options).size,g.options.length);}
  }
- const s=effortStatus(legal,[],never,day,makeEffortPlan(day,5,64,3,'quick'));
- const rows=forecastWorkload(legal,[],never,day,s);assert.deepEqual(rows.map(r=>r.newCount),[13,13,13,13,12]);assert.equal(rows.reduce((n,r)=>n+r.newCount,0),64);
- assert.ok(planEffortSession(legal,l=>health([],l.id,day),never,day,s,13).every(t=>t.leafId.startsWith('SP1007:')));
- const foreign=learn(10);assert.equal(effortStatus(legal,foreign,never,day,makeEffortPlan(day,5,64,3,'quick')).newDone,0);
+ const s=effortStatus(legal,[],never,day,makeEffortPlan(day,5,164,3,'quick'));
+ const rows=forecastWorkload(legal,[],never,day,s);assert.deepEqual(rows.map(r=>r.newCount),[33,33,33,33,32]);assert.equal(rows.reduce((n,r)=>n+r.newCount,0),164);
+ assert.ok(planEffortSession(legal,l=>health([],l.id,day),never,day,s,33).every(t=>t.leafId.startsWith('SP1007:')));
+ const foreign=learn(10);assert.equal(effortStatus(legal,foreign,never,day,makeEffortPlan(day,5,164,3,'quick')).newDone,0);
+});
+
+test('SP1007 expansion preserves old leaf progress and adds only unlearned source material',()=>{
+ const legal=gardenCurricula.SP1007.leaves,old=legal.filter(l=>l.chapter<=4),legacy=(l:typeof legal[number])=>old.includes(l);
+ const plan=makeEffortPlan(day,5,64,1,'quick'),s=effortStatus(legal,[],legacy,day,plan);
+ const chart=forecastWorkload(legal,[],legacy,day,s);
+ assert.equal(chart.reduce((n,r)=>n+r.newCount,0),100);
+ assert.deepEqual(chart.map(r=>r.newCount),[20,20,20,20,20]);
+ assert.ok(legal.some(l=>l.part.tree)&&legal.some(l=>l.part.tables?.length));
+ assert.ok(planEffortSession(legal,l=>health([],l.id,day,legacy(l)),never,day,s,13).filter(t=>t.kind==='grow').every(t=>!old.some(l=>l.id===t.leafId)));
 });

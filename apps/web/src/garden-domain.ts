@@ -1,14 +1,14 @@
 import {clusters,type Cluster,type Part} from './sp1037-shadowing-domain.ts';
 import {lawLeaves,lawGame,lawTitles,type GardenCourseCode} from './garden-law-domain.ts';
-import type {Axis} from './sp1007-shadowing-domain.ts';
-export type GardenPart=Part&{axis?:Axis,sourceLabel?:string};
+import type {Axis,FamilyTree,EstateTable} from './sp1007-shadowing-domain.ts';
+export type GardenPart=Part&{axis?:Axis,tree?:FamilyTree,tables?:EstateTable[],sourceLabel?:string};
 export type {GardenCourseCode};
 export type LeafKind='key'|'trap'|'note'|'application';
 export type Leaf={id:string,cluster:Cluster,index:number,chapter:number,part:GardenPart,kind:LeafKind,typing:string};
 const trapTitles=/phân biệt|hai lực lượng|quan hệ bình đẳng|vai trò quyết định|hai nguyên tắc|ba quan điểm/i;
 export const chapterOf=(day:number)=>day===111?1:day<=113?2:day<=115?3:day<=117?4:day===118?5:6;
 export const leaves:Leaf[]=clusters.filter(c=>c.day>=111&&c.day<=120&&c.reviewOf===undefined).flatMap(cluster=>cluster.parts.map((part,index)=>({id:'SP1037:'+cluster.id+':'+index,cluster,index,chapter:chapterOf(cluster.day),part,kind:trapTitles.test(part.title)?'trap':/ý nghĩa|giá trị|minh chứng|vận dụng/.test(part.title.toLowerCase())?'application':part.visualType==='timeline'?'note':'key',typing:part.visual.map(([a,b])=>a+': '+b).join('; ')})));
-export const gardenCurricula={SP1037:{code:'SP1037' as const,title:'Tư tưởng Hồ Chí Minh',range:'11.1–11.10',leaves,titles:['Khái niệm và phương pháp','Cơ sở, quá trình và giá trị','Độc lập dân tộc và chủ nghĩa xã hội','Đảng và Nhà nước','Đại đoàn kết dân tộc và đoàn kết quốc tế','Văn hóa, đạo đức, con người']},SP1007:{code:'SP1007' as const,title:'Pháp luật đại cương',range:'11.1–11.4',leaves:lawLeaves,titles:lawTitles}};
+export const gardenCurricula={SP1037:{code:'SP1037' as const,title:'Tư tưởng Hồ Chí Minh',range:'11.1–11.10',leaves,titles:['Khái niệm và phương pháp','Cơ sở, quá trình và giá trị','Độc lập dân tộc và chủ nghĩa xã hội','Đảng và Nhà nước','Đại đoàn kết dân tộc và đoàn kết quốc tế','Văn hóa, đạo đức, con người']},SP1007:{code:'SP1007' as const,title:'Pháp luật đại cương',range:'11.1–11.10',leaves:lawLeaves,titles:lawTitles}};
 export type GardenCurriculum=typeof gardenCurricula[GardenCourseCode];
 export const intervals=[1,3,7,14,30] as const;
 export type Kind='grow'|'water'|'correct'|'wrong'|'summary';
