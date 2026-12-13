@@ -680,6 +680,112 @@ export const visualAnchors:Record<string,(string|null)[]>={
     "hòa bình, độc lập, phát triển",
     "tự lực tự cường",
     "làm hạt nhân đoàn kết"
+  ],
+
+  "61:0": [
+    "theo nghĩa rộng",
+    "theo phương thức sử dụng công cụ sinh hoạt",
+    "theo nghĩa hẹp",
+    "theo nghĩa hẹp hơn"
+  ],
+  "61:1": [
+    "mọi phương thức sinh hoạt",
+    "đòi hỏi của sự sinh tồn",
+    "phương thức sử dụng các kết quả đó"
+  ],
+  "62:0": [
+    "giải phóng chính trị",
+    "mở đường cho văn hóa phát triển",
+    "phục vụ nhiệm vụ chính trị"
+  ],
+  "62:1": [
+    "kiến trúc thượng tầng",
+    "tác động tích cực trở lại kinh tế"
+  ],
+  "62:2": [
+    "Cách mạng giải phóng dân tộc",
+    "giải phóng xã hội",
+    "văn hóa phát triển"
+  ],
+  "63:0": [
+    "tự tôn dân tộc",
+    "lễ hội, truyền thống",
+    "xây dựng và bảo vệ Tổ quốc"
+  ],
+  "63:1": [
+    "chắt lọc tinh hoa văn hóa nhân loại",
+    "hợp với tinh thần dân chủ",
+    "văn hóa dân tộc làm gốc"
+  ],
+  "64:0": [
+    "toàn bộ tiến trình cách mạng",
+    "vật chất và tinh thần",
+    "văn hóa đạo đức"
+  ],
+  "64:1": [
+    "một nội dung quan trọng",
+    "rất phong phú",
+    "đấu tranh trên lĩnh vực văn hóa"
+  ],
+  "64:2": [
+    "phục vụ",
+    "tư tưởng, khát vọng của nhân dân"
+  ],
+  "64:3": [
+    "trước Cách mạng tháng Tám",
+    "trong kháng chiến chống thực dân Pháp",
+    "thời kỳ xây dựng chủ nghĩa xã hội"
+  ],
+  "65:0": [
+    "gia đình, anh em, họ hàng, bè bạn",
+    "đồng bào cả nước",
+    "cả loài người",
+    "cấu trúc kinh tế, xã hội cụ thể"
+  ],
+  "65:1": [
+    "vừa là mục tiêu, vừa là động lực",
+    "giải phóng dân tộc",
+    "chế độ dân chủ nhân dân",
+    "tiến dần lên chủ nghĩa xã hội"
+  ],
+  "65:2": [
+    "giành lại độc lập cho dân tộc",
+    "giai cấp này đối với giai cấp khác",
+    "bất bình đẳng xã hội"
+  ],
+  "65:3": [
+    "mọi người là chủ, văn minh, tiến bộ",
+    "điều kiện xã hội làm tha hóa con người"
+  ],
+  "65:4": [
+    "kết hợp chặt chẽ với nhau",
+    "một phần giải phóng xã hội và giải phóng con người",
+    "mở đường cho giải phóng xã hội, giải phóng giai cấp và giải phóng con người"
+  ],
+  "65:5": [
+    "vốn quý nhất",
+    "động lực quyết định thành công",
+    "sự nghiệp của quần chúng nhân dân",
+    "sức mạnh đoàn kết của nhân dân"
+  ],
+  "66:0": [
+    "vừa cấp bách vừa lâu dài",
+    "ý nghĩa chiến lược",
+    "xây dựng con người xã hội chủ nghĩa"
+  ],
+  "66:1": [
+    "tinh thần làm chủ xã hội chủ nghĩa",
+    "hăng hái bảo vệ Tổ quốc",
+    "tinh thần quốc tế trong sáng",
+    "phong cách quần chúng"
+  ],
+  "66:2": [
+    "tự rèn luyện, tu dưỡng",
+    "xây dựng cơ chế, tính khoa học"
+  ],
+  "67:0": [
+    "đúng đắn vai trò của văn hóa",
+    "công nghiệp hóa, hiện đại hóa và hội nhập quốc tế"
   ]
 
 };
