@@ -1,4 +1,4 @@
-// SP1037: Days 11.1–11.7. Sources: lecture slides 8–232; CĐR 15/01/2026.
+// SP1037: Days 11.1–11.8. Sources: lecture slides 8–299; CĐR 15/01/2026.
 export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
 export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
@@ -3284,7 +3284,938 @@ export const clusters:Cluster[]=[
         "flow": true
       }
     ]
+  },
+
+  {
+    "id": 46,
+    "day": 118,
+    "title": "Ôn Ngày 11.7 (+1 ngày)",
+    "reviewOf": 117,
+    "parts": [
+      {
+        "title": "Ba nội dung về Nhà nước",
+        "text": "Nhà nước dân chủ là của dân, do dân, vì dân. Nhà nước pháp quyền gồm hợp hiến, hợp pháp; thượng tôn pháp luật; pháp quyền nhân nghĩa. Nhà nước trong sạch, vững mạnh cần kiểm soát quyền lực và phòng chống tiêu cực.",
+        "visual": [
+          [
+            "Dân chủ",
+            "Của dân · do dân · vì dân"
+          ],
+          [
+            "Pháp quyền",
+            "Hợp hiến, hợp pháp · thượng tôn · nhân nghĩa"
+          ],
+          [
+            "Trong sạch",
+            "Kiểm soát quyền lực · chống tiêu cực"
+          ]
+        ],
+        "sourceSlides": [
+          201,
+          203,
+          205,
+          208,
+          218,
+          224
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "day": 118,
+    "title": "Ôn Ngày 11.5 (+3 ngày)",
+    "reviewOf": 115,
+    "parts": [
+      {
+        "title": "CNXH và độc lập dân tộc",
+        "text": "Độc lập dân tộc là cơ sở, tiền đề tiến lên chủ nghĩa xã hội; chủ nghĩa xã hội bảo đảm độc lập dân tộc vững chắc. Nội lực dân tộc, nhân dân là động lực quyết định. Ba điều kiện bảo đảm: Đảng lãnh đạo, đại đoàn kết toàn dân tộc, gắn bó với cách mạng thế giới.",
+        "visual": [
+          [
+            "Quan hệ",
+            "Tiền đề ↔ bảo đảm"
+          ],
+          [
+            "Động lực",
+            "Nội lực dân tộc, nhân dân"
+          ],
+          [
+            "Điều kiện",
+            "Đảng · toàn dân · quốc tế"
+          ]
+        ],
+        "sourceSlides": [
+          153,
+          154,
+          161,
+          164,
+          168
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "day": 118,
+    "title": "Ôn Ngày 11.1 (+7 ngày)",
+    "reviewOf": 111,
+    "parts": [
+      {
+        "title": "Khái niệm và phương pháp",
+        "text": "Tư tưởng Hồ Chí Minh là hệ thống quan điểm toàn diện và sâu sắc về những vấn đề cơ bản của cách mạng Việt Nam. Phương pháp luận: thống nhất tính đảng và tính khoa học, lý luận và thực tiễn; quan điểm lịch sử - cụ thể, toàn diện - hệ thống, kế thừa - phát triển.",
+        "visual": [
+          [
+            "Khái niệm",
+            "Hệ thống quan điểm"
+          ],
+          [
+            "Hai thống nhất",
+            "Đảng – khoa học; lý luận – thực tiễn"
+          ],
+          [
+            "Ba quan điểm",
+            "Lịch sử – cụ thể; toàn diện – hệ thống; kế thừa – phát triển"
+          ]
+        ],
+        "sourceSlides": [
+          8,
+          17,
+          19,
+          20,
+          22
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "day": 118,
+    "title": "Vai trò chiến lược của đại đoàn kết",
+    "parts": [
+      {
+        "title": "Vấn đề sống còn",
+        "text": "Đại đoàn kết toàn dân tộc có ý nghĩa chiến lược, quyết định thành bại của cách mạng. Mỗi giai đoạn có thể điều chỉnh chính sách và phương pháp tập hợp, nhưng không thay đổi chủ trương đại đoàn kết. Đoàn kết, đoàn kết, đại đoàn kết; thành công, thành công, đại thành công.",
+        "visual": [
+          [
+            "Vai trò",
+            "Quyết định thành bại"
+          ],
+          [
+            "Có thể đổi",
+            "Chính sách, phương pháp"
+          ],
+          [
+            "Không đổi",
+            "Chủ trương đại đoàn kết"
+          ]
+        ],
+        "sourceSlides": [
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Mục tiêu và nhiệm vụ hàng đầu",
+        "text": "Đại đoàn kết là mục tiêu, nhiệm vụ hàng đầu của cách mạng Việt Nam và của Đảng, phải quán triệt trong mọi đường lối, chủ trương. Đoàn kết là yêu cầu khách quan của quần chúng. Đảng tập hợp, hướng dẫn quần chúng tạo sức mạnh tổng hợp vì độc lập, tự do, hạnh phúc.",
+        "visual": [
+          [
+            "Đảng",
+            "Nhiệm vụ hàng đầu"
+          ],
+          [
+            "Quần chúng",
+            "Yêu cầu khách quan"
+          ],
+          [
+            "Mục tiêu",
+            "Độc lập, tự do, hạnh phúc"
+          ]
+        ],
+        "sourceSlides": [
+          240,
+          241
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "day": 118,
+    "title": "Lực lượng và điều kiện đại đoàn kết",
+    "parts": [
+      {
+        "title": "Chủ thể toàn dân",
+        "text": "Chủ thể đại đoàn kết là toàn thể nhân dân, tất cả người Việt Nam yêu nước thuộc các giai cấp, tầng lớp, giới, đồng bào, tôn giáo. Nhân dân vừa là con người Việt Nam cụ thể, vừa là tập hợp đông đảo quần chúng. Phải đứng vững trên lập trường giai cấp công nhân, giải quyết hài hòa quan hệ giai cấp và dân tộc.",
+        "visual": [
+          [
+            "Chủ thể",
+            "Mọi người Việt Nam yêu nước"
+          ],
+          [
+            "Nhân dân",
+            "Cá nhân và quần chúng"
+          ],
+          [
+            "Lập trường",
+            "Giai cấp công nhân, hài hòa với dân tộc"
+          ]
+        ],
+        "sourceSlides": [
+          242,
+          243,
+          244,
+          245,
+          247
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Nền tảng và hạt nhân",
+        "text": "Công nhân, nông dân và trí thức là nền tảng của khối đại đoàn kết toàn dân tộc. Nền tảng càng vững chắc thì khối đoàn kết càng mở rộng. Đoàn kết trong Đảng tạo sức mạnh cho khối đại đoàn kết và cách mạng Việt Nam.",
+        "visual": [
+          [
+            "Nền tảng",
+            "Công nhân – nông dân – trí thức"
+          ],
+          [
+            "Quan hệ",
+            "Nền tảng vững, đoàn kết mở rộng"
+          ],
+          [
+            "Đảng",
+            "Đoàn kết trong Đảng"
+          ]
+        ],
+        "sourceSlides": [
+          248,
+          249,
+          250
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Bốn điều kiện xây dựng",
+        "text": "Bốn điều kiện xây dựng khối đại đoàn kết: lấy lợi ích chung làm điểm quy tụ, tôn trọng lợi ích khác biệt chính đáng; kế thừa truyền thống yêu nước, nhân nghĩa, đoàn kết; có lòng khoan dung, độ lượng; có niềm tin vào nhân dân.",
+        "visual": [
+          [
+            "Điểm quy tụ",
+            "Lợi ích chung, tôn trọng khác biệt"
+          ],
+          [
+            "Truyền thống",
+            "Yêu nước, nhân nghĩa, đoàn kết"
+          ],
+          [
+            "Thái độ",
+            "Khoan dung, độ lượng"
+          ],
+          [
+            "Niềm tin",
+            "Vào nhân dân"
+          ]
+        ],
+        "sourceSlides": [
+          251,
+          252
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Minh họa chương trình Việt Minh",
+        "text": "Slide 246 minh họa Chương trình Việt Minh và Mười chính sách lớn của Việt Minh. Các chính sách bao quát độc lập dân tộc, quyền tự do dân chủ và bình quyền, ruộng đất, lao động, giáo dục, kinh tế, đối ngoại. Đây là minh họa cho việc tập hợp rộng rãi nhân dân bằng lợi ích chung.",
+        "visual": [
+          [
+            "Tài liệu",
+            "Chương trình và Mười chính sách lớn"
+          ],
+          [
+            "Phạm vi",
+            "Độc lập, dân chủ, kinh tế, xã hội"
+          ],
+          [
+            "Ý nghĩa minh họa",
+            "Tập hợp rộng rãi nhân dân"
+          ]
+        ],
+        "sourceSlides": [
+          246
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "day": 118,
+    "title": "Mặt trận dân tộc thống nhất",
+    "parts": [
+      {
+        "title": "Hình thức tổ chức",
+        "text": "Khối đại đoàn kết toàn dân tộc chỉ trở thành lực lượng to lớn, có sức mạnh khi được tập hợp, tổ chức thành một khối vững chắc là Mặt trận dân tộc thống nhất.",
+        "visual": [
+          [
+            "Đầu vào",
+            "Khối đại đoàn kết toàn dân tộc"
+          ],
+          [
+            "Tổ chức",
+            "Mặt trận dân tộc thống nhất"
+          ],
+          [
+            "Kết quả",
+            "Lực lượng to lớn, có sức mạnh"
+          ]
+        ],
+        "sourceSlides": [
+          253
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Các mốc 1930–1939",
+        "text": "Các hình thức Mặt trận theo slide 254: Hội phản đế đồng minh năm 1930; Phản đế liên minh năm 1935; Mặt trận Thống nhất Nhân dân Phản đế năm 1936; Mặt trận Dân chủ Đông Dương năm 1938; Mặt trận Thống nhất Dân tộc Phản đế Đông Dương năm 1939.",
+        "visual": [
+          [
+            "1930",
+            "Hội phản đế đồng minh"
+          ],
+          [
+            "1935",
+            "Phản đế liên minh"
+          ],
+          [
+            "1936",
+            "Thống nhất Nhân dân Phản đế"
+          ],
+          [
+            "1938",
+            "Dân chủ Đông Dương"
+          ],
+          [
+            "1939",
+            "Thống nhất Dân tộc Phản đế Đông Dương"
+          ]
+        ],
+        "sourceSlides": [
+          254
+        ],
+        "visualType": "timeline",
+        "flow": true
+      },
+      {
+        "title": "Các mốc 1941–1976",
+        "text": "Các mốc còn lại theo slide 254: Việt Minh năm 1941; Mặt trận Liên Việt năm 1951; Mặt trận Tổ quốc Việt Nam năm 1955 và 1976. Tên gọi và hình thức tổ chức thay đổi qua các giai đoạn.",
+        "visual": [
+          [
+            "1941",
+            "Việt Minh"
+          ],
+          [
+            "1951",
+            "Mặt trận Liên Việt"
+          ],
+          [
+            "1955 và 1976",
+            "Mặt trận Tổ quốc Việt Nam"
+          ]
+        ],
+        "sourceSlides": [
+          254
+        ],
+        "visualType": "timeline",
+        "flow": true
+      },
+      {
+        "title": "Nguyên tắc nền tảng và vai trò Đảng",
+        "text": "Mặt trận xây dựng trên nền tảng liên minh công nhân, nông dân, trí thức dưới sự lãnh đạo của Đảng. Đảng vừa là thành viên, vừa là lực lượng lãnh đạo Mặt trận; không có lợi ích riêng tách khỏi lợi ích toàn dân tộc. Đảng nắm bắt thực tiễn, vạch đường lối và phương pháp phù hợp.",
+        "visual": [
+          [
+            "Nền tảng",
+            "Liên minh công – nông – trí"
+          ],
+          [
+            "Đảng",
+            "Thành viên và lãnh đạo"
+          ],
+          [
+            "Phương thức",
+            "Nắm thực tiễn, vạch đường lối"
+          ]
+        ],
+        "sourceSlides": [
+          255,
+          256,
+          257
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Hiệp thương dân chủ",
+        "text": "Mặt trận hoạt động theo nguyên tắc hiệp thương dân chủ để quy tụ các tầng lớp, giai cấp, đảng phái, dân tộc, tôn giáo. Lợi ích chung phải được tôn trọng; lợi ích riêng không phù hợp cần giải quyết trên cơ sở lợi ích chung của dân tộc.",
+        "visual": [
+          [
+            "Nguyên tắc",
+            "Hiệp thương dân chủ"
+          ],
+          [
+            "Tập hợp",
+            "Nhiều thành phần khác nhau"
+          ],
+          [
+            "Giải quyết",
+            "Lợi ích chung làm cơ sở"
+          ]
+        ],
+        "sourceSlides": [
+          258,
+          259
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đoàn kết lâu dài, chân thành",
+        "text": "Đoàn kết lâu dài, chặt chẽ, chân thành, giúp đỡ nhau cùng tiến bộ. Phương châm cầu đồng tồn dị: lấy cái chung hạn chế cái riêng, cái khác biệt. Đoàn kết thực sự vừa đoàn kết vừa đấu tranh, học cái tốt, phê bình cái sai trên lập trường thân ái, vì nước, vì dân.",
+        "visual": [
+          [
+            "Yêu cầu",
+            "Lâu dài, chặt chẽ, chân thành"
+          ],
+          [
+            "Phương châm",
+            "Cầu đồng tồn dị"
+          ],
+          [
+            "Thực chất",
+            "Đoàn kết và đấu tranh thân ái"
+          ]
+        ],
+        "sourceSlides": [
+          260,
+          261,
+          262
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "day": 118,
+    "title": "Ba phương thức xây dựng đại đoàn kết",
+    "parts": [
+      {
+        "title": "Vận động quần chúng",
+        "text": "Làm tốt vận động quần chúng để thu hút, đoàn kết mọi người, tạo động lực phát triển kinh tế, xã hội và văn hóa. Đảng, Nhà nước giáo dục, tuyên truyền, hướng dẫn nhân dân thực hiện chủ trương, đường lối, chính sách và pháp luật.",
+        "visual": [
+          [
+            "Phương thức",
+            "Vận động quần chúng"
+          ],
+          [
+            "Mục tiêu",
+            "Động lực phát triển"
+          ],
+          [
+            "Thực hiện",
+            "Giáo dục, tuyên truyền, hướng dẫn"
+          ]
+        ],
+        "sourceSlides": [
+          263,
+          264,
+          265
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đoàn thể phù hợp",
+        "text": "Thành lập đoàn thể, tổ chức quần chúng phù hợp từng giai cấp, dân tộc, vùng miền. Các tổ chức tập hợp, giáo dục, rèn luyện, vận động nhân dân tham gia cách mạng và bảo vệ quyền, lợi ích của mình.",
+        "visual": [
+          [
+            "Tổ chức",
+            "Phù hợp từng đối tượng"
+          ],
+          [
+            "Nhiệm vụ",
+            "Tập hợp, giáo dục, rèn luyện"
+          ],
+          [
+            "Quyền lợi",
+            "Tham gia và bảo vệ lợi ích"
+          ]
+        ],
+        "sourceSlides": [
+          266,
+          267
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Tập hợp trong Mặt trận",
+        "text": "Các đoàn thể và tổ chức quần chúng được tập hợp, đoàn kết trong Mặt trận dân tộc thống nhất. Mặt trận càng rộng rãi, chặt chẽ, thống nhất thì khối đại đoàn kết càng mạnh mẽ, bền vững. Đoàn thể và Mặt trận là sợi dây gắn kết Đảng với nhân dân.",
+        "visual": [
+          [
+            "Tập hợp",
+            "Trong Mặt trận"
+          ],
+          [
+            "Hiệu quả",
+            "Rộng rãi, chặt chẽ, bền vững"
+          ],
+          [
+            "Liên hệ",
+            "Đảng với nhân dân"
+          ]
+        ],
+        "sourceSlides": [
+          268,
+          269
+        ],
+        "visualType": "flow",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "day": 118,
+    "title": "Sự cần thiết của đoàn kết quốc tế",
+    "parts": [
+      {
+        "title": "Kết hợp hai sức mạnh",
+        "text": "Đoàn kết quốc tế nhằm kết hợp sức mạnh dân tộc với sức mạnh thời đại, tập hợp lực lượng bên ngoài, tranh thủ sự đồng tình, ủng hộ, giúp đỡ của bạn bè quốc tế. Sức mạnh dân tộc tổng hợp yếu tố vật chất và tinh thần; sức mạnh thời đại là sức mạnh phong trào cách mạng thế giới.",
+        "visual": [
+          [
+            "Dân tộc",
+            "Vật chất và tinh thần"
+          ],
+          [
+            "Thời đại",
+            "Phong trào cách mạng thế giới"
+          ],
+          [
+            "Mục đích",
+            "Tạo sức mạnh tổng hợp"
+          ]
+        ],
+        "sourceSlides": [
+          270,
+          271,
+          272,
+          273
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Góp phần thực hiện mục tiêu thời đại",
+        "text": "Đoàn kết quốc tế còn nhằm cùng nhân dân thế giới thực hiện thắng lợi các mục tiêu cách mạng thời đại: hòa bình, độc lập dân tộc và chủ nghĩa xã hội. Chủ nghĩa yêu nước chân chính gắn với chủ nghĩa quốc tế vô sản. Hồ Chí Minh kiên trì củng cố đoàn kết các lực lượng cách mạng thế giới.",
+        "visual": [
+          [
+            "Mục tiêu",
+            "Hòa bình, độc lập dân tộc, CNXH"
+          ],
+          [
+            "Tư tưởng",
+            "Yêu nước chân chính + quốc tế vô sản"
+          ],
+          [
+            "Thực tiễn",
+            "Củng cố đoàn kết quốc tế"
+          ]
+        ],
+        "sourceSlides": [
+          274,
+          275,
+          276,
+          278,
+          279
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Chống tư tưởng cản trở đoàn kết",
+        "text": "Tăng cường đoàn kết quốc tế cần chống chủ nghĩa cơ hội, chủ nghĩa vị kỷ dân tộc, chủ nghĩa sôvanh; giáo dục chủ nghĩa yêu nước chân chính kết hợp với chủ nghĩa quốc tế vô sản.",
+        "visual": [
+          [
+            "Chống",
+            "Cơ hội, vị kỷ dân tộc, sôvanh"
+          ],
+          [
+            "Giáo dục",
+            "Yêu nước chân chính và quốc tế vô sản"
+          ]
+        ],
+        "sourceSlides": [
+          277
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "day": 118,
+    "title": "Lực lượng đoàn kết quốc tế",
+    "parts": [
+      {
+        "title": "Bốn lực lượng theo slide 280",
+        "text": "Bài giảng liệt kê bốn lực lượng: phong trào cộng sản và công nhân quốc tế; phong trào giải phóng dân tộc; phong trào hòa bình, dân chủ; phong trào phản chiến của nhân dân các nước.",
+        "visual": [
+          [
+            "1",
+            "Cộng sản và công nhân quốc tế"
+          ],
+          [
+            "2",
+            "Giải phóng dân tộc"
+          ],
+          [
+            "3",
+            "Hòa bình, dân chủ"
+          ],
+          [
+            "4",
+            "Phản chiến của nhân dân các nước"
+          ]
+        ],
+        "sourceSlides": [
+          280
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Công nhân và giải phóng dân tộc",
+        "text": "Đoàn kết giai cấp công nhân quốc tế là bảo đảm vững chắc cho thắng lợi của chủ nghĩa cộng sản. Với phong trào giải phóng dân tộc, cần đoàn kết giữa các dân tộc thuộc địa và giữa cách mạng thuộc địa với cách mạng vô sản chính quốc.",
+        "visual": [
+          [
+            "Công nhân quốc tế",
+            "Bảo đảm thắng lợi"
+          ],
+          [
+            "Thuộc địa",
+            "Đoàn kết giữa các dân tộc"
+          ],
+          [
+            "Chính quốc",
+            "Đoàn kết với cách mạng thuộc địa"
+          ]
+        ],
+        "sourceSlides": [
+          281,
+          282
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Hòa bình, dân chủ và phản chiến",
+        "text": "Đối với lực lượng tiến bộ, người yêu chuộng hòa bình, dân chủ, tự do và công lý, Hồ Chí Minh gắn cuộc đấu tranh với các mục tiêu chung đó để tranh thủ sự ủng hộ, khơi gợi lương tri thế giới. Phong trào phản chiến của nhân dân các nước ủng hộ nhân dân Việt Nam.",
+        "visual": [
+          [
+            "Điểm chung",
+            "Hòa bình, dân chủ, tự do, công lý"
+          ],
+          [
+            "Cách tập hợp",
+            "Khơi gợi lương tri"
+          ],
+          [
+            "Minh họa",
+            "Phong trào phản chiến"
+          ]
+        ],
+        "sourceSlides": [
+          283,
+          284
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "day": 118,
+    "title": "Bốn hình thức tổ chức đoàn kết quốc tế",
+    "parts": [
+      {
+        "title": "Bốn mặt trận",
+        "text": "Đoàn kết quốc tế là vấn đề có tính nguyên tắc, không phải thủ đoạn chính trị. Bốn hình thức: Mặt trận đại đoàn kết giữa các dân tộc; Mặt trận Việt Nam – Lào – Campuchia; Mặt trận nhân dân Á - Phi đoàn kết với Việt Nam; Mặt trận nhân dân thế giới đoàn kết với Việt Nam.",
+        "visual": [
+          [
+            "Tính chất",
+            "Nguyên tắc"
+          ],
+          [
+            "1 và 2",
+            "Các dân tộc; Việt Nam – Lào – Campuchia"
+          ],
+          [
+            "3",
+            "Nhân dân Á - Phi"
+          ],
+          [
+            "4",
+            "Nhân dân thế giới"
+          ]
+        ],
+        "sourceSlides": [
+          285,
+          286
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Chính quốc – thuộc địa và Đông Dương",
+        "text": "Năm 1924, Hồ Chí Minh nêu quan điểm thành lập Mặt trận thống nhất nhân dân chính quốc và thuộc địa. Từ năm 1941, thành lập Việt Minh, giúp Lào và Campuchia thành lập mặt trận yêu nước để khơi dậy sức mạnh và quyền tự quyết của mỗi dân tộc.",
+        "visual": [
+          [
+            "1924",
+            "Mặt trận chính quốc – thuộc địa"
+          ],
+          [
+            "1941",
+            "Việt Minh; mặt trận yêu nước Lào, Campuchia"
+          ],
+          [
+            "Nguyên tắc",
+            "Quyền tự quyết mỗi dân tộc"
+          ]
+        ],
+        "sourceSlides": [
+          287
+        ],
+        "visualType": "timeline",
+        "flow": true
+      },
+      {
+        "title": "Mặt trận Á - Phi",
+        "text": "Hồ Chí Minh củng cố hữu nghị, hợp tác với Trung Quốc và đoàn kết các dân tộc châu Á, châu Phi giành độc lập. Từ những năm 20 thế kỷ XX, Người tham gia sáng lập Hội Liên hiệp thuộc địa tại Pháp và Hội Liên hiệp các dân tộc bị áp bức tại Trung Quốc, góp phần đặt cơ sở cho Mặt trận Á - Phi.",
+        "visual": [
+          [
+            "Hữu nghị",
+            "Trung Quốc; các dân tộc Á - Phi"
+          ],
+          [
+            "Pháp",
+            "Hội Liên hiệp thuộc địa"
+          ],
+          [
+            "Trung Quốc",
+            "Hội Liên hiệp các dân tộc bị áp bức"
+          ]
+        ],
+        "sourceSlides": [
+          288,
+          289
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Mặt trận nhân dân thế giới",
+        "text": "Trong giai đoạn giành độc lập, xây dựng quan hệ với Mặt trận dân chủ và lực lượng đồng minh chống phát xít, nâng cao vị thế Việt Nam. Trong kháng chiến chống thực dân Pháp và đế quốc Mỹ, tranh thủ sự đồng tình, ủng hộ của các nước xã hội chủ nghĩa và bạn bè quốc tế.",
+        "visual": [
+          [
+            "Giành độc lập",
+            "Mặt trận dân chủ, đồng minh chống phát xít"
+          ],
+          [
+            "Kết quả",
+            "Nâng cao vị thế"
+          ],
+          [
+            "Kháng chiến",
+            "Tranh thủ các nước XHCN, bạn bè quốc tế"
+          ]
+        ],
+        "sourceSlides": [
+          290
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "day": 118,
+    "title": "Hai nguyên tắc đoàn kết quốc tế",
+    "parts": [
+      {
+        "title": "Thống nhất mục tiêu và lợi ích",
+        "text": "Đoàn kết quốc tế trên cơ sở thống nhất mục tiêu và lợi ích, có lý, có tình; phải tìm những điểm tương đồng. Bài giảng phân biệt ba đối tượng: các dân tộc trên thế giới, phong trào cộng sản và công nhân quốc tế, các lực lượng tiến bộ trên thế giới.",
+        "visual": [
+          [
+            "Cơ sở",
+            "Thống nhất mục tiêu, lợi ích"
+          ],
+          [
+            "Phương châm",
+            "Có lý, có tình"
+          ],
+          [
+            "Đối tượng",
+            "Dân tộc; cộng sản, công nhân; tiến bộ"
+          ]
+        ],
+        "sourceSlides": [
+          291,
+          292
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Độc lập, tự chủ",
+        "text": "Đoàn kết quốc tế trên cơ sở độc lập, tự chủ. Tranh thủ sự đồng tình, ủng hộ, giúp đỡ của các lực lượng quốc tế nhằm tăng thêm nội lực, tạo sức mạnh thực hiện thắng lợi nhiệm vụ cách mạng đã đặt ra.",
+        "visual": [
+          [
+            "Cơ sở",
+            "Độc lập, tự chủ"
+          ],
+          [
+            "Bên ngoài",
+            "Đồng tình, ủng hộ, giúp đỡ"
+          ],
+          [
+            "Mục đích",
+            "Tăng nội lực"
+          ]
+        ],
+        "sourceSlides": [
+          293
+        ],
+        "visualType": "flow",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "day": 118,
+    "title": "Vận dụng đoàn kết trong giai đoạn hiện nay",
+    "parts": [
+      {
+        "title": "Ba hướng vận dụng",
+        "text": "Quán triệt tư tưởng đại đoàn kết và đoàn kết quốc tế trong hoạch định đường lối của Đảng; xây dựng đại đoàn kết trên nền tảng công - nông - trí dưới sự lãnh đạo của Đảng; kết hợp đại đoàn kết toàn dân tộc với đoàn kết quốc tế. Slide 297 minh họa chương trình 65 năm nghĩa tình Việt Nam – Cuba năm 2025.",
+        "visual": [
+          [
+            "Đường lối",
+            "Quán triệt tư tưởng đoàn kết"
+          ],
+          [
+            "Nền tảng",
+            "Công - nông - trí, Đảng lãnh đạo"
+          ],
+          [
+            "Kết hợp",
+            "Trong nước và quốc tế"
+          ],
+          [
+            "Minh họa",
+            "Việt Nam – Cuba năm 2025"
+          ]
+        ],
+        "sourceSlides": [
+          294,
+          295,
+          296,
+          297
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Năm việc xây dựng đại đoàn kết",
+        "text": "Đẩy mạnh tuyên truyền; tăng cường lãnh đạo của Đảng và quản lý của Nhà nước; giải quyết tốt quan hệ lợi ích giữa các giai cấp, tầng lớp; tăng cường quan hệ mật thiết giữa nhân dân với Đảng, Nhà nước; đấu tranh với quan điểm phá hoại, chia rẽ khối đại đoàn kết.",
+        "visual": [
+          [
+            "1",
+            "Tuyên truyền"
+          ],
+          [
+            "2",
+            "Lãnh đạo, quản lý"
+          ],
+          [
+            "3",
+            "Quan hệ lợi ích"
+          ],
+          [
+            "4",
+            "Gắn bó với dân"
+          ],
+          [
+            "5",
+            "Chống chia rẽ"
+          ]
+        ],
+        "sourceSlides": [
+          298
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Bốn việc kết hợp đoàn kết",
+        "text": "Đoàn kết để thực hiện dân giàu, nước mạnh, dân chủ, công bằng, văn minh; hội nhập quốc tế, là bạn của tất cả các nước, phấn đấu vì hòa bình, độc lập, phát triển; nêu cao độc lập, tự chủ, tự lực tự cường, kết hợp sức mạnh dân tộc với thời đại; xây dựng Đảng trong sạch, vững mạnh làm hạt nhân đoàn kết.",
+        "visual": [
+          [
+            "Mục tiêu",
+            "Dân giàu, nước mạnh, dân chủ, công bằng, văn minh"
+          ],
+          [
+            "Hội nhập",
+            "Hòa bình, độc lập, phát triển"
+          ],
+          [
+            "Nội lực",
+            "Độc lập, tự chủ, tự lực tự cường"
+          ],
+          [
+            "Hạt nhân",
+            "Đảng trong sạch, vững mạnh"
+          ]
+        ],
+        "sourceSlides": [
+          299
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
   }
+
 ];
 export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
 export type EventKind='segment'|'star'|'self_report'|'segment_star';
