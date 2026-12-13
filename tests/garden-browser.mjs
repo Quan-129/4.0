@@ -113,9 +113,14 @@ try{
  await page.locator('.garden-target').waitFor();
  assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 1/);
  assert.equal(await page.locator('.garden-target').textContent(),target);
- const reviewText=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).fill(reviewText);await page.locator('.garden-game').waitFor();
- await page.locator('.garden-game .garden-game-card').first().click();await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();
- if(await page.locator('.garden-game [data-source]').count()){for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();}
+ // The daily game already consolidated this leaf while the review session was paused;
+ // the saved review queue may remove that redundant game and advance straight to round 2.
+ const reviewText=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).fill(reviewText);
+ await page.waitForFunction(()=>!!document.querySelector('.garden-game')||document.querySelector('.garden-step')?.textContent?.includes('Vòng 2'));
+ for(let i=0;i<2&&await page.locator('.garden-game').isVisible();i++){
+  if(await page.locator('.garden-game [data-source]').count()){for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}}else await page.locator('.garden-game .garden-game-card').first().click();
+  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();
+ }
  await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 2/);
  await page.reload();await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).click();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 2/);
  await page.getByRole('button',{name:'Thoát về chọn chế độ',exact:true}).click();await page.locator('.garden-home').waitFor();await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await page.locator('.garden-target').waitFor();assert.doesNotMatch(await page.locator('.garden-step').textContent(),/Ôn vô hạn/);assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
