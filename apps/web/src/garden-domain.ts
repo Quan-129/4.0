@@ -13,7 +13,7 @@ export const plusDays=(day:string,n:number)=>{const d=new Date(day+'T12:00:00Z')
 export function health(events:Event[],id:string,today:string,legacy=false):Health{
  const rows=events.filter(e=>e.leaf_id===id).sort((a,b)=>a.day.localeCompare(b.day)||(a.created_at??'').localeCompare(b.created_at??'')||a.event_id.localeCompare(b.event_id));
  const grown=legacy||rows.some(e=>e.kind==='grow');let level=0,weak=false,due:string|null=null,lastWater:string|null=null,lastCorrect='';
- for(const e of rows){if(e.kind==='grow'&&!due)due=plusDays(e.day,1);if(e.kind==='water'){lastWater=e.day;if(!due)due=plusDays(e.day,1);}if(e.kind==='wrong'){weak=true;level=Math.max(0,level-1);due=plusDays(e.day,1);}if(e.kind==='correct'&&lastCorrect!==e.day){lastCorrect=e.day;weak=false;due=plusDays(e.day,intervals[Math.min(level,4)]);level=Math.min(5,level+1);}}
+ for(const e of rows){if(e.kind==='grow'&&!due)due=plusDays(e.day,1);if(e.kind==='water'){lastWater=e.day;if(!due)due=plusDays(e.day,1);}if(e.kind==='wrong'){weak=true;level=Math.max(0,level-1);due=plusDays(e.day,1);}if(e.kind==='correct'){const wasWeak=weak;weak=false;if(lastCorrect!==e.day){lastCorrect=e.day;due=plusDays(e.day,intervals[Math.min(level,4)]);level=Math.min(5,level+1);}else if(wasWeak){due=plusDays(e.day,1);}}}
  if(!grown)return {grown,level,due,lastWater,weak,fill:'#536158',label:'Chưa học'};
  const overdue=due!==null&&due<=today;const dry=due!==null&&plusDays(due,3)<=today;
  const watered=lastWater===today;const fill=dry&&!watered?'#b58a61':overdue&&!watered?'#e9ba53':weak?'#b8bd56':level>=2?'#249b58':'#94dca2';
@@ -34,9 +34,9 @@ export function gameFor(leaf:Leaf,variant:number):Game{
 }
 export function shuffle<T>(xs:T[],random:()=>number){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function weighted<T>(xs:T[],weight:(v:T)=>number,count:number,random:()=>number){const a=[...xs],out:T[]=[];while(a.length&&out.length<count){let x=random()*a.reduce((s,v)=>s+weight(v),0);let i=a.findIndex(v=>(x-=weight(v))<0);if(i<0)i=a.length-1;out.push(a.splice(i,1)[0]);}return out;}
-export function planSession(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,random=Math.random):Task[]{
- const old=all.filter(l=>get(l).grown),fresh=all.filter(l=>!get(l).grown).slice(0,6);
- const weight=(l:Leaf)=>1+(get(l).due===null||get(l).due!<=today?7:0)+(get(l).weak?6:0)+(star(l)?4:0);
+export function planSession(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,random=Math.random,recent:(l:Leaf)=>boolean=()=>false):Task[]{
+ const learned=all.filter(l=>get(l).grown),available=learned.filter(l=>!recent(l)||get(l).weak),fresh=all.filter(l=>!get(l).grown).slice(0,6),old=available.length||fresh.length?available:learned;
+ const weight=(l:Leaf)=>1+(get(l).due===null||get(l).due!<=today?7:0)+(get(l).weak?6:0)+(star(l)?9:0);
  const review=weighted(old,weight,Math.min(4,old.length),random);
  const out:Task[]=[];const add=(kind:Task['kind'],l:Leaf,variant?:number)=>out.push({kind,id:kind+':'+l.id,leafId:l.id,variant});
  for(let i=0;i<Math.max(fresh.length,review.length);i++){if(review[i]){add('water',review[i]);add('game',review[i],Math.floor(random()*5));}if(fresh[i]){add('grow',fresh[i]);add('game',fresh[i],i%5);if(!all.some(l=>l.cluster.id===fresh[i].cluster.id&&!get(l).grown&&!fresh.slice(0,i+1).includes(l)))add('summary',fresh[i]);}}
@@ -47,7 +47,7 @@ export function planSession(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boole
 /** Continuous review works in complete rounds: weakest learned leaves first,
  * no repeated leaf until all eligible leaves have had a turn. New leaves stay out. */
 export function planReviewRound(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,round=0):Task[]{
- const rank=(l:Leaf)=>{const h=get(l);const overdue=h.due===null||h.due<=today;const days=h.due&&overdue?Math.min(30,Math.max(0,Math.floor((Date.parse(today)-Date.parse(h.due))/86400000))):0;return (h.weak?1000:0)+(overdue?100:0)+(5-h.level)*12+days+(star(l)?3:0)-(h.lastWater===today?2:0)};
+ const rank=(l:Leaf)=>{const h=get(l);const overdue=h.due===null||h.due<=today;const days=h.due&&overdue?Math.min(30,Math.max(0,Math.floor((Date.parse(today)-Date.parse(h.due))/86400000))):0;return (h.weak?1000:0)+(overdue?100:0)+(5-h.level)*12+days+(star(l)?24:0)-(h.lastWater===today?2:0)};
  return all.filter(l=>get(l).grown).sort((a,b)=>rank(b)-rank(a)||a.cluster.day-b.cluster.day||a.cluster.id-b.cluster.id||a.index-b.index).flatMap(l=>{
   const variants=Array.from({length:5},(_,i)=>(i+round+l.index)%5);
   // Prefer exam-style recognition and a different mechanism; timeline when available.
@@ -55,4 +55,35 @@ export function planReviewRound(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>b
   const second=variants.find(v=>gameFor(l,v).kind!==gameFor(l,first).kind);
   return [{kind:'water',id:'r'+round+':water:'+l.id,leafId:l.id},{kind:'game',id:'r'+round+':game:'+l.id+':0',leafId:l.id,variant:first},...(second===undefined?[]:[{kind:'game' as const,id:'r'+round+':game:'+l.id+':1',leafId:l.id,variant:second}])] as Task[];
  });
+}
+
+/** One daily target is 20 verified activities (typing or correct game); 
+ * repeated identical work within five minutes is not counted twice.
+ * Day is Vietnam local time; counts include both modes, never skips or wrong answers. */
+export const DAILY_TARGET=20;
+export function dailyEffort(events:Event[],today:string){
+ const last=new Map<string,number>();let units=0;
+ for(const e of [...events].filter(e=>e.day===today&&['grow','water','correct'].includes(e.kind)).sort((a,b)=>(a.created_at??'').localeCompare(b.created_at??''))){
+  const key=e.leaf_id+':'+(e.kind==='correct'?'game':'type'),time=Date.parse(e.created_at??e.day+'T12:00:00Z');
+  const before=last.get(key);if(before===undefined||time-before>=300000){units++;last.set(key,time)}
+ }
+ const percent=Math.floor(units*100/DAILY_TARGET),cycle=Math.max(1,Math.ceil(percent/100)),fill=percent===0?0:percent%100||100;
+ return {units,percent,cycle,fill};
+}
+export function recentlyConsolidated(events:Event[],id:string,now:number){
+ const last=events.filter(e=>e.leaf_id===id&&(e.kind==='correct'||e.kind==='wrong')).sort((a,b)=>(b.created_at??'').localeCompare(a.created_at??''))[0];
+ return !!last&&last.kind==='correct'&&now-Date.parse(last.created_at??'')<30*60000;
+}
+/** Remove only remaining work made redundant while the other mode was active. */
+export function reconcileQueue(tasks:Task[],cursor:number,events:Event[],since:number,known:(id:string)=>boolean,feedback?:boolean){
+ const newer=events.filter(e=>Date.parse(e.created_at??'')>since);
+ return [...tasks.slice(0,cursor),...tasks.slice(cursor).filter((t,i)=>{
+  if(i===0&&feedback!==undefined)return true;
+  if(t.kind==='grow')return !known(t.leafId);
+  if(t.kind==='summary')return true;
+  const rows=newer.filter(e=>e.leaf_id===t.leafId);
+  const last=rows.filter(e=>e.kind==='correct'||e.kind==='wrong').sort((a,b)=>(b.created_at??'').localeCompare(a.created_at??''))[0];
+  if(last?.kind==='wrong')return true;
+  return !rows.some(e=>t.kind==='water'?(e.kind==='water'||e.kind==='grow'):e.kind==='correct');
+ })];
 }
