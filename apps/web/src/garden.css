@@ -1,1 +1,50 @@
 .garden-switch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#78d99a!important}.garden-switch[aria-pressed=true]{border-color:#57bd7d!important;background:#244a34!important}.garden-shell{--g-bg:#111f19;--g-panel:#192b21;--g-line:#395343;--g-ink:#e3f2e7;--g-sub:#a8c5b1;color:var(--g-ink);background:var(--g-bg);padding:clamp(10px,2vw,22px);border:1px solid var(--g-line);border-radius:18px;min-width:0}.garden-shell h1,.garden-shell h2,.garden-shell h3{color:var(--g-ink);margin:0 0 10px}.garden-shell p{line-height:1.55;margin:8px 0}.garden-shell small,.garden-shell label{color:var(--g-sub)}.garden-shell button,.garden-shell select,.garden-shell textarea{color:var(--g-ink);background:#233b2d;border:1px solid #4a6853;border-radius:9px;padding:9px 12px;max-width:100%;white-space:normal}.garden-shell button:disabled{opacity:.5;cursor:not-allowed}.garden-shell button:hover:not(:disabled){border-color:#8edba5}.garden-heading,.garden-stats,.garden-step{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.garden-heading small{letter-spacing:.08em;color:#94dca2;font-size:11px}.garden-heading p{font-size:13px;color:var(--g-sub)}.garden-stats{margin:12px 0;font-size:13px}.garden-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;margin-bottom:12px;color:var(--g-sub)}.garden-legend i{display:inline-block;width:13px;height:13px;border:2px solid;border-radius:65% 0 65% 0;background:#249b58;vertical-align:middle;margin-right:5px}.garden-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}.garden-tree,.garden-panel{min-width:0;background:var(--g-panel);border:1px solid var(--g-line);border-radius:14px;padding:12px}.garden-tree-controls,.garden-chapters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.garden-tree-controls small{margin-left:auto}.garden-viewport{height:clamp(300px,57vh,650px);overflow:hidden;touch-action:none;border-radius:10px;margin:8px 0;background:radial-gradient(ellipse at 45% 55%,#264734,#102219 80%);position:relative;user-select:none}.garden-svg{width:100%;height:100%;display:block}.garden-node{cursor:pointer;outline:none}.garden-node:focus-visible{filter:drop-shadow(0 0 5px #fff)}.garden-node.active{filter:drop-shadow(0 0 5px #c5f5d2)}.garden-node path,.garden-node rect{transition:fill .35s,stroke-width .25s,opacity .3s}.garden-panel{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}.garden-step{font-size:13px;color:#b4e7bd}.garden-keywords{display:grid;gap:6px}.garden-keywords>div{display:grid;gap:3px;padding:9px 10px;background:#233b2d;border-left:3px solid #77c68a;border-radius:6px}.garden-keywords span{color:var(--g-sub);font-size:13px}.garden-target{color:#d8f9dd!important;background:#12251a;padding:10px;border-radius:8px}.garden-shell textarea{width:100%;box-sizing:border-box;resize:vertical;font-size:16px}.garden-shell .garden-primary{background:#8ddca1;color:#112a1a;font-weight:700;border:1px solid #a7e8b7;width:100%}.garden-game{display:grid;gap:8px}.garden-game label{display:grid;gap:4px}.garden-game select{width:100%}.garden-option{text-align:left}.garden-option.selected{outline:2px solid #94dca2}.garden-feedback{padding:12px;background:#263b2b;border:1px solid #638c69;border-radius:10px}.garden-shell .garden-skip{align-self:flex-end;border:0;background:transparent;color:var(--g-sub);font-size:12px}.garden-branch-list{display:flex;flex-wrap:wrap;gap:5px}.garden-branch-list button{font-size:12px;padding:5px 8px}.garden-shell [role=alert]{color:#ffb9a9}@media(max-width:850px){.garden-grid{grid-template-columns:minmax(0,1fr)}.garden-viewport{height:clamp(230px,36vh,420px)}.garden-switch span{display:none}.garden-shell{padding:10px}.garden-panel,.garden-tree{padding:9px}}@media(prefers-reduced-motion:reduce){.garden-node path,.garden-node rect{transition:none}}
+
+/* Tree-first v2: scoped to Garden only. */
+.layout.garden-layout{grid-template-columns:minmax(0,1fr);width:100%;max-width:none}
+.garden-layout>.nav{display:none}
+.garden-layout>main.screen-garden{width:100%;max-width:none;min-width:0;padding:clamp(6px,1vw,16px);margin:0}
+.garden-shell{font-size:16px;padding:clamp(10px,1.3vw,20px);max-width:none;width:100%;box-sizing:border-box}
+.garden-heading{justify-content:flex-start;gap:10px 22px;margin-bottom:16px}
+.garden-heading>div:first-child{min-width:0;flex:1 1 300px}
+.garden-heading h1{font-size:clamp(24px,2.2vw,38px);line-height:1.16;margin:4px 0 0;letter-spacing:-.035em}
+.garden-heading small{font-size:12px;letter-spacing:.06em}
+.garden-stats{margin:0;justify-content:flex-start;font-size:15px;gap:8px 16px}
+.garden-stats b{font-size:19px;font-variant-numeric:tabular-nums}
+.garden-stats small{font-size:12px;letter-spacing:0;max-width:220px;overflow-wrap:anywhere}
+.garden-help{position:relative;font-size:13px;color:var(--g-sub)}
+.garden-help summary{cursor:pointer;padding:9px;border:1px solid var(--g-line);border-radius:8px}
+.garden-help[open] .garden-legend{position:absolute;z-index:5;right:0;top:100%;width:min(300px,82vw);padding:12px;background:#203a2b;border:1px solid var(--g-line);border-radius:10px;box-shadow:0 6px 18px #0005}
+.garden-help .garden-legend{font-size:13px;margin:4px 0 0}
+.garden-grid{grid-template-columns:minmax(0,2.55fr) minmax(290px,1fr);gap:12px;align-items:start}
+.garden-tree{padding:10px;position:relative}
+.garden-viewport{height:clamp(460px,calc(100dvh - 225px),1000px);margin:8px 0}
+.garden-tree-controls{gap:6px;flex-wrap:wrap}
+.garden-tree-controls button{font-size:14px;min-height:36px;padding:6px 10px}
+.garden-breadcrumb{flex:1;min-width:80px;color:var(--g-sub);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.garden-chapters button{font-size:15px;padding:7px 11px}
+.garden-chapters button[aria-pressed=true]{background:#31573c;border-color:#a4e2b3}
+.garden-chapters>span{font-size:12px;color:var(--g-sub);margin-left:auto}
+.garden-panel{padding:14px;gap:12px;font-size:16px}
+.garden-panel h2{font-size:clamp(21px,1.6vw,27px);line-height:1.22;letter-spacing:-.02em}
+.garden-panel h3{font-size:20px;line-height:1.35}
+.garden-panel p{font-size:16px;line-height:1.6}
+.garden-panel button,.garden-panel select,.garden-panel input{font-size:15px}
+.garden-panel .garden-primary{font-size:17px;min-height:48px;padding:12px}
+.garden-panel .garden-keywords span{font-size:15px;line-height:1.5}
+.garden-panel .garden-step{font-size:14px}
+.garden-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#13261b;padding:4px;border-radius:10px}
+.garden-tabs button{padding:9px 4px;background:transparent;border:1px solid transparent;font-size:14px;white-space:nowrap}
+.garden-tabs button[aria-selected=true]{background:#31573c;border-color:#6baa7c;color:#e5faea;font-weight:700}
+.garden-tab-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.garden-preview{display:grid;gap:6px;border-top:1px solid var(--g-line);padding-top:12px}
+.garden-preview>strong{font-size:15px;color:var(--g-sub)}
+.garden-preview button,.garden-branch-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:10px 12px;font-size:15px;line-height:1.35}
+.garden-preview button small,.garden-branch-list button small{flex-shrink:0;font-size:12px}
+.garden-branch-list{display:grid;gap:7px;max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+.garden-search{width:100%;min-width:0;box-sizing:border-box;border:1px solid #4a6853;border-radius:9px;background:#13261b;color:var(--g-ink);padding:10px 12px}
+.garden-meter{display:grid;gap:5px}
+.garden-meter progress{width:100%;height:9px;accent-color:#8ddca1}
+.garden-panel .garden-skip{font-size:13px}
+@media(max-width:1100px) and (min-width:851px){.garden-grid{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}}
+@media(max-width:850px){.garden-grid{grid-template-columns:minmax(0,1fr)}.garden-heading>div:first-child{flex-basis:100%}.garden-heading{gap:8px 12px;margin-bottom:10px}.garden-stats{font-size:13px;gap:8px}.garden-stats b{font-size:16px}.garden-viewport{height:clamp(330px,52dvh,540px)}.garden-panel{padding:12px}.garden-chapters>span{display:none}.garden-breadcrumb{flex-basis:100%;order:1}.garden-tree-controls button{font-size:13px}.garden-heading h1{font-size:26px}.garden-layout>main.screen-garden{padding:6px}.garden-shell{padding:9px}.garden-chapters button{font-size:14px}.garden-help[open] .garden-legend{left:0;right:auto}}
