@@ -34,6 +34,6 @@ test('new questions extend IDs and retain earlier mastery; map 30 can complete i
 test('final maps preserve all IDs and reference-only E-Marketing remains unassessed',()=>{
  assert.deepEqual(d.mapQuestions.map(q=>q.id),Array.from({length:400},(_,i)=>'IM1019:'+(900001+i)+':0'));
  const day='2026-12-14';const rows:Event[]=d.mapQuestions.map(q=>({user_id:'test',event_id:q.id,leaf_id:q.id,day,kind:'correct',created_at:day+'T12:00:00Z'}));
- const p=d.mapProgress(rows,day);assert.equal(p.complete,40);const ns=d.mapNodeProgress(p.h,day);assert.equal(ns.find(n=>n.id==='map:40')?.complete,true);const ref=d.mapKnowledgeNodes.find(n=>n.title.startsWith('E-Marketing ·'))!;assert.ok(ref);assert.equal(ns.find(n=>n.id===ref.id)?.state,'reference');assert.equal(ns.find(n=>n.id===ref.id)?.complete,false);assert.equal(ns.filter(n=>n.id.match(/^map:\\d+$/)&&n.complete).length,40);
+ const p=d.mapProgress(rows,day);assert.equal(p.complete,40);const ns=d.mapNodeProgress(p.h,day);assert.equal(ns.find(n=>n.id==='map:40')?.complete,true);const ref=d.mapKnowledgeNodes.find(n=>n.title.startsWith('E-Marketing ·'))!;assert.ok(ref);assert.equal(ns.find(n=>n.id===ref.id)?.state,'reference');assert.equal(ns.find(n=>n.id===ref.id)?.complete,false);assert.equal(ns.filter(n=>d.mapTopics.some(m=>n.id==='map:'+m.n)&&n.complete).length,40);
  const future=d.mapDayPlan(rows.slice(0,160),'2026-12-15',makeEffortPlan(day,5,400,0,'quick'),'quick');assert.equal(future.target,60);
 });
