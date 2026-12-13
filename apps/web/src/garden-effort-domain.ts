@@ -1,3 +1,4 @@
+import {balanceSchedule,reviewWeight} from './garden-balance-domain';
 import {health,plusDays,gameFor,planReviewRound,type Event,type Leaf,type Health,type Task} from './garden-domain.ts';
 
 // A deadline is inclusive. It never rolls forward merely because a learner misses a day.
@@ -16,8 +17,8 @@ export function makeEffortPlan(today:string,days:number,remaining:number,updated
 export function newerPlan(local:EffortPlan|undefined,remote:unknown):EffortPlan|undefined{
  return validEffortPlan(remote)&&(!local||remote.updatedAt>=local.updatedAt)?remote:local;
 }
-type DayStats={newTarget:number,newDone:number,reviewTarget:number,reviewDone:number,reviewIds:string[],reviewPending:string[],newPending:string[],freshIds:string[],extraCorrect:number,remaining:number,weakNew:boolean};
-function statsFor(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,day:string,deadline:string):DayStats{
+type DayStats={baselineNewTarget:number,newTarget:number,reviewWeightById:Record<string,number>,newDone:number,reviewTarget:number,reviewDone:number,reviewIds:string[],reviewPending:string[],newPending:string[],freshIds:string[],extraCorrect:number,remaining:number,weakNew:boolean};
+function statsFor(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,day:string,deadline:string,balanced=true):DayStats{
  const prior=events.filter(e=>e.day<day),through=events.filter(e=>e.day<=day),current=through.filter(e=>e.day===day);
  const group=(rows:Event[])=>{const map=new Map<string,Event[]>();for(const e of rows){const list=map.get(e.leaf_id)??[];list.push(e);map.set(e.leaf_id,list)}return map};
  const before=group(prior),after=group(through);
@@ -28,25 +29,28 @@ function statsFor(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,day:string,
  const newToday=all.filter(l=>!morning.get(l.id)!.grown&&now.get(l.id)!.grown);
  const newDone=newToday.filter(l=>recalled(l.id)&&!now.get(l.id)!.weak).length;
  // Old leaves without a recall history are due as well. New failures stay in the new block.
- const review=all.filter(l=>{const m=morning.get(l.id)!,h=now.get(l.id)!;return m.grown&&(m.weak||m.due===null||m.due<=day||h.weak)});
+ const days=Math.max(1,dayDiff(day,deadline)+1);
+ const assigned=balanced?balanceSchedule(all.map(l=>({id:l.id,health:morning.get(l.id)!})),day,days)[0]:undefined;
+ const planned=new Set(assigned?.reviewIds??[]);
+ const review=all.filter(l=>{const m=morning.get(l.id)!,h=now.get(l.id)!;return m.grown&&(planned.has(l.id)||m.weak||m.due===null||m.due<=day||h.weak)});
+ const reviewWeightById=Object.fromEntries(review.map(l=>[l.id,reviewWeight(morning.get(l.id)!)]));
  const reviewPending=review.filter(l=>!recalled(l.id)||now.get(l.id)!.weak);
  const newPending=newToday.filter(l=>!recalled(l.id)||now.get(l.id)!.weak);
  const fresh=all.filter(l=>!now.get(l.id)!.grown);
  const remainingBefore=all.filter(l=>!morning.get(l.id)!.grown).length;
- const days=Math.max(1,dayDiff(day,deadline)+1);
- const newTarget=Math.ceil(remainingBefore/days);
+ const baselineNewTarget=Math.ceil(remainingBefore/days),newTarget=assigned?.newCount??baselineNewTarget;
  const extraCorrect=all.filter(l=>morning.get(l.id)!.grown&&!review.some(x=>x.id===l.id)&&recalled(l.id)&&!now.get(l.id)!.weak).length;
- return {newTarget,newDone,reviewTarget:review.length,reviewDone:review.length-reviewPending.length,reviewIds:review.map(l=>l.id),reviewPending:reviewPending.map(l=>l.id),newPending:newPending.map(l=>l.id),freshIds:fresh.map(l=>l.id),extraCorrect,remaining:fresh.length,weakNew:newPending.length>0};
+ return {baselineNewTarget,newTarget,newDone,reviewWeightById,reviewTarget:review.length,reviewDone:review.length-reviewPending.length,reviewIds:review.map(l=>l.id),reviewPending:reviewPending.map(l=>l.id),newPending:newPending.map(l=>l.id),freshIds:fresh.map(l=>l.id),extraCorrect,remaining:fresh.length,weakNew:newPending.length>0};
 }
 export type EffortStatus=DayStats&{deadline:string,originalDeadline:string,daysLeft:number,overdue:boolean,complete:boolean,percent:number,cycle:number,fill:number,units:number,target:number};
 export function effortStatus(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,today:string,plan:EffortPlan):EffortStatus{
  let deadline=plan.deadline;
  // Replay at most the chosen 15 calendar days; the same synced events produce the same earlier deadline.
  // Only whole extra days of learning earn a shorter deadline, and only if recall obligations are met.
- const shorten=(d:string,s:DayStats)=>{if(s.reviewDone!==s.reviewTarget||s.weakNew||s.newDone<=s.newTarget)return;
-  const earned=Math.floor((s.newDone-s.newTarget)/plan.pace);
+ const shorten=(d:string,s:DayStats)=>{if(s.reviewDone!==s.reviewTarget||s.weakNew||s.newDone<=Math.max(s.newTarget,s.baselineNewTarget))return;
+  const earned=Math.floor((s.newDone-Math.max(s.newTarget,s.baselineNewTarget))/plan.pace);
   if(earned>0)deadline=plusDays(deadline,-Math.min(earned,Math.max(0,dayDiff(d,deadline))))};
- for(let d=plan.startDay;d<today&&d<=deadline;d=plusDays(d,1))shorten(d,statsFor(all,events,legacy,d,deadline));
+ for(let d=plan.startDay;d<today&&d<=deadline;d=plusDays(d,1))shorten(d,statsFor(all,events,legacy,d,deadline,false));
  const s=statsFor(all,events,legacy,today,deadline);
  shorten(today,s);
  const target=s.newTarget+s.reviewTarget,base=Math.min(s.newDone,s.newTarget)+s.reviewDone;
@@ -80,7 +84,7 @@ export function adaptNewRecall(tasks:Task[],cursor:number,leaf:Leaf,ok:boolean):
  return [...tasks.slice(0,cursor+1),{kind:'water',id:current.id+':repair',leafId:leaf.id,phase:'new',attempt},{kind:'game',id:current.id+':retry',leafId:leaf.id,phase:'new',variant,attempt},...tasks.slice(cursor+1)];
 }
 
-export type ForecastDay={day:string,newCount:number,reviewCount:number};
+export type ForecastDay={day:string,newCount:number,reviewCount:number,work:number};
 /** Read-only projection: remaining work today, then scheduled work assuming each
  * preceding day's targets are completed correctly. Use the actual recall intervals
  * through health(), not a constant review multiplier. Never persist synthetic events. */
@@ -94,7 +98,7 @@ export function forecastWorkload(all:Leaf[],events:Event[],legacy:(l:Leaf)=>bool
   const day=plusDays(today,i),s=i===0?status:statsFor(all,projected,legacy,day,status.deadline);
   const pending=s.newPending,quota=Math.max(0,s.newTarget-s.newDone-pending.length);
   const fresh=s.freshIds.slice(0,quota);
-  out.push({day,newCount:pending.length+fresh.length,reviewCount:s.reviewPending.length});
+  out.push({day,newCount:pending.length+fresh.length,reviewCount:s.reviewPending.length,work:3*(pending.length+fresh.length)+s.reviewPending.reduce((sum,id)=>sum+(s.reviewWeightById[id]??1),0)});
   const add=(id:string,kind:Event['kind'],order:number)=>projected.push({user_id:'forecast',event_id:'forecast:'+day+':'+id+':'+kind,leaf_id:id,kind,day,created_at:day+'T23:59:59.99'+order+'Z'});
   for(const id of s.reviewPending)add(id,'correct',2);
   for(const id of pending)add(id,'correct',2);
