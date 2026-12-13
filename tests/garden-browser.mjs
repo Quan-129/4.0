@@ -139,7 +139,7 @@ try{
  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();assert.match(await page.locator('.garden-feedback strong').first().textContent(),/Cần củng cố/);
  await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();
  assert.equal(await page.locator('.garden-target').textContent(),target);assert.match(await page.locator('.garden-step').textContent(),/Gõ củng cố/);
- await page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).fill(target);await page.locator('.garden-game').waitFor();
+ await page.getByRole('button',{name:/Đã hiểu – bỏ qua gõ/}).click();await page.locator('.garden-game').waitFor();
  assert.equal(await page.locator('.garden-node.studying-leaf').getAttribute('data-node'),firstActive);assert.match(await page.locator('.garden-step').textContent(),new RegExp('Vòng '+initialRound));
  // Finish the retest, then a correct result returns to the next review round.
  if(await page.locator('.garden-game [data-source]').count()){for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}}
@@ -156,7 +156,25 @@ try{
  await page.goto(url+'/#/course/SP1037/119');await page.locator('.shadowing-study').waitFor();assert.match(await page.locator('.compact-study-header').textContent(),/Ôn 0\/4 · Mới 0\/21/);
  await page.goto(url+'/#/course/SP1037/120');await page.locator('.shadowing-study').waitFor();assert.match(await page.locator('.compact-study-header').textContent(),/Ôn 0\/3 · Mới 0\/20/);
  await page.goto(url+'/#/course/SP1037/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('progress').getAttribute('value'),'0');
- assert.deepEqual(errors,[]);console.log('PASS Garden Quick Play, progress, feedback reload, offline, mobile and original shadowing isolation');await context.close();
+ assert.deepEqual(errors,[]);await context.close();
+ const fastContext=await browser.newContext({viewport:{width:390,height:844}});
+ const fast=await fastContext.newPage();await fast.goto(url+'/#/garden/SP1037');
+ await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();
+ await fast.locator('.garden-target').waitFor();
+ assert.equal(await fast.locator('.garden-finish-typing').isDisabled(),true);
+ assert.equal(await fast.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).inputValue(),'');
+ const first=await fast.locator('.garden-node.studying-leaf').getAttribute('data-node');
+ await fast.getByRole('button',{name:/Đã hiểu – bỏ qua gõ/}).click();
+ await fast.locator('.garden-game').waitFor();
+ assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),first);
+ assert.match(await fast.locator('.garden-stats').textContent(),/1\/175/);
+ await fast.getByRole('button',{name:'Thoát về chọn chế độ',exact:true}).click();
+ assert.equal(await fast.locator('[data-effort]').textContent(),'0%');
+ await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();
+ await fast.locator('.garden-game').waitFor();
+ assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),first);
+ await fastContext.close();
+ console.log('PASS Garden Quick Play, session percent, understood shortcut, progress, feedback reload, offline, mobile and original shadowing isolation');
 }finally{await browser?.close();server.kill()}
 ));
  assert.doesNotMatch(await step.textContent(),/\d+\/\d+\s*$/);
