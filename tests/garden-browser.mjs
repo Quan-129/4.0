@@ -11,6 +11,8 @@ try{
  browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844}});let page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).waitFor();
  assert.match(await page.locator('.garden-stats').textContent(),/0\/55/);
+ assert.equal(await page.locator('.garden-panel').textContent(),'');
+ assert.equal(await page.locator('.garden-panel').getAttribute('class'),'garden-panel garden-empty');
  assert.equal(await page.locator('.garden-branch-list').count(),0);
  assert.equal(await page.locator('.garden-svg [data-node]').count(),78);assert.equal(await page.locator('.garden-svg [data-depth="4"]').count(),55);
  const stableNodes=await page.locator('.garden-svg [data-node]').evaluateAll(ns=>ns.map(n=>[n.getAttribute('data-node'),n.getAttribute('transform')]));
@@ -29,15 +31,24 @@ try{
  await page.waitForFunction(()=>document.querySelector('.garden-svg')?.getAttribute('data-scope')==='root');
  await page.getByRole('tab',{name:'Tiến độ'}).click();
  assert.equal(await page.locator('.garden-meter progress').count(),5);
- await page.getByRole('tab',{name:'Hôm nay'}).click();
+ await page.getByRole('tab',{name:'Đóng nội dung'}).click();
  await page.setViewportSize({width:1440,height:900});
  await page.waitForTimeout(350);
  const geometry=await page.evaluate(()=>{const tree=document.querySelector('.garden-tree').getBoundingClientRect(),panel=document.querySelector('.garden-panel').getBoundingClientRect(),viewport=document.querySelector('.garden-viewport').getBoundingClientRect(),ns=[...document.querySelectorAll('.garden-svg [data-node]')].map(n=>n.getBoundingClientRect());return {share:tree.width/(tree.width+panel.width),fits:ns.every(r=>r.left>=viewport.left-1&&r.right<=viewport.right+1&&r.top>=viewport.top-1&&r.bottom<=viewport.bottom+1),visibleText:document.querySelector('.garden-svg [data-node] text').getBoundingClientRect().height,ratio:(Math.max(...ns.map(r=>r.right))-Math.min(...ns.map(r=>r.left)))/(Math.max(...ns.map(r=>r.bottom))-Math.min(...ns.map(r=>r.top))),overlap:ns.some((a,i)=>ns.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2))}});
- assert.ok(geometry.share>=.68,'tree share '+geometry.share);
+ assert.ok(Math.abs(geometry.share-.5)<.015,'default equal panes '+geometry.share);
+ assert.equal(await page.locator('.garden-panel').textContent(),'');
  assert.ok(geometry.fits,'overview nodes must fit viewport');
  assert.ok(geometry.visibleText>=12,'overview root label too small: '+geometry.visibleText);
  assert.ok(geometry.ratio>=.9&&geometry.ratio<=2.1,'unbalanced full-tree aspect '+geometry.ratio);
  assert.equal(geometry.overlap,false,'tree nodes overlap');
+ const separator=page.getByRole('separator',{name:'Điều chỉnh chiều rộng cây và nội dung học'}),r=await separator.boundingBox(),host=await page.locator('.garden-clean-split').boundingBox();
+ assert.equal(await separator.getAttribute('aria-valuenow'),'50');
+ await page.mouse.move(r.x+r.width/2,r.y+30);await page.mouse.down();await page.mouse.move(host.x+host.width*.65,r.y+30,{steps:8});await page.mouse.up();
+ assert.ok(Number(await separator.getAttribute('aria-valuenow'))>=63);
+ assert.ok(await page.locator('.garden-tree').evaluate(e=>e.getBoundingClientRect().width)>await page.locator('.garden-panel').evaluate(e=>e.getBoundingClientRect().width));
+ await separator.dblclick({position:{x:8,y:30}});assert.equal(await separator.getAttribute('aria-valuenow'),'50');
+ await separator.focus();await page.keyboard.press('ArrowLeft');assert.equal(await separator.getAttribute('aria-valuenow'),'45');await page.keyboard.press('Enter');assert.equal(await separator.getAttribute('aria-valuenow'),'50');
+
  await page.getByRole('button',{name:'Chương 1',exact:true}).click();await page.waitForTimeout(400);
  assert.equal(await page.locator('.garden-svg [data-node]').count(),78);
  await page.getByRole('button',{name:'Toàn cây'}).click();
@@ -49,6 +60,7 @@ try{
  assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),24);
  await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(100);
  assert.equal(await page.locator('.garden-type-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),28);
+ const activeSeparator=page.getByRole('separator',{name:'Điều chỉnh chiều rộng cây và nội dung học'});assert.equal(await activeSeparator.getAttribute('aria-valuenow'),'50');await activeSeparator.focus();await page.keyboard.press('ArrowLeft');assert.equal(await activeSeparator.getAttribute('aria-valuenow'),'45');assert.equal(await input.inputValue(),draftBeforePause);await page.keyboard.press('Enter');assert.equal(await activeSeparator.getAttribute('aria-valuenow'),'50');
  const geometryBeforePause=await page.locator('.garden-panel').evaluate(e=>e.getBoundingClientRect().width);
  await page.getByRole('button',{name:'Tạm dừng',exact:true}).click();
  await page.locator('.garden-paused-note').waitFor();
