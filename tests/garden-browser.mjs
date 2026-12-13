@@ -211,6 +211,23 @@ try{
  assert.equal(lawGeometry.overlap,0);assert.ok(lawGeometry.ratio>=.65&&lawGeometry.ratio<=2.1,JSON.stringify(lawGeometry));
  for(const n of [1,24,36]){await mapFrame.locator('#mapList').selectOption(String(n));await mapFrame.locator('body[data-focus-id="map:'+n+'"]').waitFor();assert.equal(await mapFrame.locator('.node').count(),556)}
  await mapFrame.locator('#mapList').selectOption('24');
+ await fast.locator('.map-quiz-home').waitFor();
+ assert.match(await fast.locator('.map-quiz-daily').textContent(),/0\/36 câu/);
+ await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
+ await fast.locator('.garden-map-quiz .map-quiz-answers button').first().waitFor();
+ assert.equal(await fast.locator('.garden-map-quiz .map-quiz-answers button').count(),4);
+ await fast.locator('.garden-map-quiz .map-quiz-answers button').first().click();
+ await fast.locator('.garden-map-quiz .garden-feedback').waitFor();
+ assert.match(await fast.locator('.garden-map-quiz .garden-feedback').textContent(),/Đáp án:/);
+ assert.match(await fast.locator('.garden-stats').textContent(),/1\/180/);
+ await fast.getByRole('button',{name:'Đã hiểu – tiếp tục',exact:true}).click();
+ await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
+ await fast.getByRole('button',{name:'Về chế độ học Tab 2'}).click();
+ await fast.locator('.map-quiz-home').waitFor();
+ await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
+ await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
+ await fast.getByRole('button',{name:'Về chế độ học Tab 2'}).click();
+ await fast.locator('.map-quiz-home').waitFor();
  const mapNode=mapFrame.locator('.node[data-id="map:24"]');const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
  const cameraBefore=await mapFrame.locator('#svg').getAttribute('viewBox');
  await fast.mouse.move(b.x+b.width/2,b.y+b.height/2);await fast.mouse.down();await fast.mouse.move(b.x+b.width/2+30,b.y+b.height/2+20,{steps:7});await fast.mouse.up();
@@ -219,6 +236,7 @@ try{
  await mapFrame.locator('body[data-focus-id="root"]').waitFor();
  await mapFrame.getByRole('button',{name:'Tab 1',exact:true}).click();
  assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),164);
+ assert.match(await fast.locator('.garden-stats').textContent(),/0\/164/);
 
  await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await fast.locator('.garden-target').waitFor();
  assert.match(await fast.locator('.garden-target').textContent(),/tổ chức quyền lực chính trị đặc biệt/);
