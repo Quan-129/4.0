@@ -111,3 +111,12 @@ test('forecast today shows only unmet work, includes unverified new leaves and r
  const incomplete=learn(1).slice(0,1);
  assert.equal(forecastWorkload(sample,incomplete,never,day,effortStatus(sample,incomplete,never,day,plan))[0].newCount,20);
 });
+
+test('default forecast matches remaining calendar study days and ends at the adaptive deadline',()=>{
+ for(const days of [1,3,5,15]){const p=makeEffortPlan(day,days,100,2),s=effortStatus(sample,[],never,day,p),rows=forecastWorkload(sample,[],never,day,s);
+ assert.equal(rows.length,s.daysLeft);assert.equal(rows[0].day,day);assert.equal(rows.at(-1)?.day,s.deadline);assert.equal(rows.reduce((n,r)=>n+r.newCount,0),100)}
+ const completed=learn(20),s=effortStatus(sample,completed,never,day,plan),rows=forecastWorkload(sample,completed,never,day,s);assert.equal(s.daysLeft,4);assert.equal(rows.length,4);assert.equal(rows[0].day,plusDays(day,1));assert.equal(rows.at(-1)?.day,s.deadline);assert.equal(rows[0].reviewCount,20);
+ const fast=learn(40),a=effortStatus(sample,fast,never,day,plan);assert.equal(forecastWorkload(sample,fast,never,day,a).length,3);
+ const all=learn(100),done=effortStatus(sample,all,never,day,plan);assert.equal(done.daysLeft,0);assert.deepEqual(forecastWorkload(sample,all,never,day,done),[]);
+ const review=effortStatus(sample,[],()=>true,day,plan),only=forecastWorkload(sample,[],()=>true,day,review);assert.equal(review.daysLeft,0);assert.equal(only.length,1);assert.equal(only[0].reviewCount,100);assert.equal(only[0].newCount,0);
+});
