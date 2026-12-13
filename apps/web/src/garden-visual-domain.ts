@@ -521,6 +521,165 @@ export const visualAnchors:Record<string,(string|null)[]>={
     "đổi mới phương thức lãnh đạo",
     "vai trò, trách nhiệm của Đảng",
     "yếu tố quyết định thành công xây dựng Nhà nước"
+  ],
+
+  "49:0": [
+    "quyết định thành bại của cách mạng",
+    "chính sách và phương pháp tập hợp",
+    "không thay đổi chủ trương đại đoàn kết"
+  ],
+  "49:1": [
+    "nhiệm vụ hàng đầu",
+    "yêu cầu khách quan của quần chúng",
+    "vì độc lập, tự do, hạnh phúc"
+  ],
+  "50:0": [
+    "tất cả người Việt Nam yêu nước",
+    "tập hợp đông đảo quần chúng",
+    "quan hệ giai cấp và dân tộc"
+  ],
+  "50:1": [
+    "Công nhân, nông dân và trí thức",
+    "khối đoàn kết càng mở rộng",
+    "Đoàn kết trong Đảng"
+  ],
+  "50:2": [
+    "lợi ích khác biệt chính đáng",
+    "truyền thống yêu nước, nhân nghĩa, đoàn kết",
+    "lòng khoan dung, độ lượng",
+    "niềm tin vào nhân dân"
+  ],
+  "50:3": [
+    "Mười chính sách lớn của Việt Minh",
+    "ruộng đất, lao động, giáo dục, kinh tế, đối ngoại",
+    "tập hợp rộng rãi nhân dân bằng lợi ích chung"
+  ],
+  "51:0": [
+    "Khối đại đoàn kết toàn dân tộc",
+    "Mặt trận dân tộc thống nhất",
+    "lực lượng to lớn, có sức mạnh"
+  ],
+  "51:1": [
+    "Hội phản đế đồng minh năm 1930",
+    "Phản đế liên minh năm 1935",
+    "Phản đế năm 1936",
+    "Dân chủ Đông Dương năm 1938",
+    "Phản đế Đông Dương năm 1939"
+  ],
+  "51:2": [
+    "Việt Minh năm 1941",
+    "Mặt trận Liên Việt năm 1951",
+    "năm 1955 và 1976"
+  ],
+  "51:3": [
+    "liên minh công nhân, nông dân, trí thức",
+    "vừa là thành viên, vừa là lực lượng lãnh đạo Mặt trận",
+    "vạch đường lối và phương pháp phù hợp"
+  ],
+  "51:4": [
+    "hiệp thương dân chủ",
+    "đảng phái, dân tộc, tôn giáo",
+    "lợi ích chung của dân tộc"
+  ],
+  "51:5": [
+    "giúp đỡ nhau cùng tiến bộ",
+    "lấy cái chung hạn chế cái riêng",
+    "phê bình cái sai trên lập trường thân ái, vì nước, vì dân"
+  ],
+  "52:0": [
+    "vận động quần chúng",
+    "động lực phát triển kinh tế, xã hội và văn hóa",
+    "giáo dục, tuyên truyền, hướng dẫn"
+  ],
+  "52:1": [
+    "từng giai cấp, dân tộc, vùng miền",
+    "tập hợp, giáo dục, rèn luyện",
+    "bảo vệ quyền, lợi ích của mình"
+  ],
+  "52:2": [
+    "trong Mặt trận dân tộc thống nhất",
+    "khối đại đoàn kết càng mạnh mẽ, bền vững",
+    "sợi dây gắn kết Đảng với nhân dân"
+  ],
+  "53:0": [
+    "yếu tố vật chất và tinh thần",
+    "sức mạnh phong trào cách mạng thế giới",
+    "kết hợp sức mạnh dân tộc với sức mạnh thời đại"
+  ],
+  "53:1": [
+    "hòa bình, độc lập dân tộc và chủ nghĩa xã hội",
+    "chủ nghĩa quốc tế vô sản",
+    "củng cố đoàn kết các lực lượng cách mạng thế giới"
+  ],
+  "53:2": [
+    "chủ nghĩa sôvanh",
+    "chủ nghĩa quốc tế vô sản"
+  ],
+  "54:0": [
+    "cộng sản và công nhân quốc tế",
+    "phong trào giải phóng dân tộc",
+    "phong trào hòa bình, dân chủ",
+    "phong trào phản chiến của nhân dân các nước"
+  ],
+  "54:1": [
+    "thắng lợi của chủ nghĩa cộng sản",
+    "giữa các dân tộc thuộc địa",
+    "cách mạng vô sản chính quốc"
+  ],
+  "54:2": [
+    "hòa bình, dân chủ, tự do và công lý",
+    "khơi gợi lương tri thế giới",
+    "Phong trào phản chiến của nhân dân các nước"
+  ],
+  "55:0": [
+    "vấn đề có tính nguyên tắc",
+    "Mặt trận Việt Nam – Lào – Campuchia",
+    "Mặt trận nhân dân Á - Phi",
+    "Mặt trận nhân dân thế giới"
+  ],
+  "55:1": [
+    "nhân dân chính quốc và thuộc địa",
+    "giúp Lào và Campuchia thành lập mặt trận yêu nước",
+    "quyền tự quyết của mỗi dân tộc"
+  ],
+  "55:2": [
+    "châu Á, châu Phi giành độc lập",
+    "Hội Liên hiệp thuộc địa tại Pháp",
+    "Hội Liên hiệp các dân tộc bị áp bức tại Trung Quốc"
+  ],
+  "55:3": [
+    "lực lượng đồng minh chống phát xít",
+    "nâng cao vị thế Việt Nam",
+    "các nước xã hội chủ nghĩa và bạn bè quốc tế"
+  ],
+  "56:0": [
+    "thống nhất mục tiêu và lợi ích",
+    "có lý, có tình",
+    "các lực lượng tiến bộ trên thế giới"
+  ],
+  "56:1": [
+    "độc lập, tự chủ",
+    "giúp đỡ của các lực lượng quốc tế",
+    "tăng thêm nội lực"
+  ],
+  "57:0": [
+    "hoạch định đường lối của Đảng",
+    "dưới sự lãnh đạo của Đảng",
+    "với đoàn kết quốc tế",
+    "65 năm nghĩa tình Việt Nam – Cuba năm 2025"
+  ],
+  "57:1": [
+    "Đẩy mạnh tuyên truyền",
+    "quản lý của Nhà nước",
+    "quan hệ lợi ích giữa các giai cấp, tầng lớp",
+    "quan hệ mật thiết giữa nhân dân với Đảng, Nhà nước",
+    "phá hoại, chia rẽ khối đại đoàn kết"
+  ],
+  "57:2": [
+    "dân giàu, nước mạnh, dân chủ, công bằng, văn minh",
+    "hòa bình, độc lập, phát triển",
+    "tự lực tự cường",
+    "làm hạt nhân đoàn kết"
   ]
 
 };
