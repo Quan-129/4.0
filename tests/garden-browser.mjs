@@ -175,6 +175,26 @@ try{
  await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();
  await fast.locator('.garden-game').waitFor();
  assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),first);
+ // Course isolation: both trees available even if the catalog fixture lists only SP1037.
+ await fast.getByRole('button',{name:'Chọn môn Vườn tri thức'}).click();
+ const legalRow=fast.locator('.garden-course-row[data-course="SP1007"]');
+ await legalRow.waitFor();await fast.waitForFunction(()=>!document.querySelector('.garden-course-row[data-course="SP1007"]').disabled);
+ assert.equal(await legalRow.getByRole('progressbar').getAttribute('aria-valuemax'),'64');
+ assert.equal(await legalRow.getByRole('progressbar').getAttribute('aria-valuenow'),'0');
+ await legalRow.click();await fast.getByRole('heading',{name:'Pháp luật đại cương',exact:true}).waitFor();
+ assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),64);
+ assert.equal(await fast.locator('.garden-chapters button').count(),4);
+ assert.match(await fast.locator('.garden-stats').textContent(),/0\/64/);
+ await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await fast.locator('.garden-target').waitFor();
+ assert.match(await fast.locator('.garden-target').textContent(),/tổ chức quyền lực chính trị đặc biệt/);
+ assert.match(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),/^SP1007:/);
+ await fast.getByRole('button',{name:/Đã hiểu – bỏ qua gõ/}).click();await fast.locator('.garden-game').waitFor();
+ assert.match(await fast.locator('.garden-stats').textContent(),/1\/64/);
+ await fast.getByRole('button',{name:'Chọn môn Vườn tri thức'}).click();
+ assert.equal(await fast.locator('.garden-course-row[data-course="SP1037"]').getByRole('progressbar').getAttribute('aria-valuenow'),'1');
+ assert.equal(await legalRow.getByRole('progressbar').getAttribute('aria-valuenow'),'1');
+ await fast.locator('.garden-course-row[data-course="SP1037"]').click();await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await fast.locator('.garden-game').waitFor();
+ assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),first);
  await fastContext.close();
  console.log('PASS Garden Quick Play, session percent, understood shortcut, progress, feedback reload, offline, mobile and original shadowing isolation');
 }finally{await browser?.close();server.kill()}
