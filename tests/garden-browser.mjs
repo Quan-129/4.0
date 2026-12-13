@@ -196,8 +196,8 @@ try{
 
  await mapFrame.locator('body[data-map-scope="all"][data-total-nodes="556"][data-total-edges="520"][data-map-trees="36"]').waitFor();
  assert.equal(await mapFrame.locator('.node').count(),556);
- assert.equal(await mapFrame.locator('#mapList button').count(),36);
- assert.equal(await mapFrame.locator('select').count(),0);
+ assert.equal(await mapFrame.locator('#mapList option').count(),37);
+ assert.equal(await mapFrame.locator('select').count(),1);
  const forestTopology=await mapFrame.locator('#world').evaluate(w=>{
   const ns=[...w.querySelectorAll('.node')],es=[...w.querySelectorAll('[data-tree-edge]')],ids=new Set(ns.map(n=>n.dataset.id)),parents=new Map(es.map(e=>[e.dataset.treeEdge,e.dataset.parent]));
   const roots=ns.filter(n=>!parents.has(n.dataset.id));return ids.size===556&&parents.size===520&&roots.length===36&&roots.every(n=>/^map:\d+$/.test(n.dataset.id))&&ns.every(n=>{let id=n.dataset.id,seen=new Set();while(!/^map:\d+$/.test(id)){if(!ids.has(id)||seen.has(id)||!parents.has(id))return false;seen.add(id);id=parents.get(id)}return id==='map:'+n.dataset.ownerMap});
@@ -209,8 +209,8 @@ try{
   return {overlap,ratio:Number(document.body.dataset.layoutRatio)}
  });
  assert.equal(lawGeometry.overlap,0);assert.ok(lawGeometry.ratio>=.65&&lawGeometry.ratio<=2.1,JSON.stringify(lawGeometry));
- for(const n of [1,24,36]){await mapFrame.locator('#mapList button[data-n="'+n+'"]').click();await mapFrame.locator('body[data-focus-id="map:'+n+'"]').waitFor();assert.equal(await mapFrame.locator('.node').count(),556)}
- await mapFrame.locator('#mapList button[data-n="24"]').click();
+ for(const n of [1,24,36]){await mapFrame.locator('#mapList').selectOption(String(n));await mapFrame.locator('body[data-focus-id="map:'+n+'"]').waitFor();assert.equal(await mapFrame.locator('.node').count(),556)}
+ await mapFrame.locator('#mapList').selectOption('24');
  const mapNode=mapFrame.locator('.node[data-id="map:24"]');const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
  const cameraBefore=await mapFrame.locator('#svg').getAttribute('viewBox');
  await fast.mouse.move(b.x+b.width/2,b.y+b.height/2);await fast.mouse.down();await fast.mouse.move(b.x+b.width/2+30,b.y+b.height/2+20,{steps:7});await fast.mouse.up();
