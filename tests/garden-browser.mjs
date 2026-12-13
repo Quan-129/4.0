@@ -15,7 +15,7 @@ try{
  assert.equal(await page.locator('.garden-panel .garden-mode-card').count(),2);
  assert.equal(await page.locator('.garden-resume-card').count(),0);
  assert.equal(await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).isDisabled(),true);
- assert.deepEqual(await page.locator('.garden-home-metrics b').allTextContents(),['0/175','0','175']);assert.equal(await page.locator('[data-effort]').textContent(),'0%');await page.getByRole('slider',{name:'Số ngày hoàn thành'}).fill('11');await page.getByRole('button',{name:'Áp dụng 5 ngày'}).click();await page.getByRole('button',{name:'Áp dụng 5 ngày'}).waitFor({state:'detached'});assert.match(await page.locator('[data-new-target]').textContent(),/0\/35 lá/);
+ assert.deepEqual(await page.locator('.garden-home-metrics b').allTextContents(),['0/175','0','175']);assert.equal(await page.locator('[data-effort]').textContent(),'0%');await page.getByRole('slider',{name:'Số ngày hoàn thành'}).fill('10');await page.getByRole('button',{name:'Áp dụng 6 ngày'}).click();await page.getByRole('button',{name:'Áp dụng 6 ngày'}).waitFor({state:'detached'});assert.match(await page.locator('[data-new-target]').textContent(),/0\/30 lá/);
  await page.getByRole('button',{name:'Đã đánh sao',exact:true}).click();await page.locator('.garden-star-list').waitFor();await page.getByRole('button',{name:'Về chế độ học'}).click();
  assert.equal(await page.locator('.garden-branch-list').count(),0);
  assert.equal(await page.locator('.garden-svg [data-node]').count(),240);assert.equal(await page.locator('.garden-svg [data-depth="4"]').count(),175);
