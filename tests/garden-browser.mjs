@@ -93,12 +93,18 @@ try{
  await input.fill(target.normalize('NFD'));await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
  await page.waitForTimeout(400);assert.equal(await page.locator('.garden-svg > g').getAttribute('transform'),studyTransform,'typing to game must not move camera within chapter');
  assert.equal(await page.locator('.garden-node.active').getAttribute('data-node'),firstActive);
+ assert.equal(await page.locator('.garden-node.studying-leaf .garden-study-halo').count(),1);
+ await page.getByRole('button',{name:'Focus lá đang học'}).click();await page.waitForTimeout(400);
+ assert.notEqual(await page.locator('.garden-svg > g').getAttribute('transform'),studyTransform);
+ await page.getByRole('button',{name:'Chương 3',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.garden-svg')?.getAttribute('data-scope')==='ch:3');
+ await page.waitForFunction(()=>document.querySelector('.garden-svg')?.getAttribute('data-scope')==='ch:1',{},{timeout:6000});
+ assert.equal(await page.locator('.garden-node.studying-leaf').getAttribute('data-node'),firstActive);
  for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}
  const linkedBefore=await page.locator('.garden-game-card.linked').count();assert.ok(linkedBefore>0);
  await page.getByRole('button',{name:'Thoát về chọn chế độ',exact:true}).click();await page.locator('.garden-panel-content[hidden]').waitFor({state:'attached'});assert.equal(await page.locator('.garden-panel').isVisible(),true);assert.equal(await page.locator('.garden-home').isVisible(),true);assert.equal(await page.locator('.garden-panel .garden-mode-card').count(),2);
  assert.equal(await page.locator('[data-effort]').textContent(),'5%');
  assert.equal(page.url(),routeBeforePause);assert.equal(await page.locator('.garden-game-submit').isDisabled(),true);assert.equal(await page.locator('.garden-game-card.linked').count(),linkedBefore);
- await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).click();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn/);await page.getByRole('button',{name:'Thoát về chọn chế độ'}).click();await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();assert.equal(await page.locator('.garden-game-card.linked').count(),linkedBefore);
+ await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).click();await page.locator('.garden-game').waitFor();assert.equal(await page.locator('.garden-target').count(),0);assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn/);await page.getByRole('button',{name:'Thoát về chọn chế độ'}).click();await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();assert.equal(await page.locator('.garden-game-card.linked').count(),linkedBefore);
  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.reload();await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await page.locator('.garden-feedback').waitFor();assert.equal(await page.getByRole('button',{name:'Kiểm tra'}).isDisabled(),true);
  await page.waitForTimeout(400);const beforeNextLeaf=await page.locator('.garden-svg > g').getAttribute('transform');
@@ -110,19 +116,27 @@ try{
  // Skip unfinished daily activities without recording progress. Only the first leaf was learned.
  for(let i=0;i<30&&await page.locator('.garden-skip').count();i++){await page.locator('.garden-skip').click();await page.waitForTimeout(60);}
  await page.getByRole('button',{name:/Ôn không giới hạn/}).click();
- await page.locator('.garden-target').waitFor();
- assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 1/);
- assert.equal(await page.locator('.garden-target').textContent(),target);
- // The daily game already consolidated this leaf while the review session was paused;
- // the saved review queue may remove that redundant game and advance straight to round 2.
- const reviewText=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).fill(reviewText);
- await page.waitForFunction(()=>!!document.querySelector('.garden-game')||document.querySelector('.garden-step')?.textContent?.includes('Vòng 2'));
- for(let i=0;i<2&&await page.locator('.garden-game').isVisible();i++){
-  if(await page.locator('.garden-game [data-source]').count()){for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}}else await page.locator('.garden-game .garden-game-card').first().click();
-  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();
- }
- await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 2/);
- await page.reload();await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).click();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 2/);
+ await page.locator('.garden-game').waitFor();assert.equal(await page.locator('.garden-target').count(),0);
+ assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng [12]/);
+ const reviewedLeaf=await page.locator('.garden-node.studying-leaf').getAttribute('data-node');assert.equal(reviewedLeaf,firstActive);
+ const initialRound=Number((await page.locator('.garden-step').textContent()).match(/Vòng (\d+)/)[1]);
+ // Deliberately fail the first game; mappings are indexed by their source.
+ if(await page.locator('.garden-game [data-source]').count()){
+  const sources=await page.locator('.garden-game [data-source]').all(),n=sources.length;
+  for(const src of sources){const k=Number(await src.getAttribute('data-source'));await src.click();await page.locator('.garden-game [data-destination="'+((k+1)%n)+'"]').click()}
+ }else{await page.locator('.garden-game .garden-game-card').filter({hasNotText:'Những vấn đề cơ bản của cách mạng Việt Nam'}).first().click()}
+ await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();assert.match(await page.locator('.garden-feedback strong').first().textContent(),/Cần củng cố/);
+ await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();
+ assert.equal(await page.locator('.garden-target').textContent(),target);assert.match(await page.locator('.garden-step').textContent(),/Gõ củng cố/);
+ await page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).fill(target);await page.locator('.garden-game').waitFor();
+ assert.equal(await page.locator('.garden-node.studying-leaf').getAttribute('data-node'),firstActive);assert.match(await page.locator('.garden-step').textContent(),new RegExp('Vòng '+initialRound));
+ // Finish the retest, then a correct result returns to the next review round.
+ if(await page.locator('.garden-game [data-source]').count()){for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}}
+ else if(await page.locator('.garden-game-choice').count())await page.locator('.garden-game .garden-game-card').filter({hasText:'Những vấn đề cơ bản của cách mạng Việt Nam'}).click();
+ else throw Error('Unexpected first-leaf retest variant');
+ await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();assert.match(await page.locator('.garden-feedback strong').first().textContent(),/Chính xác/);await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();
+ await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-step').textContent(),new RegExp('Vòng '+(initialRound+1)));
+ await page.reload();await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).click();await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-step').textContent(),new RegExp('Vòng '+(initialRound+1)));
  await page.getByRole('button',{name:'Thoát về chọn chế độ',exact:true}).click();await page.locator('.garden-home').waitFor();await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await page.locator('.garden-target').waitFor();assert.doesNotMatch(await page.locator('.garden-step').textContent(),/Ôn vô hạn/);assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
  await page.goto(url+'/#/course/SP1037/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('progress').getAttribute('value'),'0');
  assert.deepEqual(errors,[]);console.log('PASS Garden Quick Play, progress, feedback reload, offline, mobile and original shadowing isolation');await context.close();
