@@ -190,27 +190,53 @@ try{
  assert.equal(await fast.locator('.garden-svg [data-node="cl:13"]').getAttribute('data-parent'),'ch:3');
  assert.equal(await fast.locator('.garden-svg [data-node="cl:22"]').getAttribute('data-parent'),'ch:4');
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/164/);
- await fast.getByRole('button',{name:'Sơ đồ 36',exact:true}).click();
+ await fast.getByRole('button',{name:'Cây tư duy',exact:true}).click();
  const mapFrame=fast.frameLocator('.law-map-frame');
 
- await mapFrame.locator('body[data-map-scope="all"][data-total-nodes="563"][data-total-edges="562"]').waitFor();
- assert.equal(await mapFrame.locator('.node').count(),563);
+ await mapFrame.locator('body[data-map-scope="all"][data-total-nodes="562"][data-total-edges="556"]').waitFor();
+ assert.equal(await mapFrame.locator('.node').count(),562);
  assert.equal(await mapFrame.locator('.node[data-map-id]:not([data-map-id=""])').count(),36);
- assert.equal(await mapFrame.locator('[data-tree-edge]').count(),562);
+ assert.equal(await mapFrame.locator('[data-tree-edge]').count(),556);
  assert.equal(await mapFrame.locator('.node[data-owner-map]:not([data-owner-map=""])').count(),556);
  // Every knowledge node is present from initial render, and every non-root has exactly one parent.
  const topology=await mapFrame.locator('#world').evaluate(w=>{
   const nodes=[...w.querySelectorAll('.node')],edges=[...w.querySelectorAll('[data-tree-edge]')];
   const ids=new Set(nodes.map(n=>n.dataset.id)),parents=new Map(edges.map(e=>[e.dataset.treeEdge,e.dataset.parent]));
-  return ids.size===563&&parents.size===562&&nodes.every(n=>{let id=n.dataset.id,seen=new Set();while(id!=='root'){if(!ids.has(id)||seen.has(id)||!parents.has(id))return false;seen.add(id);id=parents.get(id)}return true});
+  const roots=nodes.filter(n=>!parents.has(n.dataset.id));return ids.size===562&&parents.size===556&&roots.length===6&&roots.every(n=>/^chapter:\d$/.test(n.dataset.id))&&nodes.every(n=>{let id=n.dataset.id,seen=new Set();while(!/^chapter:\d$/.test(id)){if(!ids.has(id)||seen.has(id)||!parents.has(id))return false;seen.add(id);id=parents.get(id)}return ids.has(id)});
  });
  assert.equal(topology,true);
- await mapFrame.getByRole('button',{name:'Chương 3',exact:true}).click();
+
+ assert.equal(await mapFrame.locator('select').count(),2);
+ await mapFrame.locator('#chapterJump').selectOption('3');
  await mapFrame.locator('body[data-focus-id="chapter:3"]').waitFor();
- assert.equal(await mapFrame.locator('.node').count(),563);
- await mapFrame.locator('select#mobile').selectOption('23');
- await mapFrame.locator('body[data-map-number="24"][data-focus-id="map:24"]').waitFor();
- assert.equal(await mapFrame.locator('.node').count(),563);
+ assert.equal(await mapFrame.locator('#topicJump option').count(),11);
+ assert.equal(await mapFrame.locator('.node').count(),562);
+ await mapFrame.locator('#topicJump').selectOption('24');
+ await mapFrame.locator('body[data-focus-id="map:24"][data-map-number="24"]').waitFor();
+ assert.equal(await mapFrame.locator('.node').count(),562);
+ await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();
+ await mapFrame.locator('body[data-focus-id="root"]').waitFor();
+ assert.equal(await mapFrame.locator('#topicJump option').count(),37);
+ assert.equal(await mapFrame.locator('#nav').count(),0);
+ assert.equal(await mapFrame.locator('#branches').count(),0);
+ const lawGeometry=await mapFrame.locator('#world').evaluate(w=>{
+  const a=[...w.querySelectorAll('.node')].map(n=>{const r=n.querySelector('rect.outer'),m=n.transform.baseVal.getItem(0).matrix;return {id:n.dataset.id,x:m.e+Number(r.getAttribute('x')),y:m.f+Number(r.getAttribute('y')),w:Number(r.getAttribute('width')),h:Number(r.getAttribute('height'))}});
+  let overlap=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(p.x<q.x+q.w-.01&&p.x+p.w>q.x+.01&&p.y<q.y+q.h-.01&&p.y+p.h>q.y+.01)overlap++}
+  return {overlap,ratio:Number(document.body.dataset.layoutRatio),directions:document.body.dataset.layoutDirections}
+ });
+ assert.equal(lawGeometry.overlap,0);assert.ok(lawGeometry.ratio>=.65&&lawGeometry.ratio<=2.1,JSON.stringify(lawGeometry));assert.equal(lawGeometry.directions,'4');
+ // Navigate directly on the canvas. Keyboard selection does not zoom.
+ await mapFrame.locator('.node[data-id="map:24"]').evaluate(n=>n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})));
+ await mapFrame.locator('body[data-map-number="24"][data-focus-id="root"]').waitFor();
+ // Direct double-tap semantics: use the map-related entry on a real lesson below.
+ // Focus the branch through a synthetic double pointer tap at its screen position.
+ const focusMap=async()=>{
+  const n=mapFrame.locator('.node[data-id="map:24"]');
+  await n.evaluate(el=>{const s=document.getElementById('stage'),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;for(let i=0;i<2;i++){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:77,clientX:x,clientY:y,pointerType:'mouse',button:0}));s.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:77,clientX:x,clientY:y,pointerType:'mouse',button:0}))}});
+  await mapFrame.locator('body[data-focus-id="map:24"]').waitFor();
+ };
+ await focusMap();
+ assert.equal(await mapFrame.locator('.node').count(),562);
  // No separate map frames: global layout, and actual drag gestures starting on SVG nodes.
  assert.equal(await mapFrame.locator('.zone').count(),0);
  const mapNode=mapFrame.locator('.node[data-id="map:24"]');
@@ -226,7 +252,7 @@ try{
  assert.notEqual(cameraAfter,cameraBefore,'drag over node pans the canvas');
  assert.equal(await mapFrame.locator('body').getAttribute('data-focus-id'),'map:24','pan must not trigger node click');
  await mapFrame.getByRole('button',{name:'Kéo nhánh',exact:true}).click();
- await mapFrame.locator('select#mobile').selectOption('24');await mapFrame.locator('select#mobile').selectOption('23');
+ await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();await focusMap();
  await mapNode.scrollIntoViewIfNeeded();
  const transformBefore=await mapNode.getAttribute('transform');
  const edgeBefore=await mapFrame.locator('[data-tree-edge="map:24"]').getAttribute('d');
@@ -239,7 +265,7 @@ try{
 
  await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();
  await mapFrame.locator('body[data-focus-id="root"]').waitFor();
- assert.equal(await mapFrame.locator('.node').count(),563);
+ assert.equal(await mapFrame.locator('.node').count(),562);
  await fast.getByRole('button',{name:'← Cây kiến thức',exact:true}).click();
  assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),164);
 
@@ -250,8 +276,8 @@ try{
  assert.match(await fast.locator('.garden-stats').textContent(),/1\/164/);
  const legalFirst=await fast.locator('.garden-node.studying-leaf').getAttribute('data-node');
  const mapCursor=await fast.locator('.garden-step').getAttribute('data-session-completed');
- await fast.getByRole('button',{name:/Xem sơ đồ liên quan/}).click();
- await fast.frameLocator('.law-map-frame').locator('body[data-map-number="1"][data-total-nodes="563"]').waitFor();
+ await fast.getByRole('button',{name:/Xem kiến thức liên quan/}).click();
+ await fast.frameLocator('.law-map-frame').locator('body[data-map-number="1"][data-total-nodes="562"]').waitFor();
  assert.equal(await fast.locator('.garden-step').getAttribute('data-session-completed'),mapCursor);
  await fast.getByRole('button',{name:'← Cây kiến thức',exact:true}).click();
  assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),legalFirst);
