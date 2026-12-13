@@ -48,3 +48,78 @@
 .garden-panel .garden-skip{font-size:13px}
 @media(max-width:1100px) and (min-width:851px){.garden-grid{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}}
 @media(max-width:850px){.garden-grid{grid-template-columns:minmax(0,1fr)}.garden-heading>div:first-child{flex-basis:100%}.garden-heading{gap:8px 12px;margin-bottom:10px}.garden-stats{font-size:13px;gap:8px}.garden-stats b{font-size:16px}.garden-viewport{height:clamp(330px,52dvh,540px)}.garden-panel{padding:12px}.garden-chapters>span{display:none}.garden-breadcrumb{flex-basis:100%;order:1}.garden-tree-controls button{font-size:13px}.garden-heading h1{font-size:26px}.garden-layout>main.screen-garden{padding:6px}.garden-shell{padding:9px}.garden-chapters button{font-size:14px}.garden-help[open] .garden-legend{left:0;right:auto}}
+
+/* Focused study: a roomy reading surface next to the persistent tree. */
+.garden-panel{font-size:18px;padding:clamp(14px,1.4vw,22px)}
+.garden-panel h2{font-size:clamp(25px,2.1vw,32px);line-height:1.25}
+.garden-panel h3{font-size:23px;line-height:1.4}
+.garden-panel p,.garden-panel .garden-keywords span{font-size:18px;line-height:1.65}
+.garden-panel button,.garden-panel select,.garden-panel input{font-size:17px;line-height:1.4}
+.garden-panel .garden-primary{font-size:19px;min-height:52px}
+.garden-panel small{font-size:14px;line-height:1.5}
+.garden-tabs button{font-size:15px;padding:10px 3px}
+.garden-preview button,.garden-branch-list button{font-size:17px}
+.garden-shell .garden-review-start{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:14px 16px;background:linear-gradient(115deg,#233a42,#243e32);border-color:#719dad}
+.garden-review-start strong{color:#c3e8ff;font-size:20px}
+.garden-review-start span{color:#c0d8d3;font-size:15px}
+.garden-grid.garden-studying{grid-template-columns:minmax(270px,.85fr) minmax(0,1.65fr);align-items:start}
+.garden-studying .garden-tree{position:sticky;top:10px}
+.garden-lesson{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
+.garden-typing{display:grid;gap:10px;min-width:0}
+.garden-type-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#bcdcc8;font-size:15px}
+.garden-type-meta span{color:#9ce9b2;font-weight:700;font-variant-numeric:tabular-nums}
+.garden-type-progress{height:6px;background:#0c1b13;border-radius:8px;overflow:hidden}
+.garden-type-progress i{display:block;height:100%;background:#8ee5a6;transition:width .12s ease}
+.garden-panel .garden-type-text{font-size:clamp(19px,1.65vw,24px);line-height:1.8;letter-spacing:.005em;white-space:pre-wrap;color:#dce8df!important;padding:16px;margin:0;border:1px solid #345846;cursor:text}
+.garden-type-text .correct{color:#8af1a7;background:#1c5a36;border-radius:2px}
+.garden-type-text .wrong{color:#ffb4b0;background:#67312f;border-radius:2px;text-decoration:underline}
+.garden-type-text .cursor{box-shadow:-2px 0 #9ce9b2}
+.garden-typing textarea{font-size:20px!important;line-height:1.55;padding:12px;min-height:114px}
+.garden-lesson-visual{display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(150deg,#182d23,#14241e);border:1px solid #496957;border-radius:14px;min-width:0}
+.garden-visual-label{font-size:12px;letter-spacing:.1em;color:#a4d1b6;font-weight:700}
+.garden-visual-nodes{display:grid;gap:9px;min-width:0}
+.garden-visual-node{position:relative;display:grid;gap:5px;padding:12px 12px 12px 36px;background:#284436;border:1px solid #517761;border-radius:10px;min-width:0}
+.garden-visual-node strong{font-size:19px;color:#e8f9ed;line-height:1.3}
+.garden-visual-node>span:not(.garden-node-index){font-size:17px;color:#d1e6d8;line-height:1.5}
+.garden-visual-node .garden-node-index{position:absolute;left:10px;top:14px;color:#9bd3ad;font-size:12px;font-weight:700}
+.garden-lesson-visual.timeline .garden-visual-node{border-left:4px solid #94c9ef}
+.garden-lesson-visual.timeline .garden-visual-node strong{color:#bfe6ff}
+.garden-visual-nodes.linked{gap:24px}
+.garden-visual-nodes.linked .garden-visual-node:not(:last-child)::after{content:'↓';position:absolute;bottom:-26px;left:calc(50% - 7px);color:#8fe2a4;font-size:21px;line-height:24px}
+.garden-lesson-visual.tree .garden-visual-nodes{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+.garden-visual-result{padding:12px;border:1px solid #8edba5;border-radius:9px;text-align:center;font-size:17px;color:#c7f4d2}
+.garden-stage-list{display:grid;gap:7px}
+.garden-stage-list>strong{font-size:17px}
+.garden-stage-list>div{display:grid;gap:3px;border-left:3px solid #526c5c;padding:7px 10px;font-size:15px;color:#bed0c3}
+.garden-stage-list>div.current{background:#345846;border-color:#a3e9b4;color:#edfff0;border-radius:5px}
+.garden-stage-list b{font-size:15px}
+.garden-game{--game-accent:#a8e7b6;gap:15px;padding:clamp(10px,1vw,18px);border:1px solid #456a55;border-radius:16px;background:radial-gradient(ellipse at top right,#2b4d3c,#14281e 65%);box-shadow:inset 0 0 30px #15251b}
+.garden-game-sort{--game-accent:#f1d28e}.garden-game-order{--game-accent:#a8d9ff}.garden-game-spot{--game-accent:#efb2bd}.garden-game-choice{--game-accent:#cbb9ff}
+.garden-game-hero{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.garden-game-hero>div{min-width:0;flex:1}
+.garden-game-hero small{color:var(--game-accent);letter-spacing:.08em;font-size:12px;font-weight:700}
+.garden-game-hero h3{font-size:clamp(22px,2vw,29px);margin:4px 0}
+.garden-game-hero p{margin:0;font-size:16px;color:#c2d6c8}
+.garden-game-icon{display:grid;place-items:center;flex:0 0 45px;height:45px;border-radius:14px;border:1px solid var(--game-accent);color:var(--game-accent);background:#192a23;font-size:29px;box-shadow:0 0 16px #8edba51c}
+.garden-game-count{font-size:16px;font-weight:700;color:var(--game-accent);white-space:nowrap}
+.garden-game-instruction{font-size:16px;color:#bed3c5}
+.garden-match-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.garden-match-board>div,.garden-game-deck{display:grid;gap:9px;align-content:start;min-width:0}
+.garden-shell .garden-game-card{display:flex;align-items:center;gap:9px;min-height:66px;width:100%;text-align:left;padding:12px;border:1px solid #597767;border-radius:12px;background:linear-gradient(135deg,#2d493a,#21392e);color:#ecf8ee;line-height:1.5;font-size:17px;transition:transform .12s,border-color .15s,background .15s;overflow-wrap:anywhere}
+.garden-game-card b{flex:0 0 25px;min-height:25px;display:grid;place-items:center;color:var(--game-accent);border:1px solid #5c8370;border-radius:8px;background:#192e23;font-size:14px}
+.garden-game-card span{flex:1;min-width:0}
+.garden-game-card em{font-size:13px;font-style:normal;color:var(--game-accent);white-space:nowrap}
+.garden-shell .garden-game-card.selected{border-color:var(--game-accent);background:#395744;box-shadow:0 0 0 2px #91d8a233}
+.garden-shell .garden-game-card.linked{border-color:var(--game-accent);background:#294f3d}
+.garden-shell .garden-game-card:hover:not(:disabled){transform:translateY(-2px);border-color:var(--game-accent)}
+.garden-game-card:disabled{opacity:.78!important}
+.garden-timeline-board{display:grid;gap:8px;border-left:2px solid var(--game-accent);padding-left:12px}
+.garden-timeline-slot{display:flex;align-items:center;gap:10px;border:1px dashed #658a7a;border-radius:10px;padding:11px;color:#a0bfb1;font-size:16px;min-height:48px}
+.garden-timeline-slot b{color:var(--game-accent)}
+.garden-timeline-slot.filled{background:#284b3a;border-style:solid;color:#eff8f1}
+.garden-game-reset{justify-self:start;font-size:15px!important}
+.garden-game-submit{margin-top:4px}
+.garden-feedback{border-color:#80ba92}
+@media(min-width:851px) and (max-width:1200px){.garden-grid.garden-studying{grid-template-columns:minmax(220px,.7fr) minmax(0,1.6fr)}.garden-lesson{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.garden-grid.garden-studying{grid-template-columns:minmax(0,1fr)}.garden-studying .garden-tree{position:static}.garden-studying .garden-viewport{height:clamp(180px,28dvh,290px)}.garden-lesson{grid-template-columns:minmax(0,1fr)}.garden-panel{padding:12px}.garden-panel h2{font-size:25px}.garden-panel p{font-size:18px}.garden-typing textarea{font-size:18px!important}.garden-game{padding:10px}.garden-shell .garden-game-card{font-size:16px;padding:9px;gap:6px}.garden-match-board{gap:7px}.garden-game-card b{flex-basis:20px;font-size:12px}.garden-game-hero{gap:8px}.garden-game-icon{flex-basis:35px;height:35px;font-size:22px}.garden-game-hero h3{font-size:21px}.garden-game-hero p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.garden-game-card,.garden-type-progress i{transition:none}}
