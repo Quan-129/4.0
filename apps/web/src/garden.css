@@ -283,3 +283,6 @@ html:has(.garden-layout){scrollbar-gutter:stable}
 
 /* SP1007 thinking-map mode is independent of the active learning session. */
 .garden-tree-controls .law-map-entry,.garden-panel .law-map-entry{border-color:#a4e2b3;color:#c5f0d0}.garden-panel .law-map-entry{font-size:14px;align-self:flex-start;margin:3px 0}.law-map-frame{display:block;width:100%;height:clamp(500px,calc(100dvh - 185px),1000px);border:0;border-radius:9px;margin-top:8px;background:#101917}.law-map-shell{min-width:0}.law-map-shell .garden-tree-controls{flex-wrap:wrap}@media(max-width:850px){.law-map-frame{height:clamp(520px,78dvh,780px)}}
+
+/* Same canvas proportions as the original Garden tree. */
+.law-map-shell .law-map-frame{margin:0;border-radius:10px;height:calc(clamp(460px,calc(100dvh - 225px),1000px) + 95px);background:transparent}.garden-tree-controls button[aria-pressed=true]{background:#31573c;border-color:#a4e2b3}@media(max-width:850px){.law-map-shell .law-map-frame{height:calc(clamp(330px,52dvh,540px) + 88px)}.garden-studying .law-map-shell .law-map-frame{height:calc(clamp(230px,36dvh,420px) + 88px)}}
