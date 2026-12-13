@@ -265,6 +265,86 @@ export const visualAnchors:Record<string,(string|null)[]>={
   "23:2": [
     "thống nhất lãnh thổ",
     "tính chủ động và phương pháp"
+  ],
+
+  "26:0": [
+    "dân giàu, nước mạnh",
+    "Nhân dân lao động làm chủ",
+    "lợi ích cá nhân nằm trong lợi ích tập thể"
+  ],
+  "26:1": [
+    "quy luật khách quan",
+    "đánh đổ đế quốc và phong kiến",
+    "giai đoạn đầu của chủ nghĩa cộng sản"
+  ],
+  "26:2": [
+    "chế độ dân chủ",
+    "lực lượng sản xuất hiện đại",
+    "trình độ phát triển cao",
+    "Đảng Cộng sản"
+  ],
+  "27:0": [
+    "xã hội dân chủ",
+    "gắn với mục tiêu chính trị",
+    "khoa học và đại chúng",
+    "công bằng, văn minh"
+  ],
+  "27:1": [
+    "nhân dân giữ vai trò quyết định",
+    "Lợi ích của dân",
+    "không thể tách rời nhau"
+  ],
+  "27:2": [
+    "quyền lợi và trách nhiệm",
+    "Đảng là người cầm lái",
+    "con người xã hội chủ nghĩa"
+  ],
+  "28:0": [
+    "xã hội cũ thành xã hội mới",
+    "nông nghiệp lạc hậu",
+    "không kinh qua giai đoạn phát triển tư bản chủ nghĩa"
+  ],
+  "28:1": [
+    "chế độ dân chủ",
+    "nền kinh tế mới hiện đại",
+    "di tích thuộc địa và nô dịch",
+    "những quan hệ cũ"
+  ],
+  "28:2": [
+    "chủ nghĩa Mác - Lênin",
+    "giữ vững độc lập dân tộc",
+    "các nước anh em",
+    "xây đi đôi với chống"
+  ],
+  "29:0": [
+    "Độc lập dân tộc là cơ sở, tiền đề",
+    "dân tộc và dân chủ",
+    "đi tới xã hội cộng sản"
+  ],
+  "29:1": [
+    "dân chủ trên mọi mặt",
+    "xóa áp bức bóc lột",
+    "nền tảng phát triển đất nước"
+  ],
+  "29:2": [
+    "vai trò lãnh đạo tuyệt đối của Đảng Cộng sản",
+    "đại đoàn kết toàn dân tộc",
+    "cách mạng thế giới"
+  ],
+  "30:0": [
+    "độc lập dân tộc và chủ nghĩa xã hội",
+    "nền tảng phát triển đất nước"
+  ],
+  "30:1": [
+    "quyền lực nhà nước thuộc về nhân dân",
+    "quyền, nghĩa vụ công dân",
+    "hệ thống chính trị thống nhất, hiệu quả"
+  ],
+  "30:2": [
+    "đạo đức, lối sống",
+    "tự diễn biến, tự chuyển hóa",
+    "Đảng xứng đáng là Đảng cầm quyền"
   ]
+
 };
 export function visualThresholds(id:string,part:Part):number[]{const text=norm(part.text),a=visualAnchors[id.replace(/^SP1037:/,'')];return part.visual.map((_,i)=>{const key=a?.[i];const at=key?text.indexOf(norm(key)):-1;return at<0?Array.from(text).length:Array.from(text.slice(0,at+norm(key!).length)).length})}
