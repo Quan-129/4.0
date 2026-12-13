@@ -73,9 +73,18 @@ import {makeEffortPlan,effortStatus,planEffortSession,adaptNewRecall,validEffort
 const sample=leaves.slice(0,100),never=()=>false,plan=makeEffortPlan(day,5,100,1);
 const learn=(n:number,d=day):Event[]=>sample.slice(0,n).flatMap((l,i)=>['grow','correct'].map((kind,j)=>({user_id:'a',event_id:i+':'+j,leaf_id:l.id,kind:kind as Event['kind'],day:d,created_at:d+'T12:0'+j+':00Z'})));
 test('effort deadline counts calendar days and accelerates only for verified surplus',()=>{
- const tomorrow=plusDays(day,1);assert.ok(effortStatus(sample,[],never,day,plan).newTarget>0);
- for(const [n,days,target] of [[0,4,25],[10,4,23],[20,4,20],[40,3,20],[60,2,20]]){const s=effortStatus(sample,learn(n),never,tomorrow,plan);assert.equal(s.daysLeft,days);assert.equal(s.baselineNewTarget,target);assert.ok(s.newTarget>=0&&s.newTarget<=100-n)}
- assert.ok(effortStatus(sample,learn(40),never,day,plan).daysLeft<=4);
+ const tomorrow=plusDays(day,1),initial=effortStatus(sample,[],never,day,plan);
+ assert.ok(initial.newTarget>0);
+ const threshold=Math.max(initial.newTarget,initial.baselineNewTarget);
+ for(const n of [0,10,20,threshold,threshold+plan.pace-1,threshold+plan.pace,threshold+2*plan.pace].filter(n=>n<100)){
+  const earned=Math.min(4,Math.max(0,Math.floor((n-threshold)/plan.pace)));
+  const deadline=plusDays(plan.deadline,-earned);
+  const sameDay=effortStatus(sample,learn(n),never,day,plan),s=effortStatus(sample,learn(n),never,tomorrow,plan);
+  assert.equal(sameDay.deadline,deadline);assert.equal(s.deadline,deadline);
+  assert.equal(s.daysLeft,Math.max(1,4-earned));assert.equal(s.baselineNewTarget,Math.ceil((100-n)/Math.max(1,4-earned)));
+  assert.ok(s.newTarget>=0&&s.newTarget<=100-n);
+ }
+ assert.ok(threshold+plan.pace<100,'fixture must exercise actual acceleration');
  const old=(l:typeof leaves[number])=>l===sample[99];assert.equal(effortStatus(sample,learn(40),old,day,plan).deadline,plan.deadline);
  const expired=effortStatus(sample,learn(10),never,plusDays(day,6),plan);assert.equal(expired.overdue,true);assert.equal(expired.newTarget,90);
 });
@@ -130,6 +139,8 @@ test('balanced schedule conserves new material, respects mandatory recall, and r
  assert.ok(rows.every(r=>new Set(r.reviewIds).size===r.reviewIds.length&&r.work===3*r.newCount+r.reviewCost));
  // Uniform 24 new/day creates a 110 + 72 initial load and later cohorts.
  assert.ok(Math.max(...rows.map(r=>r.work))<182);
+ assert.ok(rows.every(r=>r.newCount<=42));assert.ok(rows.at(-1)!.newCount<=24);
+ assert.ok(rows.slice(0,-1).reduce((n,r)=>n+r.newCount,0)>=96);
  assert.deepEqual(balanceSchedule(input,day,5),rows);
  assert.equal(reviewWeight({weak:true,level:4}),2);assert.equal(reviewWeight({weak:false,level:4}),1);
  const s=effortStatus(ids,[],l=>old.includes(l),day,makeEffortPlan(day,5,120,1));
@@ -137,6 +148,19 @@ test('balanced schedule conserves new material, respects mandatory recall, and r
  const chart=forecastWorkload(ids,[],l=>old.includes(l),day,s);
  assert.equal(tasks.filter(t=>t.kind==='grow').length,chart[0].newCount);
  assert.equal(tasks.filter(t=>t.kind==='game'&&t.phase==='review').length,chart[0].reviewCount);
+ assert.equal(chart.reduce((n,r)=>n+r.newCount,0),120);
+ assert.ok(Math.max(...chart.map(r=>r.work))<182);
+ assert.ok(chart.at(-1)!.newCount<=24);
+ assert.equal(chart[0].reviewCount,55);
+ // Partially grown leaves remain part of today's quota and appear once.
+ const pending:Event[]=[{user_id:'a',event_id:'pending',leaf_id:ids[55].id,kind:'grow',day,created_at:day+'T12:00:00Z'}];
+ const partial=effortStatus(ids,pending,l=>old.includes(l),day,makeEffortPlan(day,5,120,1));
+ const partialTasks=planEffortSession(ids,l=>health(pending,l.id,day,old.includes(l)),never,day,partial,24);
+ const partialChart=forecastWorkload(ids,pending,l=>old.includes(l),day,partial);
+ const newGames=partialTasks.filter(t=>t.kind==='game'&&t.phase==='new');
+ assert.equal(newGames.length,partialChart[0].newCount);
+ assert.equal(new Set(newGames.map(t=>t.leafId)).size,newGames.length);
+ assert.equal(partial.newTarget,s.newTarget);
 });
 test('strong leaves can advance but cannot miss due dates; all new leaves finish by deadline',()=>{
  const input=leaves.slice(0,50).map((l,i)=>({id:l.id,health:{...health([],l.id,day,i<30),level:i<30?3:0,weak:i===0,due:i<30?plusDays(day,2):null}}));

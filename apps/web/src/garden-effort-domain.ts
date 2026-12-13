@@ -50,7 +50,7 @@ export function effortStatus(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,
  const shorten=(d:string,s:DayStats)=>{if(s.reviewDone!==s.reviewTarget||s.weakNew||s.newDone<=Math.max(s.newTarget,s.baselineNewTarget))return;
   const earned=Math.floor((s.newDone-Math.max(s.newTarget,s.baselineNewTarget))/plan.pace);
   if(earned>0)deadline=plusDays(deadline,-Math.min(earned,Math.max(0,dayDiff(d,deadline))))};
- for(let d=plan.startDay;d<today&&d<=deadline;d=plusDays(d,1))shorten(d,statsFor(all,events,legacy,d,deadline,false));
+ for(let d=plan.startDay;d<today&&d<=deadline;d=plusDays(d,1))shorten(d,statsFor(all,events,legacy,d,deadline));
  const s=statsFor(all,events,legacy,today,deadline);
  shorten(today,s);
  const target=s.newTarget+s.reviewTarget,base=Math.min(s.newDone,s.newTarget)+s.reviewDone;

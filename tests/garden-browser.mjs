@@ -116,7 +116,15 @@ try{
  await page.close();await context.setOffline(true);page=await context.newPage();await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/175/);
  await context.setOffline(false);
  // Skip unfinished daily activities without recording progress. Only the first leaf was learned.
- for(let i=0;i<30&&await page.locator('.garden-skip').count();i++){await page.locator('.garden-skip').click();await page.waitForTimeout(60);}
+ const dailyStep=(await page.locator('.garden-step').textContent())?.match(/(\d+)\/(\d+)\s*$/);
+ assert.ok(dailyStep,'daily session must expose its actual task count');
+ const remainingActivities=Number(dailyStep[2])-Number(dailyStep[1])+1;
+ assert.ok(remainingActivities>0);
+ for(let i=0;i<remainingActivities;i++){
+  if(await page.locator('.garden-home').isVisible())break;
+  const skip=page.locator('.garden-skip:visible');await skip.waitFor({state:'visible'});await skip.click();
+ }
+ await page.locator('.garden-home').waitFor({state:'visible'});
  await page.getByRole('button',{name:/Ôn không giới hạn/}).click();
  await page.locator('.garden-game').waitFor();assert.equal(await page.locator('.garden-target').count(),0);
  assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng [12]/);

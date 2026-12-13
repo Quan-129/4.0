@@ -32,16 +32,20 @@ export function balanceSchedule(items:BalanceLeaf[],today:string,days:number):Ba
   const score=(rs:BalancedDay[])=>Math.max(...rs.map(r=>r.work))**2*n*2+rs.reduce((s,r)=>s+r.work*r.work,0)+q[n-1]*12;
   return score(balanced)<=score(raw)?{rows:balanced,score:score(balanced)}:{rows:raw,score:score(raw)};
  };
+ // Keep the last day at or below the mean new quota, and bound other
+ // days to 175% of the mean. The uniform seed is always feasible.
+ const average=Math.ceil(total/n),dailyCap=Math.ceil(total/n*1.75);
+ const capFor=(d:number)=>d===n-1?average:dailyCap;
  let q=equal,best=evaluate(q);
  // Bounded coordinate descent; search all directions for short plans, and
  // use heaviest/lightest candidates for long plans. Every move conserves total.
  for(const step of [...new Set([Math.max(1,Math.ceil(total/n/4)),2,1])]){
-  for(let pass=0;pass<3;pass++){
+  for(let pass=0;pass<12;pass++){
    let next=best,nextQ=q;
    const order=best.rows.map((r,i)=>({i,w:r.work})).sort((a,b)=>b.w-a.w||a.i-b.i);
    const donors=n<=7?order.map(x=>x.i):[...new Set([...order.slice(0,4).flatMap(x=>[x.i,Math.max(0,x.i-1)]),n-1])];
    const receivers=n<=7?order.map(x=>x.i):order.slice(-5).map(x=>x.i);
-   for(const a of donors)for(const b of receivers){if(a===b||q[a]<step)continue;const candidate=q.slice();candidate[a]-=step;candidate[b]+=step;const result=evaluate(candidate);if(result.score<next.score){next=result;nextQ=candidate}}
+   for(const a of donors)for(const b of receivers){if(a===b||q[a]<step||q[b]+step>capFor(b))continue;const candidate=q.slice();candidate[a]-=step;candidate[b]+=step;const result=evaluate(candidate);if(result.score<next.score){next=result;nextQ=candidate}}
    if(nextQ===q)break;q=nextQ;best=next;
   }
  }
