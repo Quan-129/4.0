@@ -123,3 +123,29 @@
 @media(min-width:851px) and (max-width:1200px){.garden-grid.garden-studying{grid-template-columns:minmax(220px,.7fr) minmax(0,1.6fr)}.garden-lesson{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){.garden-grid.garden-studying{grid-template-columns:minmax(0,1fr)}.garden-studying .garden-tree{position:static}.garden-studying .garden-viewport{height:clamp(180px,28dvh,290px)}.garden-lesson{grid-template-columns:minmax(0,1fr)}.garden-panel{padding:12px}.garden-panel h2{font-size:25px}.garden-panel p{font-size:18px}.garden-typing textarea{font-size:18px!important}.garden-game{padding:10px}.garden-shell .garden-game-card{font-size:16px;padding:9px;gap:6px}.garden-match-board{gap:7px}.garden-game-card b{flex-basis:20px;font-size:12px}.garden-game-hero{gap:8px}.garden-game-icon{flex-basis:35px;height:35px;font-size:22px}.garden-game-hero h3{font-size:21px}.garden-game-hero p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.garden-game-card,.garden-type-progress i{transition:none}}
+
+/* Reading-size adjustment only: no wider panel, taller canvas or larger padding. */
+.garden-panel{font-size:21px}
+.garden-panel h2{font-size:clamp(28px,2.25vw,35px)}
+.garden-panel h3,.garden-game-hero h3{font-size:26px}
+.garden-panel p,.garden-panel .garden-keywords span{font-size:21px;line-height:1.55}
+.garden-panel button,.garden-panel select,.garden-panel input{font-size:19px}
+.garden-panel small{font-size:16px}
+.garden-panel .garden-primary{font-size:21px}
+.garden-panel .garden-step,.garden-type-meta{font-size:18px}
+.garden-panel .garden-type-text{font-size:28px;line-height:1.6}
+.garden-typing textarea{font-size:24px!important;line-height:1.5}
+.garden-visual-label{font-size:15px}
+.garden-visual-node strong{font-size:23px}
+.garden-visual-node>span:not(.garden-node-index){font-size:21px;line-height:1.45}
+.garden-stage-list>strong,.garden-visual-result{font-size:21px}
+.garden-stage-list>div,.garden-stage-list b{font-size:19px}
+.garden-shell .garden-game-card{font-size:21px;line-height:1.45}
+.garden-game-hero p,.garden-game-instruction,.garden-timeline-slot{font-size:19px}
+.garden-game-hero small{font-size:15px}
+.garden-tabs button{font-size:17px}
+.garden-preview button,.garden-branch-list button{font-size:19px}
+.garden-panel .garden-skip,.garden-game-reset{font-size:16px!important}
+.garden-paused-note{display:grid;gap:4px;border-left:3px solid #9bd5ad;background:#213e2e;padding:9px 12px;border-radius:6px;font-size:17px;color:#c5e8ce}
+.garden-pause-button[aria-pressed=true]{background:#315b40;border-color:#a0e1b0}
+@media(max-width:850px){.garden-panel{font-size:19px}.garden-panel h2{font-size:28px}.garden-panel p,.garden-panel .garden-keywords span{font-size:19px}.garden-panel .garden-type-text{font-size:24px}.garden-typing textarea{font-size:22px!important}.garden-visual-node strong{font-size:21px}.garden-visual-node>span:not(.garden-node-index){font-size:19px}.garden-shell .garden-game-card{font-size:18px}.garden-game-hero h3{font-size:23px}.garden-panel button,.garden-panel select,.garden-panel input{font-size:17px}.garden-tabs button{font-size:16px}.garden-panel small{font-size:14px}.garden-panel .garden-step,.garden-type-meta{font-size:16px}}

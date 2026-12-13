@@ -3,7 +3,7 @@ import {db} from './db';
 import {cloud} from './cloud';
 import {newUuid,timeoutSignal} from './compat';
 import {dayKey,type Event,type Kind,type Task} from './garden-domain';
-type Session={tasks:Task[],cursor:number,day:string,started:number,feedback?:boolean,mode?:'daily'|'review',round?:number};
+type Session={tasks:Task[],cursor:number,day:string,started:number,feedback?:boolean,mode?:'daily'|'review',round?:number,paused?:boolean};
 type Cache={events:Event[],pending:Event[],session:Session|null};
 const blank=():Cache=>({events:[],pending:[],session:null});
 export function useGarden(account:string){
