@@ -211,6 +211,32 @@ try{
  await mapFrame.locator('select#mobile').selectOption('23');
  await mapFrame.locator('body[data-map-number="24"][data-focus-id="map:24"]').waitFor();
  assert.equal(await mapFrame.locator('.node').count(),563);
+ // No separate map frames: global layout, and actual drag gestures starting on SVG nodes.
+ assert.equal(await mapFrame.locator('.zone').count(),0);
+ const mapNode=mapFrame.locator('.node[data-id="map:24"]');
+ await mapNode.scrollIntoViewIfNeeded();
+ const dragNode=async(dx,dy)=>{
+  const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
+  const x=b.x+b.width/2,y=b.y+b.height/2;
+  await fast.mouse.move(x,y);await fast.mouse.down();await fast.mouse.move(x+dx,y+dy,{steps:7});await fast.mouse.up();
+ };
+ const cameraBefore=await mapFrame.locator('#svg').getAttribute('viewBox');
+ await dragNode(32,20);
+ const cameraAfter=await mapFrame.locator('#svg').getAttribute('viewBox');
+ assert.notEqual(cameraAfter,cameraBefore,'drag over node pans the canvas');
+ assert.equal(await mapFrame.locator('body').getAttribute('data-focus-id'),'map:24','pan must not trigger node click');
+ await mapFrame.getByRole('button',{name:'Kéo nhánh',exact:true}).click();
+ await mapFrame.locator('select#mobile').selectOption('24');await mapFrame.locator('select#mobile').selectOption('23');
+ await mapNode.scrollIntoViewIfNeeded();
+ const transformBefore=await mapNode.getAttribute('transform');
+ const edgeBefore=await mapFrame.locator('[data-tree-edge="map:24"]').getAttribute('d');
+ await dragNode(24,14);
+ assert.notEqual(await mapNode.getAttribute('transform'),transformBefore,'branch is movable');
+ assert.notEqual(await mapFrame.locator('[data-tree-edge="map:24"]').getAttribute('d'),edgeBefore,'edge follows branch');
+ await mapFrame.getByRole('button',{name:'Đặt lại',exact:true}).click();
+ assert.equal(await mapNode.getAttribute('transform'),transformBefore);
+ await mapFrame.getByRole('button',{name:'Kéo nhánh',exact:true}).click();
+
  await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();
  await mapFrame.locator('body[data-focus-id="root"]').waitFor();
  assert.equal(await mapFrame.locator('.node').count(),563);
