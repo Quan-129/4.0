@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {clusters,clustersForDay,clusterState,segmentProgress,segmentStarValue,starredSegments,starredItems,shadowItemKey,adjacentShadowItem,chooseShadowItem,matches,shadowDay,type ShadowEvent} from '../apps/web/src/sp1007-shadowing-domain.ts';
 test('15 segments and three clusters',()=>{assert.equal(clustersForDay(111).length,3);assert.equal(clustersForDay(111).reduce((n,c)=>n+c.parts.length,0),15);assert.ok(matches('quyền','quyền'));assert.ok(shadowDay(111));assert.ok(shadowDay(121));assert.ok(!shadowDay(11));});
 test('self report, replay, stars independent',()=>{const base={user_id:'u',event_id:'1',cluster_id:1,kind:'self_report' as const,value:1};const star:ShadowEvent={...base,event_id:'2',kind:'star'};assert.equal(clusterState([base,star],1).completed,true);assert.equal(clusterState([base,star],1).star,true);assert.equal(clusterState([base,star,{...star,event_id:'3',value:0}],1).star,false);assert.equal(clusterState([base],2).completed,false);});
-test('11.2 includes a review first, 3 new clusters, and valid ordinals',()=>{const list=clustersForDay(112);assert.deepEqual(list.map(c=>c.id),[4,5,6]);assert.match(list[0].parts[0].title,/Ôn ngày 11.1/);assert.equal(list.reduce((n,c)=>n+c.parts.length,0),16);assert.ok(clusters.every(c=>c.parts.length<=6));assert.equal(clustersForDay(119).length,0);const events:ShadowEvent[]=clustersForDay(111).map(c=>({user_id:'u',event_id:'r'+c.id,cluster_id:c.id,kind:'self_report',value:1}));assert.ok(list.every(c=>!clusterState(events,c.id).completed));const c=list[0];const done:ShadowEvent[]=c.parts.map((_,i)=>({user_id:'u',event_id:'s'+i,cluster_id:c.id,kind:'segment',value:i}));assert.ok(!clusterState(done.slice(1),c.id).completed);assert.ok(clusterState(done,c.id).completed);});
+test('11.2 includes a review first, 3 new clusters, and valid ordinals',()=>{const list=clustersForDay(112);assert.deepEqual(list.map(c=>c.id),[4,5,6]);assert.match(list[0].parts[0].title,/Ôn ngày 11.1/);assert.equal(list.reduce((n,c)=>n+c.parts.length,0),16);assert.ok(clusters.every(c=>c.parts.length<=6));assert.equal(clustersForDay(120).length,0);const events:ShadowEvent[]=clustersForDay(111).map(c=>({user_id:'u',event_id:'r'+c.id,cluster_id:c.id,kind:'self_report',value:1}));assert.ok(list.every(c=>!clusterState(events,c.id).completed));const c=list[0];const done:ShadowEvent[]=c.parts.map((_,i)=>({user_id:'u',event_id:'s'+i,cluster_id:c.id,kind:'segment',value:i}));assert.ok(!clusterState(done.slice(1),c.id).completed);assert.ok(clusterState(done,c.id).completed);});
 
 test('day progress counts each saved segment and self-reports without duplicates',()=>{
  const base={user_id:'u',event_id:'1',kind:'segment' as const};
@@ -123,4 +123,16 @@ test('11.8 covers source exercises 25–27 and variants 37–39,45, review +1/+3
  const state=(id:number)=>clusterState([],id);assert.equal(segmentProgress(list,state).total,18);assert.equal(segmentProgress(list,state).done,0);
  const events:ShadowEvent[]=[{user_id:'u',event_id:'star',cluster_id:24,kind:'segment_star',value:segmentStarValue(1,true)}];assert.deepEqual(starredItems(list,c=>starredSegments(events,c)).map(shadowItemKey),['24:1']);
  assert.equal(shadowItemKey(chooseShadowItem(list.flatMap(cluster=>cluster.parts.map((_,index)=>({cluster,index}))),'23:4',state)!),'23:4');
+});
+
+test('11.9 covers source exercises 28–32 and variants 40–44,46–47 with stable ids',()=>{
+ const list=clustersForDay(119),parts=list.flatMap(c=>c.parts);
+ assert.deepEqual(list.map(c=>c.id),[25,26,27]);assert.equal(parts.length,18);assert.ok(list.every(c=>c.parts.length===6));
+ assert.match(parts[0].title,/Ôn 11.8, 11.6 và 11.2/);
+ const examples=[[0.5*12000+10*400+8000,18000],[2*15000+2*15000+15*500,67500],[0.5*14000+12*500+9000,22000],[3*18000+2*18000+10*600,96000],[24000+24000+0.5*2*12000,60000],[24000+24000+6000+24000,78000],[0.5*(7-4-1)*12000,12000],[Math.max((6-5)*12000,24000),24000],[60000*(3*1.5+4*2+2*3),1110000],[80000*(2*1.5+3*2+2*3),1200000],[2*100000*1.3+100000*2,460000],[Math.min(3*9000,8000),8000],[8000*0.3,2400],[Math.min(3*10000,12000),12000],[9000*0.3,2700]];
+ for(const [actual,expected] of examples)assert.equal(actual,expected);
+ for(const p of parts.filter(p=>p.axis)){const a=p.axis!;assert.ok(a.marks.every(m=>m.at>=0&&m.at<=100));assert.ok(a.bands.every(b=>b.from>=0&&b.to<=100&&b.from<b.to));}
+ const state=(id:number)=>clusterState([],id);assert.equal(segmentProgress(list,state).total,18);assert.equal(segmentProgress(list,state).done,0);
+ const events:ShadowEvent[]=[{user_id:'u',event_id:'star',cluster_id:26,kind:'segment_star',value:segmentStarValue(3,true)}];assert.deepEqual(starredItems(list,c=>starredSegments(events,c)).map(shadowItemKey),['26:3']);
+ assert.equal(shadowItemKey(chooseShadowItem(list.flatMap(cluster=>cluster.parts.map((_,index)=>({cluster,index}))),'27:4',state)!),'27:4');
 });
