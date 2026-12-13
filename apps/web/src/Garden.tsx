@@ -17,12 +17,12 @@ const layout=layoutKnowledge(nodes),positions=new Map(layout.nodes.map(n=>[n.id,
 const normal=(v:string)=>v.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('vi');
 function Tree({get,focus,onPick,active}:{get:(l:Leaf)=>Health,focus:string,active:string,onPick:(id:string)=>void}){
  const host=useRef<HTMLDivElement>(null),world=useRef<SVGGElement>(null),cam=useRef<Camera>({x:0,y:0,scale:1}),size=useRef<Size>({width:1,height:1}),raf=useRef(0),pointers=useRef(new Map<number,Point>()),prev=useRef<ReturnType<typeof measurePointers>>(null),moved=useRef(false),start=useRef<Point|null>(null);
- const [zoom,setZoom]=useState(0);
+ const [zoom,setZoom]=useState(0);const focusRef=useRef(focus);focusRef.current=focus;
  function paint(c:Camera){cam.current=c;world.current?.setAttribute('transform','translate('+c.x+' '+c.y+') scale('+c.scale+')');setZoom(Math.round(c.scale*100))}
  function cancel(){cancelAnimationFrame(raf.current)}
  function animate(to:Camera){cancel();if(matchMedia('(prefers-reduced-motion: reduce)').matches){paint(to);return}const from=cam.current,t=performance.now();function frame(now:number){const p=Math.min(1,(now-t)/350),k=1-(1-p)**3;paint({x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,scale:from.scale+(to.scale-from.scale)*k});if(p<1)raf.current=requestAnimationFrame(frame)}raf.current=requestAnimationFrame(frame)}
  function target(id:string){if(id==='root')return fitCamera(layout.bounds,size.current,20,1);const n=positions.get(id);if(!n)return fitCamera(layout.bounds,size.current,20,1);const branch=id.startsWith('cl:')?layout.nodes.filter(x=>x.id===id||x.parent_id===id):id.startsWith('ch:')?layout.nodes.filter(x=>x.id===id||x.parent_id===id):[n];const x=Math.min(...branch.map(b=>b.x)),y=Math.min(...branch.map(b=>b.y)),w=Math.max(...branch.map(b=>b.x+b.width))-x,h=Math.max(...branch.map(b=>b.y+b.height))-y;return fitCamera({x:x-32,y:y-25,width:w+64,height:h+50},size.current,20,1.6)}
- useLayoutEffect(()=>{const el=host.current;if(!el)return;const measure=()=>{size.current={width:el.clientWidth,height:el.clientHeight};paint(target(focus))};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>{ro.disconnect();cancel()}},[focus]);
+ useLayoutEffect(()=>{const el=host.current;if(!el)return;const measure=()=>{size.current={width:el.clientWidth,height:el.clientHeight};paint(target(focusRef.current))};measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>{ro.disconnect();cancel()}},[]);
  useEffect(()=>{animate(target(focus));return cancel},[focus]);
  const change=(f:number)=>{cancel();paint(zoomCamera(cam.current,{x:size.current.width/2,y:size.current.height/2},f,.02,4))};
  const point=(e:{clientX:number,clientY:number})=>{const r=host.current!.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -41,20 +41,20 @@ function GameView({game,seed,onResult,disabled}:{game:Game,seed:number,onResult:
  return <div className="garden-game"><h3>{game.prompt}</h3>{match?items.map(i=><label key={i}>{game.items[i]}<select disabled={disabled} value={assign[i]??''} onChange={e=>setAssign(a=>{const n={...a};if(e.target.value==='')delete n[i];else n[i]=Number(e.target.value);return n})}><option value="">Chọn nhóm / ý nghĩa</option>{options.map(j=><option key={j} value={j}>{game.options[j]}</option>)}</select></label>):order?<><p>Chạm lần lượt theo đúng thứ tự.</p>{picked.map((i,j)=><div className="garden-option" key={i}>{j+1}. {game.items[i]}</div>)}{items.filter(i=>!picked.includes(i)).map(i=><button disabled={disabled} key={i} onClick={()=>setPicked(a=>[...a,i])}>{game.items[i]}</button>)}<button disabled={disabled} onClick={()=>setPicked([])}>Đặt lại thứ tự</button></>: (game.kind==='choice'?options:items).map(i=><button className={'garden-option'+(picked[0]===i?' selected':'')} key={i} disabled={disabled} onClick={()=>setPicked([i])}>{(game.kind==='choice'?game.options:game.items)[i]}</button>)}<button className="garden-primary" disabled={!ready||disabled} onClick={()=>onResult(correct())}>Kiểm tra</button></div>
 }
 export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:ShadowStore,exit:()=>void}){
- const [selected,setSelected]=useState('root'),[focus,setFocus]=useState('root'),[text,setText]=useState(''),[feedback,setFeedback]=useState<boolean|null>(null),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[finished,setFinished]=useState(false);
+ const [selected,setSelected]=useState('root'),[focus,setFocus]=useState('root'),[text,setText]=useState(''),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[finished,setFinished]=useState(false);
  const get=(l:Leaf)=>{const s=shadow.state(l.cluster.id);return health(store.events,l.id,dayKey(),s.selfReported||s.done.has(l.index))};
- const session=store.session,task=session?.tasks[session.cursor],leaf=task?byId.get(task.leafId):byId.get(selected);
+ const session=store.session,feedback=session?.feedback??null,task=session?.tasks[session.cursor],leaf=task?byId.get(task.leafId):byId.get(selected);
  const active=task?.leafId??selected;
  const game=useMemo(()=>task?.kind==='game'&&leaf?gameFor(leaf,task.variant??0):null,[task?.id,task?.variant,leaf?.id]);
- useEffect(()=>{setText('');setFeedback(null);if(task)setFocus(task.kind==='summary'&&leaf?'cl:'+leaf.cluster.id:task.leafId)},[task?.id,session?.cursor]);
+ useEffect(()=>{setText('');if(task)setFocus(task.kind==='summary'&&leaf?'cl:'+leaf.cluster.id:task.leafId)},[task?.id,session?.cursor]);
  const count=leaves.filter(l=>get(l).grown).length,need=leaves.filter(l=>{const h=get(l);return h.grown&&(h.due===null||h.due<=dayKey())}).length;
  const run=async(fn:()=>Promise<unknown>)=>{if(busy)return;setBusy(true);setErr('');try{await fn()}catch(e){setErr(String((e as {message?:string})?.message??e))}finally{setBusy(false)}};
- const nextSession=()=>session?{...session,cursor:session.cursor+1}:null;
+ const nextSession=()=>session?{...session,cursor:session.cursor+1,feedback:undefined}:null;
  const next=()=>{const n=nextSession();if(n&&n.cursor>=n.tasks.length){setFinished(true);setFocus('root');return null}return n};
  const start=()=>run(async()=>{setFinished(false);const tasks=planSession(leaves,get,l=>shadow.partStars(l.cluster).has(l.index),dayKey());await store.setSession({tasks,cursor:0,day:dayKey(),started:Date.now()})});
  const advance=(kind:Kind)=>run(async()=>{if(!leaf)return;await store.record(leaf.id,kind,next())});
- const result=(ok:boolean)=>run(async()=>{if(!leaf||!session)return;await store.record(leaf.id,ok?'correct':'wrong',session);setFeedback(ok)});
- const skip=()=>run(async()=>{await store.setSession(next())});
+ const result=(ok:boolean)=>run(async()=>{if(!leaf||!session)return;await store.record(leaf.id,ok?'correct':'wrong',{...session,feedback:ok})});
+ const skip=()=>run(async()=>{if(session&&task?.kind==='grow'){const tasks=session.tasks.filter((t,i)=>i<=session.cursor||!(t.leafId===task.leafId&&t.kind==='game'||t.kind==='summary'&&byId.get(t.leafId)?.cluster.id===leaf?.cluster.id));const n={...session,tasks,cursor:session.cursor+1,feedback:undefined};await store.setSession(n.cursor>=tasks.length?null:n);return;}await store.setSession(next())});
  const pick=(id:string)=>{setSelected(id);setFocus(id)};
  const target=leaf?(task?.kind==='water'?leaf.part.visual[0].join(': '):leaf.typing):'';
  const branch=leaf?leaves.filter(l=>l.cluster.id===leaf.cluster.id):[];
