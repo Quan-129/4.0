@@ -262,7 +262,6 @@ export const clusters:Cluster[]=[
       }
     ]
   },
-
   {
     "id": 5,
     "day": 112,
@@ -721,9 +720,7 @@ export const clusters:Cluster[]=[
         "flow": false
       }
     ]
-  }
-,
-
+  },
   {
     "id": 11,
     "day": 113,
@@ -1213,10 +1210,7 @@ export const clusters:Cluster[]=[
         "flow": true
       }
     ]
-  }
-
-,
-
+  },
   {
     "id": 17,
     "day": 114,
@@ -1688,7 +1682,6 @@ export const clusters:Cluster[]=[
       }
     ]
   },
-
   {
     "id": 24,
     "day": 115,
@@ -2173,7 +2166,6 @@ export const clusters:Cluster[]=[
       }
     ]
   },
-
   {
     "id": 31,
     "day": 116,
@@ -2691,7 +2683,6 @@ export const clusters:Cluster[]=[
       }
     ]
   },
-
   {
     "id": 38,
     "day": 117,
@@ -2965,7 +2956,7 @@ export const clusters:Cluster[]=[
     "parts": [
       {
         "title": "Yêu sách – bốn nội dung đầu",
-        "text": "Trong tám yêu sách ở slide 209, bốn nội dung đầu là tổng ân xá người bản xứ bị án tù chính trị; cải cách nền pháp lý; tự do báo chí và ngôn luận; tự do lập hội và hội họp.",
+        "text": "Nhà nước pháp quyền gồm hợp hiến, hợp pháp; thượng tôn pháp luật; pháp quyền nhân nghĩa. Trong tám yêu sách ở slide 209, bốn nội dung đầu là tổng ân xá người bản xứ bị án tù chính trị; cải cách nền pháp lý; tự do báo chí và ngôn luận; tự do lập hội và hội họp.",
         "visual": [
           [
             "1",
@@ -2985,6 +2976,7 @@ export const clusters:Cluster[]=[
           ]
         ],
         "sourceSlides": [
+          208,
           209
         ],
         "visualType": "tree",
@@ -3019,7 +3011,7 @@ export const clusters:Cluster[]=[
       },
       {
         "title": "Ba mốc xây dựng cơ sở hợp pháp",
-        "text": "Ngày 3/9/1945, Hồ Chí Minh đề nghị có hiến pháp dân chủ và tổ chức tổng tuyển cử theo phổ thông đầu phiếu. Ngày 6/1/1946, tổng tuyển cử trực tiếp, bỏ phiếu kín thành công. Ngày 2/3/1946, Quốc hội khóa I họp phiên đầu tiên, bầu Người làm Chủ tịch Chính phủ liên hiệp đầu tiên.",
+        "text": "Ngày 3/9/1945, Hồ Chí Minh đề nghị có hiến pháp dân chủ và tổ chức tổng tuyển cử theo phổ thông đầu phiếu. Ngày 6/1/1946, tổng tuyển cử trực tiếp, bỏ phiếu kín thành công. Ngày 2/3/1946, Quốc hội khóa I họp phiên đầu tiên, bầu Người làm Chủ tịch Chính phủ liên hiệp đầu tiên. Slide 210 minh họa Hiến pháp năm 1946.",
         "visual": [
           [
             "3/9/1945",
@@ -3050,7 +3042,7 @@ export const clusters:Cluster[]=[
     "parts": [
       {
         "title": "Thượng tôn pháp luật",
-        "text": "Nhà nước quản lý bằng Hiến pháp và pháp luật, đưa pháp luật vào cuộc sống, có cơ chế giám sát việc thực thi. Cần nâng cao hiểu biết và năng lực sử dụng luật của người dân, giáo dục ý thức tôn trọng và tuân thủ pháp luật.",
+        "text": "Nhà nước quản lý bằng Hiến pháp và pháp luật, đưa pháp luật vào cuộc sống, có cơ chế giám sát việc thực thi. Cần nâng cao hiểu biết và năng lực sử dụng luật của người dân, giáo dục ý thức tôn trọng và tuân thủ pháp luật. Slide 214 minh họa chống tham nhũng qua trừng phạt, chính sách tiền lương và quản lý tài sản.",
         "visual": [
           [
             "Quản lý",
@@ -3293,7 +3285,6 @@ export const clusters:Cluster[]=[
       }
     ]
   }
-
 ];
 export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
 export type EventKind='segment'|'star'|'self_report'|'segment_star';
