@@ -44,14 +44,26 @@ try{
  await page.setViewportSize({width:390,height:844});
 
  await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).click();await page.locator('.garden-target').waitFor();
- const target=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ câu chốt'}).fill(target.normalize('NFD'));
- await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).click();await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
- for(const select of await page.locator('.garden-game select').all()){const options=await select.locator('option').all();await select.selectOption(await options[1].getAttribute('value'))}
+ const target=await page.locator('.garden-target').textContent();const input=page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'});await input.fill(target.slice(0,8)+'!');assert.ok(await page.locator('.garden-type-text .correct').count()>=8);assert.ok(await page.locator('.garden-type-text .wrong').count()>=1);assert.ok(await page.locator('.garden-lesson-visual .garden-visual-node').count()>0);assert.equal(await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).isDisabled(),true);await input.fill(target.normalize('NFD'));await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
+ for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}
  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.reload();await page.locator('.garden-feedback').waitFor();assert.equal(await page.getByRole('button',{name:'Kiểm tra'}).isDisabled(),true);
  await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width)}
  await page.close();await context.setOffline(true);page=await context.newPage();await page.goto(url+'/#/garden/SP1037');await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
- await context.setOffline(false);await page.goto(url+'/#/course/SP1037/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('progress').getAttribute('value'),'0');
+ await context.setOffline(false);
+ // Skip unfinished daily activities without recording progress. Only the first leaf was learned.
+ for(let i=0;i<30&&await page.locator('.garden-skip').count();i++){await page.locator('.garden-skip').click();await page.waitForTimeout(60);}
+ await page.getByRole('button',{name:/Ôn không giới hạn/}).click();
+ await page.locator('.garden-target').waitFor();
+ assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 1/);
+ assert.equal(await page.locator('.garden-target').textContent(),target);
+ const reviewText=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ lại đoạn kiến thức'}).fill(reviewText);await page.locator('.garden-game').waitFor();
+ await page.locator('.garden-game .garden-game-card').first().click();await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();
+ if(await page.locator('.garden-game [data-source]').count()){for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();}
+ await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 2/);
+ await page.reload();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn · Vòng 2/);
+ await page.getByRole('button',{name:'Kết thúc ôn'}).click();await page.getByRole('button',{name:/Ôn không giới hạn/}).waitFor();
+ await page.goto(url+'/#/course/SP1037/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('progress').getAttribute('value'),'0');
  assert.deepEqual(errors,[]);console.log('PASS Garden Quick Play, progress, feedback reload, offline, mobile and original shadowing isolation');await context.close();
 }finally{await browser?.close();server.kill()}
