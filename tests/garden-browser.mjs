@@ -41,6 +41,20 @@ try{
  assert.ok(geometry.visibleText>=12,'overview root label too small: '+geometry.visibleText);
  assert.ok(geometry.ratio>=.9&&geometry.ratio<=2.1,'unbalanced full-tree aspect '+geometry.ratio);
  assert.equal(geometry.overlap,false,'tree nodes overlap');
+ // Ensure the surrounding page has scrollable content, then exercise real wheel input.
+ await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='garden-wheel-test-spacer';spacer.style.height='1000px';document.querySelector('.garden-shell').append(spacer);});
+ const canvas=page.locator('.garden-viewport');
+ await canvas.scrollIntoViewIfNeeded();await page.waitForTimeout(350);
+ const scrollState=()=>page.evaluate(()=>{const offsets=[window.scrollX,window.scrollY];let n=document.querySelector('.garden-viewport');while(n){offsets.push(n.scrollLeft,n.scrollTop);n=n.parentElement}return offsets;});
+ const beforeWheel=await scrollState(),beforeZoom=await page.locator('.garden-svg > g').getAttribute('transform'),canvasBox=await canvas.boundingBox();
+ await page.mouse.move(canvasBox.x+canvasBox.width/2,canvasBox.y+Math.min(100,canvasBox.height/2));await page.mouse.wheel(0,-120);await page.waitForTimeout(150);
+ assert.notEqual(await page.locator('.garden-svg > g').getAttribute('transform'),beforeZoom,'wheel zoom must move camera');
+ assert.deepEqual(await scrollState(),beforeWheel,'wheel over canvas must not scroll any ancestor');
+ await page.mouse.wheel(0,120);await page.waitForTimeout(150);assert.deepEqual(await scrollState(),beforeWheel);
+ assert.equal(await canvas.evaluate(el=>{const e=new WheelEvent('wheel',{deltaY:3,deltaMode:1,bubbles:true,cancelable:true});el.dispatchEvent(e);return e.defaultPrevented}),true);
+ assert.equal(await page.locator('.garden-panel').evaluate(el=>{const e=new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true});el.dispatchEvent(e);return e.defaultPrevented}),false,'right pane wheel remains available for normal scroll');
+ await page.evaluate(()=>document.getElementById('garden-wheel-test-spacer').remove());
+ await page.getByRole('button',{name:'Toàn cây'}).click();await page.waitForTimeout(350);
  const separator=page.getByRole('separator',{name:'Điều chỉnh chiều rộng cây và nội dung học'}),r=await separator.boundingBox(),host=await page.locator('.garden-clean-split').boundingBox();
  assert.equal(await separator.getAttribute('aria-valuenow'),'50');
  await page.mouse.move(r.x+r.width/2,r.y+30);await page.mouse.down();await page.mouse.move(host.x+host.width*.65,r.y+30,{steps:8});await page.mouse.up();
@@ -68,7 +82,13 @@ try{
  assert.equal(await page.locator('.garden-panel').evaluate(e=>e.getBoundingClientRect().width),geometryBeforePause);
  await page.getByRole('button',{name:'Tiếp tục học',exact:true}).click();await input.waitFor({state:'visible'});assert.equal(await input.isEnabled(),true);assert.equal(await input.inputValue(),draftBeforePause);assert.equal(page.url(),routeBeforePause);
  await page.setViewportSize({width:390,height:844});
+ await page.waitForTimeout(400);
+ assert.equal(await page.locator('.garden-svg').getAttribute('data-scope'),'ch:1');
+ const firstActive=await page.locator('.garden-node.active').getAttribute('data-node');assert.ok(firstActive?.startsWith('SP1037:'));
+ const studyTransform=await page.locator('.garden-svg > g').getAttribute('transform');
  await input.fill(target.normalize('NFD'));await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
+ await page.waitForTimeout(400);assert.equal(await page.locator('.garden-svg > g').getAttribute('transform'),studyTransform,'typing to game must not move camera within chapter');
+ assert.equal(await page.locator('.garden-node.active').getAttribute('data-node'),firstActive);
  for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}
  const linkedBefore=await page.locator('.garden-game-card.linked').count();assert.ok(linkedBefore>0);
  await page.getByRole('button',{name:'Tạm dừng',exact:true}).click();await page.locator('.garden-panel-content[hidden]').waitFor({state:'attached'});assert.equal(await page.locator('.garden-panel').isVisible(),true);
@@ -76,7 +96,9 @@ try{
  await page.getByRole('button',{name:'Tiếp tục học',exact:true}).click();
  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.reload();await page.getByRole('button',{name:'Tiếp tục học',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Tiếp tục học',exact:true}).click();await page.locator('.garden-feedback').waitFor();assert.equal(await page.getByRole('button',{name:'Kiểm tra'}).isDisabled(),true);
- await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();
+ await page.waitForTimeout(400);const beforeNextLeaf=await page.locator('.garden-svg > g').getAttribute('transform');
+ await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();await page.waitForTimeout(400);
+ assert.equal(await page.locator('.garden-svg').getAttribute('data-scope'),'ch:1');assert.equal(await page.locator('.garden-svg > g').getAttribute('transform'),beforeNextLeaf,'new leaf in same chapter must not refocus');assert.notEqual(await page.locator('.garden-node.active').getAttribute('data-node'),firstActive);
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width)}
  await page.close();await context.setOffline(true);page=await context.newPage();await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Tiếp tục học',exact:true}).waitFor();assert.notEqual(await page.locator('.garden-panel-content').getAttribute('hidden'),null);await page.getByRole('button',{name:'Tiếp tục học',exact:true}).click();await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
  await context.setOffline(false);
