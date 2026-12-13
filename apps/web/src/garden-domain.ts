@@ -24,9 +24,9 @@ export const gameKinds=['match','sort','order','spot','choice'] as const;
 export type GameKind=typeof gameKinds[number];
 export type Game={kind:GameKind,prompt:string,items:string[],answers:number[],options:string[],explanation:string};
 export function gameFor(leaf:Leaf,variant:number):Game{
- const pairs=leaf.part.visual.filter(p=>p[0]&&p[1]);const [a,b]=pairs[0];const kind=gameKinds[variant%5];const n=pairs.length;const rotate=(i:number)=>(i+1)%n;
+ const pairs=leaf.part.visual.filter(p=>p[0]&&p[1]).filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]||q[1]===p[1])===i);const [a,b]=pairs[0];const kind=gameKinds[variant%5];const n=pairs.length;
  const explanation=leaf.part.text;
- if(kind==='order'&&leaf.part.visualType==='timeline'&&n>=2)return {kind,prompt:'Sắp xếp các mốc theo thứ tự trong bài học',items:pairs.map(p=>p[0]+' — '+p[1]),answers:pairs.map((_,i)=>i),options:[],explanation};
+ if(kind==='order'&&leaf.part.visualType==='timeline'&&n>=2&&pairs.every(p=>/^\d|^Sau bình định/.test(p[0])))return {kind,prompt:'Sắp xếp các mốc theo thứ tự trong bài học',items:pairs.map(p=>p[0]+' — '+p[1]),answers:pairs.map((_,i)=>i),options:[],explanation};
  if(kind==='spot'&&n>=2)return {kind,prompt:'Chọn cặp bị ghép sai',items:pairs.map(([x,y],i)=>x+' — '+(i===0?pairs[1][1]:y)),answers:[0],options:[],explanation};
  if(kind==='choice'||n<2){const other=leaves.filter(l=>l.id!==leaf.id&&l.cluster.id!==leaf.cluster.id).flatMap(l=>l.part.visual.map(p=>p[1])).filter(x=>x&&x!==b);const options=[b,...new Set(other)].slice(0,4);return {kind:'choice',prompt:'Trong mục '+leaf.part.title+', '+a+' gắn với nội dung nào?',items:[],answers:[0],options,explanation};}
  return {kind:kind==='sort'?'sort':'match',prompt:kind==='sort'?'Đưa các đặc điểm về đúng nhóm':'Ghép các luận điểm với ý nghĩa tương ứng',items:pairs.map(p=>kind==='sort'?p[1]:p[0]),options:pairs.map(p=>kind==='sort'?p[0]:p[1]),answers:pairs.map((_,i)=>i),explanation};
@@ -35,7 +35,7 @@ export function shuffle<T>(xs:T[],random:()=>number){const a=[...xs];for(let i=a
 export function weighted<T>(xs:T[],weight:(v:T)=>number,count:number,random:()=>number){const a=[...xs],out:T[]=[];while(a.length&&out.length<count){let x=random()*a.reduce((s,v)=>s+weight(v),0);let i=a.findIndex(v=>(x-=weight(v))<0);if(i<0)i=a.length-1;out.push(a.splice(i,1)[0]);}return out;}
 export function planSession(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,random=Math.random):Task[]{
  const old=all.filter(l=>get(l).grown),fresh=all.filter(l=>!get(l).grown).slice(0,6);
- const weight=(l:Leaf)=>1+(get(l).due&&get(l).due!<=today?7:0)+(get(l).weak?6:0)+(star(l)?4:0);
+ const weight=(l:Leaf)=>1+(get(l).due===null||get(l).due!<=today?7:0)+(get(l).weak?6:0)+(star(l)?4:0);
  const review=weighted(old,weight,Math.min(4,old.length),random);
  const out:Task[]=[];const add=(kind:Task['kind'],l:Leaf,variant?:number)=>out.push({kind,id:kind+':'+l.id,leafId:l.id,variant});
  for(let i=0;i<Math.max(fresh.length,review.length);i++){if(review[i]){add('water',review[i]);add('game',review[i],Math.floor(random()*5));}if(fresh[i]){add('grow',fresh[i]);add('game',fresh[i],i%5);if(!all.some(l=>l.cluster.id===fresh[i].cluster.id&&!get(l).grown&&!fresh.slice(0,i+1).includes(l)))add('summary',fresh[i]);}}
