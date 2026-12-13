@@ -1,11 +1,11 @@
-import {mapQuestions,mapTopics,type MapQuestion} from './sp1007-map-questions';
-import {plusDays,type Event,type Task} from './garden-domain';
-import {dayDiff,type EffortPlan,type ReviewMode} from './garden-effort-domain';
+import {mapQuestions,mapTopics,type MapQuestion} from './sp1007-map-questions.ts';
+import {plusDays,type Event,type Task} from './garden-domain.ts';
+import {dayDiff,type EffortPlan,type ReviewMode} from './garden-effort-domain.ts';
 export const mapById=new Map(mapQuestions.map(q=>[q.id,q]));
 export const mapQuestionHealth=(events:Event[],id:string,day:string)=>{
  const rows=events.filter(e=>e.leaf_id===id&&e.day<=day&&(e.kind==='correct'||e.kind==='wrong')).sort((a,b)=>a.day.localeCompare(b.day)||(a.created_at??'').localeCompare(b.created_at??'')||a.event_id.localeCompare(b.event_id));
  let level=0,weak=false,due='',last='';
- for(const e of rows){if(e.kind==='wrong'){weak=true;level=Math.max(0,level-1);due=plusDays(e.day,1)}else{weak=false;if(last!==e.day){due=plusDays(e.day,[1,3,7][Math.min(2,level)]);level=Math.min(3,level+1);last=e.day}else due=plusDays(e.day,1)}}
+ for(const e of rows){if(e.kind==='wrong'){weak=true;level=Math.max(0,level-1);due=plusDays(e.day,1)}else{const wasWeak=weak;weak=false;if(last!==e.day){due=plusDays(e.day,[1,3,7][Math.min(2,level)]);level=Math.min(3,level+1);last=e.day}else if(wasWeak)due=plusDays(e.day,1)}}
  return {seen:rows.length>0,weak,level,due,last,correct:rows.at(-1)?.kind==='correct',today:rows.at(-1)?.day===day};
 };
 export function mapProgress(events:Event[],day:string){
