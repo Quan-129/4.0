@@ -187,13 +187,13 @@ export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:Sha
   if(mode==='daily'&&!store.effortPlan)await store.setEffortPlan(chosen);
   const daily=()=>planEffortSession(leaves,get,star,today,effortStatus(leaves,store.events,legacy,today,chosen),chosen.pace);
   if(saved){let tasks=reconcileQueue((saved.schedulerVersion??0)>=2?saved.tasks:upgradeQueue(saved.tasks,saved.cursor),saved.cursor,store.events,saved.pausedAt??now,id=>{const l=byId.get(id);return !!l&&get(l).grown},saved.feedback);
-   if(mode==='daily'&&(saved.schedulerVersion!==3||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
+   if(mode==='daily'&&(saved.schedulerVersion!==4||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
     const current=tasks[saved.cursor];if(current)tasks=[...tasks.slice(0,saved.cursor),...tasks.slice(saved.cursor).filter(t=>t.leafId===current.leafId),...daily().filter(t=>t.leafId!==current.leafId)];
    }
-   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?3:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
+   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?4:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
    else if(mode==='review'){const round=(saved.round??0)+1;next={...saved,tasks:reviewRound(round),cursor:0,round,feedback:undefined,paused:false,pausedAt:undefined,schedulerVersion:2};}}
   if(!next){const tasks=mode==='daily'?daily():reviewRound(0);
-   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?3:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
+   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?4:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
   if(!next.tasks.length){setErr('Chưa có kiến thức phù hợp để học.');return}
   await store.setSession(next);setPanelOpen(true)
  });
