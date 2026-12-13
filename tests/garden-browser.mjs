@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+await mkdir('apps/web/dist/local-content',{recursive:true});
+await writeFile('apps/web/dist/local-content/catalog.json',JSON.stringify([{code:'SP1037',title:'Tư tưởng Hồ Chí Minh',kind:'standard',days:[]}]));
+const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--config','apps/web/vite.config.ts','--host','127.0.0.1','--port','4177','--strictPort'],{stdio:'inherit'});
+const url='http://127.0.0.1:4177';let browser;
+try{
+ for(let n=0;n<60;n++){try{if((await fetch(url)).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
+ browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844}});let page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url+'/#/garden/SP1037');await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).waitFor();
+ assert.match(await page.locator('.garden-stats').textContent(),/0\/55/);
+ await page.getByRole('button',{name:'Bắt đầu chăm sóc cây'}).click();await page.locator('.garden-target').waitFor();
+ const target=await page.locator('.garden-target').textContent();await page.getByRole('textbox',{name:'Gõ câu chốt'}).fill(target.normalize('NFD'));
+ await page.getByRole('button',{name:'Mọc lá và tiếp tục'}).click();await page.locator('.garden-game').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
+ for(const select of await page.locator('.garden-game select').all()){const options=await select.locator('option').all();await select.selectOption(await options[1].getAttribute('value'))}
+ await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await page.reload();await page.locator('.garden-feedback').waitFor();assert.equal(await page.getByRole('button',{name:'Kiểm tra'}).isDisabled(),true);
+ await page.locator('.garden-feedback').getByRole('button',{name:'Tiếp tục'}).click();await page.locator('.garden-target').waitFor();
+ for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width)}
+ await page.close();await context.setOffline(true);page=await context.newPage();await page.goto(url+'/#/garden/SP1037');await page.locator('.garden-target').waitFor();assert.match(await page.locator('.garden-stats').textContent(),/1\/55/);
+ await context.setOffline(false);await page.goto(url+'/#/course/SP1037/111');await page.locator('.shadowing-study').waitFor();assert.equal(await page.locator('progress').getAttribute('value'),'0');
+ assert.deepEqual(errors,[]);console.log('PASS Garden Quick Play, progress, feedback reload, offline, mobile and original shadowing isolation');await context.close();
+}finally{await browser?.close();server.kill()}
