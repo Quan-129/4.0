@@ -4,7 +4,7 @@ import {cloud} from './cloud';
 import {newUuid,timeoutSignal} from './compat';
 import {dayKey,type Event,type Kind,type Task} from './garden-domain';
 export type Mode='daily'|'review';
-export type Session={tasks:Task[],cursor:number,day:string,started:number,feedback?:boolean,mode?:'daily'|'review',round?:number,paused?:boolean,pausedAt?:number};
+export type Session={tasks:Task[],cursor:number,day:string,started:number,feedback?:boolean,mode?:'daily'|'review',round?:number,paused?:boolean,pausedAt?:number,schedulerVersion?:number};
 type Cache={events:Event[],pending:Event[],session:Session|null,sessions?:Partial<Record<Mode,Session>>};
 const blank=():Cache=>({events:[],pending:[],session:null,sessions:{}});
 export function useGarden(account:string){
