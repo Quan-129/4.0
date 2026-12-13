@@ -1,0 +1,270 @@
+import {norm,type Part} from './sp1037-shadowing-domain.ts';
+// Anchors checked against the exact 11.x source paragraphs, one per visual item.
+// null means the visual adds contextual information; reveal it at completion.
+export const visualAnchors:Record<string,(string|null)[]>={
+  "1:0": [
+    "toàn diện và sâu sắc",
+    "những vấn đề cơ bản của cách mạng Việt Nam"
+  ],
+  "1:1": [
+    "chủ nghĩa Mác - Lênin",
+    "truyền thống tốt đẹp của dân tộc",
+    "tinh hoa văn hóa nhân loại"
+  ],
+  "1:2": [
+    "Đảng và dân tộc ta",
+    "giành thắng lợi"
+  ],
+  "2:0": [
+    "UNESCO ra nghị quyết",
+    "100 năm ngày sinh"
+  ],
+  "2:1": [
+    "năm 1991",
+    "kim chỉ nam cho hành động"
+  ],
+  "3:0": [
+    "di sản của Người",
+    "vận động trong thực tiễn"
+  ],
+  "3:1": [
+    "duy vật lịch sử",
+    "thước đo hiệu quả"
+  ],
+  "3:2": [
+    "bảo đảm khách quan",
+    "công việc thực tế"
+  ],
+  "3:3": [
+    "xét đúng hoàn cảnh",
+    "xét mối liên hệ",
+    "đổi mới để thích nghi"
+  ],
+  "4:0": [
+    "lôgíc và lịch sử",
+    "hoạt động thực tiễn",
+    "chuyên ngành, liên ngành"
+  ],
+  "4:1": [
+    "tư duy lý luận",
+    "bồi dưỡng lòng yêu nước",
+    "phong cách công tác"
+  ],
+  "6:0": [
+    "Pháp xâm lược Việt Nam",
+    "trên toàn cõi Việt Nam",
+    "Cần Vương năm 1885 thất bại",
+    null
+  ],
+  "6:1": [
+    "nông dân với địa chủ phong kiến",
+    "tư sản với vô sản",
+    "dân tộc Việt Nam với thực dân Pháp"
+  ],
+  "6:2": [
+    "ảnh hưởng đến phong trào yêu nước Việt Nam",
+    "chiến lược đúng đắn",
+    null
+  ],
+  "6:3": [
+    "phong trào công nhân và yêu nước",
+    "chuẩn bị thành lập Đảng",
+    "chấm dứt khủng hoảng đường lối"
+  ],
+  "7:0": [
+    "trong các nước tư bản",
+    "giữa các nước đế quốc",
+    "các dân tộc thuộc địa với chủ nghĩa đế quốc"
+  ],
+  "7:1": [
+    "thắng lợi đầu tiên của chủ nghĩa Mác - Lênin",
+    "Quốc tế Cộng sản ra đời",
+    "các phong trào cách mạng thế giới"
+  ],
+  "8:0": [
+    "tri thức, tình cảm và ý chí",
+    "tin theo Lênin và Quốc tế III"
+  ],
+  "8:1": [
+    "Con người là vốn quý nhất",
+    "đoàn kết dân tộc gắn với quốc tế",
+    "văn hóa là động lực và mục tiêu cách mạng"
+  ],
+  "9:0": [
+    "không tiếp thu máy móc",
+    "làm việc thiện",
+    "bảo vệ môi trường",
+    "chủ nghĩa Tam dân của Tôn Trung Sơn"
+  ],
+  "9:1": [
+    "Tự do - Bình đẳng - Bác ái",
+    "phải có chọn lọc"
+  ],
+  "9:2": [
+    null,
+    "cơ sở lý luận quyết định",
+    "tìm ra con đường cứu nước"
+  ],
+  "10:0": [
+    "cứu dân, cứu nước",
+    "phê phán và đổi mới",
+    "tầm nhìn chiến lược",
+    "tận hiếu với dân"
+  ],
+  "10:1": [
+    "tự học và hoạt động cách mạng",
+    "tình cảnh thuộc địa",
+    "hiểu biết tiến lên lý luận",
+    "bổ sung và phát triển lý luận"
+  ],
+  "10:2": [
+    "Việt Nam và thế giới",
+    "tinh hoa nhân loại và chủ nghĩa Mác - Lênin",
+    "tổng kết thực tiễn của Hồ Chí Minh"
+  ],
+  "12:0": [
+    "truyền thống quê hương, gia đình và dân tộc",
+    "chí hướng tìm con đường cứu nước mới"
+  ],
+  "12:1": [
+    "chống thuế ở Trung Kỳ",
+    "trường Dục Thanh",
+    "không tán thành khuynh hướng cứu nước của họ"
+  ],
+  "13:0": [
+    "Qua thực tiễn nhiều nước",
+    "sự đồng cảnh của nhân dân lao động"
+  ],
+  "13:1": [
+    "trở lại Pháp",
+    "gia nhập Đảng Xã hội Pháp",
+    "Yêu sách của nhân dân An Nam"
+  ],
+  "13:2": [
+    "tìm thấy con đường cách mạng vô sản",
+    "tìm thấy con đường cách mạng vô sản",
+    "sáng lập Đảng Cộng sản Pháp"
+  ],
+  "14:0": [
+    "truyền bá chủ nghĩa Mác - Lênin",
+    "Hội Việt Nam Cách mạng Thanh niên",
+    "chuẩn bị thành lập Đảng"
+  ],
+  "14:1": [
+    "Hội nghị thành lập Đảng",
+    "Chương trình tóm tắt"
+  ],
+  "14:2": [
+    "đi tới xã hội cộng sản",
+    "liên minh công nông",
+    "bộ phận cách mạng thế giới",
+    "chấm dứt khủng hoảng đường lối và tổ chức lãnh đạo"
+  ],
+  "15:0": [
+    "tả khuynh dẫn tới hiểu lầm",
+    "1931 - 1933",
+    "trở lại Liên Xô năm 1934"
+  ],
+  "15:1": [
+    "trở về Tổ quốc",
+    "giải phóng dân tộc lên hàng đầu",
+    "lập Mặt trận Việt Minh"
+  ],
+  "15:2": [
+    "vượt qua tình thế hiểm nghèo",
+    "kháng chiến chống Pháp",
+    "hai nhiệm vụ chiến lược"
+  ],
+  "15:3": [
+    "Không có gì quý hơn độc lập, tự do",
+    "để lại Di chúc",
+    "vận dụng và phát triển"
+  ],
+  "16:0": [
+    "bắt đầu xây dựng xã hội mới",
+    "nền tảng tư tưởng, kim chỉ nam"
+  ],
+  "16:1": [
+    "gắn với tiến bộ xã hội",
+    "dân chủ, hòa bình, hợp tác và phát triển"
+  ],
+  "16:2": [
+    "xóa bỏ nghèo nàn, lạc hậu",
+    "bình đẳng cùng có lợi",
+    "sức mạnh nội lực với sức mạnh thời đại"
+  ],
+  "16:3": [
+    "chí hướng yêu nước",
+    "con đường cứu nước",
+    "cơ bản tư tưởng về cách mạng Việt Nam",
+    "giữ vững đường lối",
+    "phát triển và hoàn thiện"
+  ],
+  "19:0": [
+    "Yêu sách của nhân dân An Nam",
+    "Chánh cương vắn tắt"
+  ],
+  "19:1": [
+    "quyền tự do, độc lập của Việt Nam",
+    "quyết tâm giữ nước",
+    "không có gì quý hơn độc lập, tự do"
+  ],
+  "20:0": [
+    "Độc lập dân tộc phải gắn liền",
+    "hạnh phúc của nhân dân",
+    "giặc đói, giặc dốt và giặc ngoại xâm"
+  ],
+  "20:1": [
+    "Độc lập phải thật sự",
+    "tất cả các lĩnh vực",
+    "Hiệp định Sơ bộ ngày 6/3/1946"
+  ],
+  "20:2": [
+    "Thư gửi đồng bào Nam Bộ năm 1946",
+    "lời khẳng định năm 1958",
+    "Di chúc năm 1969"
+  ],
+  "21:0": [
+    "Cách mạng Tháng Mười Nga năm 1917",
+    "Luận cương của Lênin năm 1920",
+    "con đường cách mạng vô sản"
+  ],
+  "21:1": [
+    "vào thực tiễn Việt Nam",
+    "gắn độc lập dân tộc với chủ nghĩa xã hội"
+  ],
+  "21:2": [
+    "Đảng Cộng sản lãnh đạo",
+    "vai trò đảng cách mệnh",
+    "Đại hội II năm 1951"
+  ],
+  "22:0": [
+    "đại đoàn kết toàn dân tộc",
+    "liên minh công - nông làm nền tảng",
+    "sự nghiệp của quần chúng"
+  ],
+  "22:1": [
+    "chủ động, sáng tạo",
+    "quan hệ bình đẳng, hỗ trợ nhau",
+    "thắng lợi trước cách mạng vô sản ở chính quốc"
+  ],
+  "22:2": [
+    "sức sống của chủ nghĩa đế quốc",
+    "những năm 1960"
+  ],
+  "23:0": [
+    "quan điểm của Mác và Lênin",
+    "hoàn cảnh lịch sử Việt Nam",
+    "bạo lực cách mạng của quần chúng"
+  ],
+  "23:1": [
+    "chính trị và quân sự",
+    "chính trị và vũ trang",
+    "hoàn cảnh lịch sử cụ thể"
+  ],
+  "23:2": [
+    "thống nhất lãnh thổ",
+    "tính chủ động và phương pháp"
+  ]
+};
+export function visualThresholds(id:string,part:Part):number[]{const text=norm(part.text),a=visualAnchors[id.replace(/^SP1037:/,'')];return part.visual.map((_,i)=>{const key=a?.[i];const at=key?text.indexOf(norm(key)):-1;return at<0?Array.from(text).length:Array.from(text.slice(0,at+norm(key!).length)).length})}
