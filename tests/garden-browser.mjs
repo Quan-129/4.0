@@ -206,7 +206,17 @@ try{
  });
  assert.equal(topology,true);
 
- assert.equal(await mapFrame.locator('select').count(),0);
+ assert.equal(await mapFrame.locator('select').count(),2);
+ await mapFrame.locator('#chapterJump').selectOption('3');
+ await mapFrame.locator('body[data-focus-id="chapter:3"]').waitFor();
+ assert.equal(await mapFrame.locator('#topicJump option').count(),11);
+ assert.equal(await mapFrame.locator('.node').count(),562);
+ await mapFrame.locator('#topicJump').selectOption('24');
+ await mapFrame.locator('body[data-focus-id="map:24"][data-map-number="24"]').waitFor();
+ assert.equal(await mapFrame.locator('.node').count(),562);
+ await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();
+ await mapFrame.locator('body[data-focus-id="root"]').waitFor();
+ assert.equal(await mapFrame.locator('#topicJump option').count(),37);
  assert.equal(await mapFrame.locator('#nav').count(),0);
  assert.equal(await mapFrame.locator('#branches').count(),0);
  const geometry=await mapFrame.locator('#world').evaluate(w=>{
