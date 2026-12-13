@@ -1,4 +1,4 @@
-// SP1037: Days 11.1–11.4. Sources: lecture slides 8–140; CĐR 15/01/2026.
+// SP1037: Days 11.1–11.5. Sources: lecture slides 8–176; CĐR 15/01/2026.
 export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
 export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
@@ -1685,6 +1685,491 @@ export const clusters:Cluster[]=[
         ],
         "visualType": "compare",
         "flow": false
+      }
+    ]
+  },
+
+  {
+    "id": 24,
+    "day": 115,
+    "title": "Ôn Ngày 11.4 (+1 ngày)",
+    "reviewOf": 114,
+    "parts": [
+      {
+        "title": "Độc lập và giải phóng dân tộc",
+        "text": "Độc lập dân tộc: quyền thiêng liêng, hạnh phúc nhân dân, độc lập thật sự, thống nhất lãnh thổ. Giải phóng dân tộc: con đường vô sản, Đảng lãnh đạo, toàn dân, chủ động sáng tạo, phương pháp bạo lực cách mạng.",
+        "visual": [
+          [
+            "4 luận điểm độc lập",
+            "Quyền · Hạnh phúc · Thật sự · Thống nhất"
+          ],
+          [
+            "5 luận điểm giải phóng",
+            "Con đường · Lãnh đạo · Lực lượng · Chủ động · Phương pháp"
+          ]
+        ],
+        "sourceSlides": [
+          115,
+          117,
+          118,
+          122,
+          124,
+          127,
+          129,
+          132,
+          136
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "day": 115,
+    "title": "Ôn Ngày 11.2 (+3 ngày)",
+    "reviewOf": 112,
+    "parts": [
+      {
+        "title": "Ba nhóm cơ sở",
+        "text": "Cơ sở thực tiễn: Việt Nam và thế giới. Cơ sở lý luận: truyền thống dân tộc, tinh hoa nhân loại, chủ nghĩa Mác - Lênin giữ vai trò quyết định. Nhân tố chủ quan: phẩm chất và tài năng hoạt động, tổng kết thực tiễn.",
+        "visual": [
+          [
+            "Thực tiễn",
+            "Việt Nam và thế giới"
+          ],
+          [
+            "Lý luận",
+            "Truyền thống · Tinh hoa · Mác - Lênin"
+          ],
+          [
+            "Chủ quan",
+            "Phẩm chất và tài năng"
+          ]
+        ],
+        "sourceSlides": [
+          33,
+          44,
+          50,
+          51,
+          57,
+          64,
+          69,
+          73,
+          77
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "day": 115,
+    "title": "Quan niệm, tính tất yếu và đặc trưng của CNXH",
+    "parts": [
+      {
+        "title": "Bản chất và lợi ích",
+        "text": "Chủ nghĩa xã hội hướng tới nhân dân lao động thoát bần cùng, có việc làm, ấm no, hạnh phúc, dân giàu, nước mạnh. Nhân dân lao động làm chủ; lợi ích cá nhân nằm trong lợi ích tập thể.",
+        "visual": [
+          [
+            "Mục đích",
+            "Ấm no, hạnh phúc; dân giàu, nước mạnh"
+          ],
+          [
+            "Chủ thể",
+            "Nhân dân lao động làm chủ"
+          ],
+          [
+            "Lợi ích",
+            "Cá nhân trong tập thể"
+          ]
+        ],
+        "sourceSlides": [
+          144,
+          145
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Tính tất yếu và hai con đường",
+        "text": "Tiến lên chủ nghĩa xã hội là tất yếu theo quy luật khách quan, nhưng thời gian và phương thức tùy từng nước. Có thể từ tư bản chủ nghĩa hoặc sau khi đánh đổ đế quốc và phong kiến. Chủ nghĩa xã hội là giai đoạn đầu của chủ nghĩa cộng sản.",
+        "visual": [
+          [
+            "Quy luật chung",
+            "Tất yếu khách quan"
+          ],
+          [
+            "Phương thức",
+            "Từ tư bản hoặc sau giải phóng"
+          ],
+          [
+            "Hai giai đoạn",
+            "CNXH trước, CNCS phát triển cao"
+          ]
+        ],
+        "sourceSlides": [
+          146,
+          147,
+          148,
+          149,
+          150
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Bốn đặc trưng",
+        "text": "Chính trị: chế độ dân chủ. Kinh tế: phát triển cao dựa trên lực lượng sản xuất hiện đại. Văn hóa, đạo đức: trình độ phát triển cao. Chủ thể xây dựng: công trình tập thể của nhân dân dưới sự lãnh đạo của Đảng Cộng sản.",
+        "visual": [
+          [
+            "Chính trị",
+            "Chế độ dân chủ"
+          ],
+          [
+            "Kinh tế",
+            "Lực lượng sản xuất hiện đại"
+          ],
+          [
+            "Văn hóa, đạo đức",
+            "Trình độ phát triển cao"
+          ],
+          [
+            "Chủ thể",
+            "Nhân dân, Đảng lãnh đạo"
+          ]
+        ],
+        "sourceSlides": [
+          151
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "day": 115,
+    "title": "Mục tiêu và động lực xây dựng CNXH",
+    "parts": [
+      {
+        "title": "Bốn mục tiêu",
+        "text": "Mục tiêu chính trị là xã hội dân chủ; kinh tế phát triển cao gắn với mục tiêu chính trị; văn hóa dân tộc, khoa học và đại chúng; quan hệ xã hội dân chủ, công bằng, văn minh.",
+        "visual": [
+          [
+            "Chính trị",
+            "Xã hội dân chủ"
+          ],
+          [
+            "Kinh tế",
+            "Gắn với mục tiêu chính trị"
+          ],
+          [
+            "Văn hóa",
+            "Dân tộc, khoa học, đại chúng"
+          ],
+          [
+            "Quan hệ xã hội",
+            "Dân chủ, công bằng, văn minh"
+          ]
+        ],
+        "sourceSlides": [
+          152
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Động lực quyết định",
+        "text": "Hệ thống động lực xây dựng chủ nghĩa xã hội rất phong phú, nhưng nội lực dân tộc, nhân dân giữ vai trò quyết định. Lợi ích của dân và dân chủ của dân không thể tách rời nhau.",
+        "visual": [
+          [
+            "Quyết định",
+            "Nội lực dân tộc, nhân dân"
+          ],
+          [
+            "Lợi ích",
+            "Việc có lợi cho dân phải làm"
+          ],
+          [
+            "Dân chủ",
+            "Gắn liền lợi ích của dân"
+          ]
+        ],
+        "sourceSlides": [
+          153,
+          154
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Ba động lực còn lại",
+        "text": "Phát huy sức mạnh đoàn kết toàn dân, giác ngộ nhân dân về quyền lợi và trách nhiệm. Coi trọng hoạt động của các tổ chức, Đảng là người cầm lái. Muốn xây dựng chủ nghĩa xã hội phải có con người xã hội chủ nghĩa.",
+        "visual": [
+          [
+            "Đoàn kết",
+            "Quyền lợi và trách nhiệm"
+          ],
+          [
+            "Tổ chức",
+            "Đảng là người cầm lái"
+          ],
+          [
+            "Con người",
+            "Con người xã hội chủ nghĩa"
+          ]
+        ],
+        "sourceSlides": [
+          154
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "day": 115,
+    "title": "Thời kỳ quá độ lên CNXH ở Việt Nam",
+    "parts": [
+      {
+        "title": "Tính chất và đặc điểm",
+        "text": "Thời kỳ quá độ cải biến xã hội cũ thành xã hội mới chưa từng có trong lịch sử dân tộc. Đặc điểm lớn nhất: từ nước nông nghiệp lạc hậu tiến thẳng lên chủ nghĩa xã hội, không kinh qua giai đoạn phát triển tư bản chủ nghĩa.",
+        "visual": [
+          [
+            "Tính chất",
+            "Cải biến xã hội cũ thành xã hội mới"
+          ],
+          [
+            "Xuất phát điểm",
+            "Nông nghiệp lạc hậu"
+          ],
+          [
+            "Đặc điểm",
+            "Không kinh qua phát triển tư bản chủ nghĩa"
+          ]
+        ],
+        "sourceSlides": [
+          155,
+          156
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Bốn nhiệm vụ",
+        "text": "Chính trị xây dựng chế độ dân chủ; kinh tế cải tạo nền kinh tế cũ, xây dựng nền kinh tế mới hiện đại; văn hóa tẩy trừ di tích thuộc địa và nô dịch; quan hệ xã hội thay đổi những quan hệ cũ đã thành thói quen.",
+        "visual": [
+          [
+            "Chính trị",
+            "Chế độ dân chủ"
+          ],
+          [
+            "Kinh tế",
+            "Cải tạo cũ, xây dựng mới hiện đại"
+          ],
+          [
+            "Văn hóa",
+            "Tẩy trừ di tích thuộc địa, nô dịch"
+          ],
+          [
+            "Quan hệ xã hội",
+            "Thay đổi quan hệ cũ"
+          ]
+        ],
+        "sourceSlides": [
+          157
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Bốn nguyên tắc",
+        "text": "Xây dựng chủ nghĩa xã hội phức tạp, lâu dài, cần năng động sáng tạo. Bốn nguyên tắc: dựa trên chủ nghĩa Mác - Lênin; giữ vững độc lập dân tộc; đoàn kết, học kinh nghiệm các nước anh em; xây đi đôi với chống.",
+        "visual": [
+          [
+            "Nền tảng",
+            "Chủ nghĩa Mác - Lênin"
+          ],
+          [
+            "Độc lập",
+            "Giữ vững độc lập dân tộc"
+          ],
+          [
+            "Đoàn kết",
+            "Học kinh nghiệm các nước anh em"
+          ],
+          [
+            "Phương châm",
+            "Xây đi đôi với chống"
+          ]
+        ],
+        "sourceSlides": [
+          158,
+          159
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "day": 115,
+    "title": "Mối quan hệ độc lập dân tộc – CNXH",
+    "parts": [
+      {
+        "title": "Độc lập là tiền đề",
+        "text": "Độc lập dân tộc là cơ sở, tiền đề tiến lên chủ nghĩa xã hội, bao gồm nội dung dân tộc và dân chủ. Chánh cương vắn tắt xác định tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản.",
+        "visual": [
+          [
+            "Tiền đề",
+            "Độc lập dân tộc"
+          ],
+          [
+            "Nội dung",
+            "Dân tộc và dân chủ"
+          ],
+          [
+            "Phương hướng",
+            "Đi tới xã hội cộng sản"
+          ]
+        ],
+        "sourceSlides": [
+          161,
+          162,
+          163
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "CNXH bảo đảm độc lập",
+        "text": "Chủ nghĩa xã hội bảo đảm độc lập dân tộc vững chắc nhờ dân chủ trên mọi mặt, xóa áp bức bóc lột và tạo nền tảng phát triển đất nước. Định hướng xã hội chủ nghĩa giúp giải phóng dân tộc thắng lợi triệt để.",
+        "visual": [
+          [
+            "Dân chủ",
+            "Trên mọi mặt đời sống"
+          ],
+          [
+            "Giải phóng",
+            "Xóa áp bức bóc lột"
+          ],
+          [
+            "Phát triển",
+            "Nền tảng bảo vệ độc lập"
+          ]
+        ],
+        "sourceSlides": [
+          164,
+          165,
+          166,
+          167
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Ba điều kiện bảo đảm",
+        "text": "Muốn độc lập dân tộc gắn liền với chủ nghĩa xã hội phải bảo đảm vai trò lãnh đạo tuyệt đối của Đảng Cộng sản, củng cố khối đại đoàn kết toàn dân tộc và đoàn kết gắn bó với cách mạng thế giới.",
+        "visual": [
+          [
+            "Lãnh đạo",
+            "Đảng Cộng sản"
+          ],
+          [
+            "Trong nước",
+            "Đại đoàn kết toàn dân tộc"
+          ],
+          [
+            "Quốc tế",
+            "Gắn bó với cách mạng thế giới"
+          ]
+        ],
+        "sourceSlides": [
+          168
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "day": 115,
+    "title": "Vận dụng độc lập dân tộc gắn với CNXH",
+    "parts": [
+      {
+        "title": "Kiên định mục tiêu",
+        "text": "Kiên định mục tiêu và con đường Hồ Chí Minh xác định. Nắm vững ngọn cờ độc lập dân tộc và chủ nghĩa xã hội; xây dựng chủ nghĩa xã hội là xây dựng nền tảng phát triển đất nước.",
+        "visual": [
+          [
+            "Mục tiêu",
+            "Độc lập dân tộc và CNXH"
+          ],
+          [
+            "Ý nghĩa",
+            "Nền tảng phát triển đất nước"
+          ]
+        ],
+        "sourceSlides": [
+          169,
+          170,
+          171
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Dân chủ và hệ thống chính trị",
+        "text": "Phát huy dân chủ xã hội chủ nghĩa: quyền lực nhà nước thuộc về nhân dân, tăng cường pháp chế, bảo vệ quyền con người và quyền, nghĩa vụ công dân. Củng cố hệ thống chính trị thống nhất, hiệu quả để nhân dân thực hiện quyền làm chủ.",
+        "visual": [
+          [
+            "Quyền lực",
+            "Thuộc về nhân dân"
+          ],
+          [
+            "Pháp chế",
+            "Quyền con người và công dân"
+          ],
+          [
+            "Hệ thống chính trị",
+            "Thống nhất, hiệu quả"
+          ]
+        ],
+        "sourceSlides": [
+          172,
+          173
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Xây dựng, chỉnh đốn Đảng",
+        "text": "Đấu tranh chống suy thoái tư tưởng chính trị, đạo đức, lối sống và tự diễn biến, tự chuyển hóa trong nội bộ. Tăng cường xây dựng, chỉnh đốn Đảng để Đảng xứng đáng là Đảng cầm quyền.",
+        "visual": [
+          [
+            "Ngăn chặn",
+            "Suy thoái tư tưởng, đạo đức, lối sống"
+          ],
+          [
+            "Nội bộ",
+            "Tự diễn biến, tự chuyển hóa"
+          ],
+          [
+            "Mục đích",
+            "Đảng xứng đáng cầm quyền"
+          ]
+        ],
+        "sourceSlides": [
+          174,
+          175,
+          176
+        ],
+        "visualType": "flow",
+        "flow": true
       }
     ]
   }
