@@ -84,10 +84,13 @@ export type ForecastDay={day:string,newCount:number,reviewCount:number};
 /** Read-only projection: remaining work today, then scheduled work assuming each
  * preceding day's targets are completed correctly. Use the actual recall intervals
  * through health(), not a constant review multiplier. Never persist synthetic events. */
-export function forecastWorkload(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,today:string,status:EffortStatus,horizon=7):ForecastDay[]{
+export function forecastWorkload(all:Leaf[],events:Event[],legacy:(l:Leaf)=>boolean,today:string,status:EffortStatus,horizon?:number):ForecastDay[]{
  const projected=events.filter(e=>e.day<=today).slice(),out:ForecastDay[]=[];
- const size=Math.max(1,Math.min(15,Math.floor(horizon)||7));
- for(let i=0;i<size;i++){
+ // Default to the exact remaining study days. A completed today is not counted
+ // in daysLeft; when all new material is done, show only today's outstanding review.
+ const start=horizon===undefined&&status.complete&&status.daysLeft>0?1:0;
+ const size=horizon===undefined?(status.daysLeft||Number(status.reviewPending.length>0)):Math.max(1,Math.min(15,Math.floor(horizon)||7));
+ for(let i=start;i<start+size;i++){
   const day=plusDays(today,i),s=i===0?status:statsFor(all,projected,legacy,day,status.deadline);
   const pending=s.newPending,quota=Math.max(0,s.newTarget-s.newDone-pending.length);
   const fresh=s.freshIds.slice(0,quota);
