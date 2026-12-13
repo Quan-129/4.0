@@ -1,12 +1,28 @@
-import {clusters as source,days as titles,type Axis} from './sp1007-shadowing-domain.ts';
+import {clusters as source} from './sp1007-shadowing-domain.ts';
 import type {Leaf,Game} from './garden-domain.ts';
 export type GardenCourseCode='SP1037'|'SP1007';
-export const lawTitles=titles.slice(0,10);
+// SP1007-CĐR_NỘI DUNG TRỌNG TÂM.docx: six official chapters.
+export const lawTitles=[
+ 'Những vấn đề cơ bản về Nhà nước và pháp luật',
+ 'Luật hình sự, tố tụng hình sự và luật phòng, chống tham nhũng',
+ 'Luật dân sự và luật tố tụng dân sự',
+ 'Pháp luật về lao động',
+ 'Pháp luật về sở hữu trí tuệ',
+ 'Pháp luật về quyền con người'
+];
+export function lawChapterOf(clusterId:number):number{
+ if(!Number.isInteger(clusterId)||clusterId<1||clusterId>30)throw Error('Cụm SP1007 ngoài phạm vi');
+ if(clusterId<=6)return 1;
+ if(clusterId<=12||clusterId===30)return 2;
+ if(clusterId<=21)return 3;
+ if(clusterId<=27)return 4;
+ return clusterId===28?5:6;
+}
 export const lawLeaves:Leaf[]=source.filter(c=>c.id<=30).flatMap(c=>{
  const day=111+Math.floor((c.id-1)/3);
  const cluster={id:c.id,day,title:c.title,parts:c.parts.map(p=>({...p,sourceSlides:[],visualType:(p.flow?'flow':'compare') as 'flow'|'compare'}))};
- return cluster.parts.flatMap((part,index)=>/^(Ôn\s|Tổng ôn\s)/u.test(part.title)?[]:[{id:'SP1007:'+c.id+':'+index,cluster,index,chapter:day-110,part:{...part,axis:c.parts[index].axis,tree:c.parts[index].tree,tables:c.parts[index].tables,sourceLabel:'SP1007 · Ngày 11.'+(day-110)},kind:/bẫy|phân biệt/i.test(part.title)?'trap':/bài|ví dụ|vận dụng|quy đổi|công thức|tính/i.test(part.title)?'application':'key',typing:part.visual.map(([a,b])=>a+(b?': '+b:'')).join('; ')} as Leaf]);
-});
+ return cluster.parts.flatMap((part,index)=>/^(Ôn\s|Tổng ôn\s)/u.test(part.title)?[]:[{id:'SP1007:'+c.id+':'+index,cluster,index,chapter:lawChapterOf(c.id),part:{...part,axis:c.parts[index].axis,tree:c.parts[index].tree,tables:c.parts[index].tables,sourceLabel:'SP1007 · Ngày 11.'+(day-110)},kind:/bẫy|phân biệt/i.test(part.title)?'trap':/bài|ví dụ|vận dụng|quy đổi|công thức|tính/i.test(part.title)?'application':'key',typing:part.visual.map(([a,b])=>a+(b?': '+b:'')).join('; ')} as Leaf]);
+}).sort((a,b)=>a.chapter-b.chapter||a.cluster.id-b.cluster.id||a.index-b.index);
 // Each non-review source paragraph has one deliberately authored recall question.
 // Correct answer is first in the bank; GameView shuffles presentation.
 const questions=`
