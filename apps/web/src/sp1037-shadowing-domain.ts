@@ -1,4 +1,4 @@
-// SP1037: Days 11.1–11.8. Sources: lecture slides 8–299; CĐR 15/01/2026.
+// SP1037: Days 11.1–11.9. Sources: lecture slides 8–316, 350–362; CĐR 15/01/2026.
 export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
 export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
@@ -4209,6 +4209,687 @@ export const clusters:Cluster[]=[
         ],
         "sourceSlides": [
           299
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+
+  {
+    "id": 58,
+    "day": 119,
+    "title": "Ôn Ngày 11.8 (+1 ngày)",
+    "reviewOf": 118,
+    "parts": [
+      {
+        "title": "Đại đoàn kết dân tộc",
+        "text": "Đại đoàn kết quyết định thành bại của cách mạng, là mục tiêu và nhiệm vụ hàng đầu. Chủ thể là toàn thể nhân dân yêu nước, nền tảng công nhân, nông dân, trí thức; hình thức tổ chức là Mặt trận dân tộc thống nhất.",
+        "visual": [
+          [
+            "Vai trò",
+            "Chiến lược, hàng đầu"
+          ],
+          [
+            "Lực lượng",
+            "Toàn dân; công – nông – trí"
+          ],
+          [
+            "Tổ chức",
+            "Mặt trận dân tộc thống nhất"
+          ]
+        ],
+        "sourceSlides": [
+          237,
+          240,
+          243,
+          248,
+          253
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đoàn kết quốc tế",
+        "text": "Đoàn kết quốc tế kết hợp sức mạnh dân tộc với sức mạnh thời đại, góp phần thực hiện mục tiêu hòa bình, độc lập dân tộc và chủ nghĩa xã hội. Hai nguyên tắc: thống nhất mục tiêu, lợi ích, có lý có tình; độc lập, tự chủ.",
+        "visual": [
+          [
+            "Vai trò",
+            "Kết hợp hai sức mạnh; mục tiêu thời đại"
+          ],
+          [
+            "Nguyên tắc 1",
+            "Thống nhất mục tiêu, lợi ích"
+          ],
+          [
+            "Nguyên tắc 2",
+            "Độc lập, tự chủ"
+          ]
+        ],
+        "sourceSlides": [
+          271,
+          274,
+          275,
+          291,
+          292,
+          293
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "day": 119,
+    "title": "Ôn Ngày 11.6 (+3 ngày)",
+    "reviewOf": 116,
+    "parts": [
+      {
+        "title": "Đảng và nguyên tắc xây dựng",
+        "text": "Đảng Cộng sản Việt Nam ra đời do kết hợp chủ nghĩa Mác - Lênin, phong trào công nhân và phong trào yêu nước. Đảng là đạo đức, là văn minh; cán bộ là cái gốc của mọi công việc. Xây dựng Đảng trong sạch, vững mạnh phải gắn đường lối đúng với tổ chức thực hiện và chỉnh đốn Đảng.",
+        "visual": [
+          [
+            "Ra đời",
+            "Ba yếu tố"
+          ],
+          [
+            "Xây dựng",
+            "Đạo đức, văn minh; cán bộ"
+          ],
+          [
+            "Vận dụng",
+            "Đường lối · thực hiện · chỉnh đốn"
+          ]
+        ],
+        "sourceSlides": [
+          183,
+          184,
+          189,
+          190,
+          194,
+          227
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "day": 119,
+    "title": "Ôn Ngày 11.2 (+7 ngày)",
+    "reviewOf": 112,
+    "parts": [
+      {
+        "title": "Ba nhóm cơ sở",
+        "text": "Cơ sở thực tiễn gồm Việt Nam và thế giới. Cơ sở lý luận gồm truyền thống dân tộc, tinh hoa văn hóa nhân loại và chủ nghĩa Mác - Lênin giữ vai trò quyết định. Nhân tố chủ quan gồm phẩm chất và tài năng hoạt động, tổng kết thực tiễn của Hồ Chí Minh.",
+        "visual": [
+          [
+            "Thực tiễn",
+            "Việt Nam và thế giới"
+          ],
+          [
+            "Lý luận",
+            "Dân tộc · nhân loại · Mác - Lênin"
+          ],
+          [
+            "Chủ quan",
+            "Phẩm chất · tài năng"
+          ]
+        ],
+        "sourceSlides": [
+          33,
+          44,
+          50,
+          51,
+          57,
+          64,
+          69,
+          73,
+          77
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "day": 119,
+    "title": "Khái niệm văn hóa",
+    "parts": [
+      {
+        "title": "Bốn cách tiếp cận",
+        "text": "Bài giảng nêu bốn cách tiếp cận văn hóa: theo nghĩa rộng, theo phương thức sử dụng công cụ sinh hoạt, theo nghĩa hẹp và theo nghĩa hẹp hơn.",
+        "visual": [
+          [
+            "1",
+            "Nghĩa rộng"
+          ],
+          [
+            "2",
+            "Phương thức sử dụng công cụ sinh hoạt"
+          ],
+          [
+            "3",
+            "Nghĩa hẹp"
+          ],
+          [
+            "4",
+            "Nghĩa hẹp hơn"
+          ]
+        ],
+        "sourceSlides": [
+          300,
+          301,
+          302
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Định nghĩa và ý nghĩa nhân văn",
+        "text": "Văn hóa là sự tổng hợp của mọi phương thức sinh hoạt cùng với biểu hiện của nó mà loài người đã sản sinh ra nhằm thích ứng những nhu cầu đời sống và đòi hỏi của sự sinh tồn. Văn hóa không chỉ biểu hiện ở kết quả và mục đích sáng tạo mà còn ở phương thức sử dụng các kết quả đó.",
+        "visual": [
+          [
+            "Khái niệm",
+            "Tổng hợp phương thức sinh hoạt"
+          ],
+          [
+            "Mục đích",
+            "Nhu cầu đời sống, sinh tồn"
+          ],
+          [
+            "Nét nhân văn",
+            "Kết quả, mục đích và cách sử dụng"
+          ]
+        ],
+        "sourceSlides": [
+          303
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "day": 119,
+    "title": "Quan hệ văn hóa với chính trị, kinh tế, xã hội",
+    "parts": [
+      {
+        "title": "Văn hóa và chính trị",
+        "text": "Tiến hành cách mạng giải phóng dân tộc, giải phóng chính trị để mở đường cho văn hóa phát triển. Đồng thời, văn hóa phải phục vụ nhiệm vụ chính trị.",
+        "visual": [
+          [
+            "Tiền đề",
+            "Giải phóng dân tộc, chính trị"
+          ],
+          [
+            "Kết quả",
+            "Mở đường cho văn hóa phát triển"
+          ],
+          [
+            "Chiều trở lại",
+            "Phục vụ nhiệm vụ chính trị"
+          ]
+        ],
+        "sourceSlides": [
+          304
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Văn hóa và kinh tế",
+        "text": "Văn hóa là kiến trúc thượng tầng. Văn hóa tác động tích cực trở lại kinh tế.",
+        "visual": [
+          [
+            "Vị trí",
+            "Kiến trúc thượng tầng"
+          ],
+          [
+            "Tác động",
+            "Tích cực trở lại kinh tế"
+          ]
+        ],
+        "sourceSlides": [
+          305
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Văn hóa và xã hội",
+        "text": "Cách mạng giải phóng dân tộc dẫn tới giải phóng chính trị, giải phóng xã hội, tạo điều kiện để văn hóa phát triển.",
+        "visual": [
+          [
+            "Bước 1",
+            "Cách mạng giải phóng dân tộc"
+          ],
+          [
+            "Bước 2",
+            "Giải phóng chính trị và xã hội"
+          ],
+          [
+            "Bước 3",
+            "Văn hóa phát triển"
+          ]
+        ],
+        "sourceSlides": [
+          306
+        ],
+        "visualType": "flow",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "day": 119,
+    "title": "Bản sắc dân tộc và tiếp thu tinh hoa nhân loại",
+    "parts": [
+      {
+        "title": "Hai mặt của bản sắc",
+        "text": "Bản sắc văn hóa dân tộc về nội dung là lòng yêu nước, thương nòi, tinh thần độc lập, tự cường, tự tôn dân tộc. Về hình thức là cốt cách văn hóa, ngôn ngữ, phong tục, tập quán, lễ hội, truyền thống. Bản sắc có ý nghĩa quan trọng đối với xây dựng và bảo vệ Tổ quốc.",
+        "visual": [
+          [
+            "Nội dung",
+            "Yêu nước, thương nòi, độc lập, tự cường, tự tôn"
+          ],
+          [
+            "Hình thức",
+            "Cốt cách, ngôn ngữ, phong tục, tập quán, lễ hội, truyền thống"
+          ],
+          [
+            "Giá trị",
+            "Xây dựng và bảo vệ Tổ quốc"
+          ]
+        ],
+        "sourceSlides": [
+          307,
+          308
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Ba yêu cầu giao lưu tiếp biến",
+        "text": "Giao lưu tiếp biến văn hóa phải chắt lọc tinh hoa văn hóa nhân loại, xây dựng văn hóa Việt Nam hợp với tinh thần dân chủ, lấy văn hóa dân tộc làm gốc để tiếp thu văn hóa nhân loại.",
+        "visual": [
+          [
+            "Tiếp thu",
+            "Chắt lọc tinh hoa"
+          ],
+          [
+            "Xây dựng",
+            "Hợp tinh thần dân chủ"
+          ],
+          [
+            "Gốc",
+            "Văn hóa dân tộc"
+          ]
+        ],
+        "sourceSlides": [
+          309
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "day": 119,
+    "title": "Vai trò của văn hóa",
+    "parts": [
+      {
+        "title": "Mục tiêu và động lực",
+        "text": "Văn hóa là mục tiêu và động lực của sự nghiệp cách mạng, nằm trong mục tiêu chung của toàn bộ tiến trình cách mạng. Động lực phát triển đất nước gồm vật chất và tinh thần. Bài giảng nêu văn hóa văn nghệ, văn hóa chính trị, văn hóa giáo dục và văn hóa đạo đức.",
+        "visual": [
+          [
+            "Mục tiêu",
+            "Toàn bộ tiến trình cách mạng"
+          ],
+          [
+            "Động lực",
+            "Vật chất và tinh thần"
+          ],
+          [
+            "Biểu hiện",
+            "Văn nghệ, chính trị, giáo dục, đạo đức"
+          ]
+        ],
+        "sourceSlides": [
+          310,
+          311,
+          312,
+          313
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Văn hóa là một mặt trận",
+        "text": "Văn hóa là một nội dung quan trọng của sự nghiệp cách mạng. Mặt trận văn hóa rất phong phú và là cuộc đấu tranh trên lĩnh vực văn hóa.",
+        "visual": [
+          [
+            "Vị trí",
+            "Một nội dung quan trọng"
+          ],
+          [
+            "Phạm vi",
+            "Rất phong phú"
+          ],
+          [
+            "Bản chất",
+            "Đấu tranh trên lĩnh vực văn hóa"
+          ]
+        ],
+        "sourceSlides": [
+          314
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Văn hóa phục vụ nhân dân",
+        "text": "Theo Hồ Chí Minh, mọi hoạt động văn hóa phải phục vụ và phản ánh tư tưởng, khát vọng của nhân dân.",
+        "visual": [
+          [
+            "Phục vụ",
+            "Quần chúng nhân dân"
+          ],
+          [
+            "Phản ánh",
+            "Tư tưởng, khát vọng của nhân dân"
+          ]
+        ],
+        "sourceSlides": [
+          315
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Ba thời kỳ xây dựng nền văn hóa mới",
+        "text": "Bài giảng chia quan điểm xây dựng nền văn hóa mới thành ba thời kỳ: trước Cách mạng tháng Tám, trong kháng chiến chống thực dân Pháp và thời kỳ xây dựng chủ nghĩa xã hội.",
+        "visual": [
+          [
+            "Trước 1945",
+            "Trước Cách mạng tháng Tám"
+          ],
+          [
+            "Kháng chiến",
+            "Chống thực dân Pháp"
+          ],
+          [
+            "Xây dựng",
+            "Chủ nghĩa xã hội"
+          ]
+        ],
+        "sourceSlides": [
+          316
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "day": 119,
+    "title": "Quan niệm và vai trò của con người",
+    "parts": [
+      {
+        "title": "Ba phạm vi chữ người",
+        "text": "Theo Hồ Chí Minh, chữ người nghĩa hẹp là gia đình, anh em, họ hàng, bè bạn; nghĩa rộng là đồng bào cả nước; rộng hơn nữa là cả loài người. Nét đặc sắc là nhìn nhận con người Việt Nam trong điều kiện lịch sử và cấu trúc kinh tế, xã hội cụ thể.",
+        "visual": [
+          [
+            "Hẹp",
+            "Gia đình, anh em, họ hàng, bè bạn"
+          ],
+          [
+            "Rộng",
+            "Đồng bào cả nước"
+          ],
+          [
+            "Rộng hơn",
+            "Cả loài người"
+          ],
+          [
+            "Phương pháp",
+            "Lịch sử, kinh tế, xã hội cụ thể"
+          ]
+        ],
+        "sourceSlides": [
+          350,
+          351
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Con người là mục tiêu cách mạng",
+        "text": "Con người vừa là mục tiêu, vừa là động lực của cách mạng. Con người là mục tiêu thể hiện qua giải phóng dân tộc, xây dựng chế độ dân chủ nhân dân, tiến dần lên chủ nghĩa xã hội.",
+        "visual": [
+          [
+            "Hai vai trò",
+            "Mục tiêu và động lực"
+          ],
+          [
+            "Bước 1",
+            "Giải phóng dân tộc"
+          ],
+          [
+            "Bước 2",
+            "Dân chủ nhân dân"
+          ],
+          [
+            "Bước 3",
+            "Tiến lên CNXH"
+          ]
+        ],
+        "sourceSlides": [
+          352,
+          353
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Phân biệt giải phóng dân tộc và giai cấp",
+        "text": "Giải phóng dân tộc là xóa bỏ ách thống trị của chủ nghĩa đế quốc, giành lại độc lập cho dân tộc. Giải phóng giai cấp là xóa bỏ áp bức, bóc lột của giai cấp này đối với giai cấp khác, xóa bỏ bất công và bất bình đẳng xã hội.",
+        "visual": [
+          [
+            "Dân tộc",
+            "Xóa ách đế quốc, giành độc lập"
+          ],
+          [
+            "Giai cấp",
+            "Xóa áp bức, bóc lột giữa giai cấp"
+          ],
+          [
+            "Hệ quả",
+            "Xóa bất công, bất bình đẳng"
+          ]
+        ],
+        "sourceSlides": [
+          354
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Phân biệt giải phóng xã hội và con người",
+        "text": "Giải phóng xã hội hướng tới xã hội không có người bóc lột người, nền sản xuất phát triển cao, văn hóa tiên tiến, mọi người là chủ, văn minh, tiến bộ. Giải phóng con người là xóa bỏ áp bức, bóc lột, nô dịch con người và các điều kiện xã hội làm tha hóa con người.",
+        "visual": [
+          [
+            "Xã hội",
+            "Không có người bóc lột người, phát triển cao"
+          ],
+          [
+            "Con người",
+            "Xóa áp bức, nô dịch và điều kiện tha hóa"
+          ]
+        ],
+        "sourceSlides": [
+          354
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Quan hệ giữa bốn nội dung giải phóng",
+        "text": "Các nội dung giải phóng kết hợp chặt chẽ với nhau. Giải phóng dân tộc đã có một phần giải phóng xã hội và giải phóng con người. Chúng đồng thời nối tiếp nhau: giải phóng dân tộc mở đường cho giải phóng xã hội, giải phóng giai cấp và giải phóng con người.",
+        "visual": [
+          [
+            "Quan hệ 1",
+            "Kết hợp chặt chẽ"
+          ],
+          [
+            "Biểu hiện",
+            "Giải phóng dân tộc chứa một phần giải phóng khác"
+          ],
+          [
+            "Quan hệ 2",
+            "Nối tiếp, mở đường"
+          ]
+        ],
+        "sourceSlides": [
+          355
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Con người là động lực cách mạng",
+        "text": "Con người là vốn quý nhất, động lực quyết định thành công của sự nghiệp cách mạng. Cách mạng là sự nghiệp của quần chúng nhân dân. Hồ Chí Minh nhấn mạnh sức mạnh đoàn kết của nhân dân.",
+        "visual": [
+          [
+            "Vị trí",
+            "Vốn quý nhất"
+          ],
+          [
+            "Vai trò",
+            "Động lực quyết định thành công"
+          ],
+          [
+            "Chủ thể",
+            "Quần chúng nhân dân"
+          ],
+          [
+            "Sức mạnh",
+            "Đoàn kết nhân dân"
+          ]
+        ],
+        "sourceSlides": [
+          356,
+          357
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "day": 119,
+    "title": "Xây dựng con người",
+    "parts": [
+      {
+        "title": "Tính tất yếu và chiến lược",
+        "text": "Xây dựng con người là yêu cầu khách quan của sự nghiệp cách mạng, vừa cấp bách vừa lâu dài, có ý nghĩa chiến lược. Vì lợi ích trăm năm thì phải trồng người; xây dựng con người xã hội chủ nghĩa.",
+        "visual": [
+          [
+            "Tính chất",
+            "Khách quan, cấp bách và lâu dài"
+          ],
+          [
+            "Ý nghĩa",
+            "Chiến lược"
+          ],
+          [
+            "Mục tiêu",
+            "Trồng người, xây dựng con người XHCN"
+          ]
+        ],
+        "sourceSlides": [
+          358,
+          359
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Bốn nội dung xây dựng con người",
+        "text": "Xây dựng con người có ý thức làm chủ, tinh thần làm chủ xã hội chủ nghĩa; cần kiệm xây dựng đất nước, hăng hái bảo vệ Tổ quốc; có lòng yêu nước, tinh thần quốc tế trong sáng; có phương pháp làm việc khoa học, phong cách quần chúng.",
+        "visual": [
+          [
+            "1",
+            "Ý thức và tinh thần làm chủ"
+          ],
+          [
+            "2",
+            "Cần kiệm, xây dựng, bảo vệ Tổ quốc"
+          ],
+          [
+            "3",
+            "Yêu nước, quốc tế trong sáng"
+          ],
+          [
+            "4",
+            "Khoa học, phong cách quần chúng"
+          ]
+        ],
+        "sourceSlides": [
+          360
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Phương pháp xây dựng con người",
+        "text": "Phương pháp xây dựng con người là tự rèn luyện, tu dưỡng kết hợp chặt chẽ với xây dựng cơ chế, tính khoa học.",
+        "visual": [
+          [
+            "Cá nhân",
+            "Tự rèn luyện, tu dưỡng"
+          ],
+          [
+            "Kết hợp",
+            "Xây dựng cơ chế, tính khoa học"
+          ]
+        ],
+        "sourceSlides": [
+          361
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "day": 119,
+    "title": "Vận dụng phát triển văn hóa và con người",
+    "parts": [
+      {
+        "title": "Văn hóa và con người hiện nay",
+        "text": "Xây dựng và phát triển văn hóa, con người cần nhận thức sâu sắc, đúng đắn vai trò của văn hóa; xây dựng con người Việt Nam thời kỳ công nghiệp hóa, hiện đại hóa và hội nhập quốc tế.",
+        "visual": [
+          [
+            "Nhận thức",
+            "Vai trò văn hóa"
+          ],
+          [
+            "Phát triển",
+            "Con người Việt Nam thời kỳ mới"
+          ]
+        ],
+        "sourceSlides": [
+          362
         ],
         "visualType": "tree",
         "flow": false
