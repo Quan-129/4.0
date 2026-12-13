@@ -193,16 +193,16 @@ try{
  await fast.getByRole('button',{name:'Cây tư duy',exact:true}).click();
  const mapFrame=fast.frameLocator('.law-map-frame');
 
- await mapFrame.locator('body[data-map-scope="all"][data-total-nodes="563"][data-total-edges="562"]').waitFor();
- assert.equal(await mapFrame.locator('.node').count(),563);
+ await mapFrame.locator('body[data-map-scope="all"][data-total-nodes="562"][data-total-edges="556"]').waitFor();
+ assert.equal(await mapFrame.locator('.node').count(),562);
  assert.equal(await mapFrame.locator('.node[data-map-id]:not([data-map-id=""])').count(),36);
- assert.equal(await mapFrame.locator('[data-tree-edge]').count(),562);
+ assert.equal(await mapFrame.locator('[data-tree-edge]').count(),556);
  assert.equal(await mapFrame.locator('.node[data-owner-map]:not([data-owner-map=""])').count(),556);
  // Every knowledge node is present from initial render, and every non-root has exactly one parent.
  const topology=await mapFrame.locator('#world').evaluate(w=>{
   const nodes=[...w.querySelectorAll('.node')],edges=[...w.querySelectorAll('[data-tree-edge]')];
   const ids=new Set(nodes.map(n=>n.dataset.id)),parents=new Map(edges.map(e=>[e.dataset.treeEdge,e.dataset.parent]));
-  return ids.size===563&&parents.size===562&&nodes.every(n=>{let id=n.dataset.id,seen=new Set();while(id!=='root'){if(!ids.has(id)||seen.has(id)||!parents.has(id))return false;seen.add(id);id=parents.get(id)}return true});
+  const roots=nodes.filter(n=>!parents.has(n.dataset.id));return ids.size===562&&parents.size===556&&roots.length===6&&roots.every(n=>/^chapter:\d$/.test(n.dataset.id))&&nodes.every(n=>{let id=n.dataset.id,seen=new Set();while(!/^chapter:\d$/.test(id)){if(!ids.has(id)||seen.has(id)||!parents.has(id))return false;seen.add(id);id=parents.get(id)}return ids.has(id)});
  });
  assert.equal(topology,true);
 
@@ -226,7 +226,7 @@ try{
   await mapFrame.locator('body[data-focus-id="map:24"]').waitFor();
  };
  await focusMap();
- assert.equal(await mapFrame.locator('.node').count(),563);
+ assert.equal(await mapFrame.locator('.node').count(),562);
  // No separate map frames: global layout, and actual drag gestures starting on SVG nodes.
  assert.equal(await mapFrame.locator('.zone').count(),0);
  const mapNode=mapFrame.locator('.node[data-id="map:24"]');
@@ -255,7 +255,7 @@ try{
 
  await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();
  await mapFrame.locator('body[data-focus-id="root"]').waitFor();
- assert.equal(await mapFrame.locator('.node').count(),563);
+ assert.equal(await mapFrame.locator('.node').count(),562);
  await fast.getByRole('button',{name:'← Cây kiến thức',exact:true}).click();
  assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),164);
 
@@ -267,7 +267,7 @@ try{
  const legalFirst=await fast.locator('.garden-node.studying-leaf').getAttribute('data-node');
  const mapCursor=await fast.locator('.garden-step').getAttribute('data-session-completed');
  await fast.getByRole('button',{name:/Xem kiến thức liên quan/}).click();
- await fast.frameLocator('.law-map-frame').locator('body[data-map-number="1"][data-total-nodes="563"]').waitFor();
+ await fast.frameLocator('.law-map-frame').locator('body[data-map-number="1"][data-total-nodes="562"]').waitFor();
  assert.equal(await fast.locator('.garden-step').getAttribute('data-session-completed'),mapCursor);
  await fast.getByRole('button',{name:'← Cây kiến thức',exact:true}).click();
  assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),legalFirst);
