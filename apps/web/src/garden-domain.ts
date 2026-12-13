@@ -19,7 +19,7 @@ export function health(events:Event[],id:string,today:string,legacy=false):Healt
  const watered=lastWater===today;const fill=dry&&!watered?'#b58a61':overdue&&!watered?'#e9ba53':weak?'#b8bd56':level>=2?'#249b58':'#94dca2';
  return {grown,level,due,lastWater,weak,fill,label:dry&&!watered?'Cần củng cố':overdue&&!watered?'Cần tưới':weak?'Cần phân biệt':level>=2?'Đã củng cố':'Đã tiếp cận'};
 }
-export type Task={kind:'grow'|'water'|'game'|'summary',id:string,leafId:string,variant?:number};
+export type Task={kind:'grow'|'water'|'game'|'summary',id:string,leafId:string,variant?:number,phase?:'review'|'new',attempt?:number};
 export const gameKinds=['match','sort','order','spot','choice'] as const;
 export type GameKind=typeof gameKinds[number];
 export type Game={kind:GameKind,prompt:string,items:string[],answers:number[],options:string[],explanation:string};
@@ -33,28 +33,55 @@ export function gameFor(leaf:Leaf,variant:number):Game{
  return {kind:kind==='sort'?'sort':'match',prompt:kind==='sort'?'Đưa các đặc điểm về đúng nhóm':'Ghép các luận điểm với ý nghĩa tương ứng',items:pairs.map(p=>kind==='sort'?p[1]:p[0]),options:pairs.map(p=>kind==='sort'?p[0]:p[1]),answers:pairs.map((_,i)=>i),explanation};
 }
 export function shuffle<T>(xs:T[],random:()=>number){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-export function weighted<T>(xs:T[],weight:(v:T)=>number,count:number,random:()=>number){const a=[...xs],out:T[]=[];while(a.length&&out.length<count){let x=random()*a.reduce((s,v)=>s+weight(v),0);let i=a.findIndex(v=>(x-=weight(v))<0);if(i<0)i=a.length-1;out.push(a.splice(i,1)[0]);}return out;}
+export function reviewRank(l:Leaf,get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string){
+ const h=get(l),overdue=h.due===null||h.due<=today,days=h.due&&overdue?Math.min(30,Math.max(0,Math.floor((Date.parse(today)-Date.parse(h.due))/86400000))):0;
+ return (h.weak?1000:0)+(overdue?100:0)+(5-h.level)*12+days+(star(l)?24:0)-(h.lastWater===today?2:0);
+}
+function ranked(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string){
+ return all.filter(l=>get(l).grown).sort((a,b)=>reviewRank(b,get,star,today)-reviewRank(a,get,star,today)||a.cluster.day-b.cluster.day||a.cluster.id-b.cluster.id||a.index-b.index);
+}
+function recallVariant(l:Leaf,round:number){
+ const first=l.part.visualType==='timeline'&&gameFor(l,2).kind==='order'?2:4;
+ return round===0?first:(first+round)%5;
+}
+function recallTask(l:Leaf,prefix:string,variant:number):Task{return {kind:'game',id:prefix+':game:'+l.id,leafId:l.id,variant,phase:'review',attempt:0}}
 export function planSession(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,random=Math.random,recent:(l:Leaf)=>boolean=()=>false):Task[]{
- const learned=all.filter(l=>get(l).grown),available=learned.filter(l=>!recent(l)||get(l).weak),fresh=all.filter(l=>!get(l).grown).slice(0,6),old=available.length||fresh.length?available:learned;
- const weight=(l:Leaf)=>1+(get(l).due===null||get(l).due!<=today?7:0)+(get(l).weak?6:0)+(star(l)?9:0);
- const review=weighted(old,weight,Math.min(4,old.length),random);
- const out:Task[]=[];const add=(kind:Task['kind'],l:Leaf,variant?:number)=>out.push({kind,id:kind+':'+l.id,leafId:l.id,variant});
- for(let i=0;i<Math.max(fresh.length,review.length);i++){if(review[i]){add('water',review[i]);add('game',review[i],Math.floor(random()*5));}if(fresh[i]){add('grow',fresh[i]);add('game',fresh[i],i%5);if(!all.some(l=>l.cluster.id===fresh[i].cluster.id&&!get(l).grown&&!fresh.slice(0,i+1).includes(l)))add('summary',fresh[i]);}}
- if(!fresh.length&&old.length){for(const l of weighted(old.filter(l=>!review.includes(l)),weight,4,random))add('game',l,Math.floor(random()*5));}
+ const learned=ranked(all,get,star,today),available=learned.filter(l=>!recent(l)||get(l).weak),fresh=all.filter(l=>!get(l).grown).slice(0,6),old=available.length||fresh.length?available:learned;
+ const out:Task[]=old.slice(0,fresh.length?4:8).map(l=>recallTask(l,'daily',Math.floor(random()*5)));
+ for(let i=0;i<fresh.length;i++){const l=fresh[i];out.push({kind:'grow',id:'grow:'+l.id,leafId:l.id,phase:'new'},{kind:'game',id:'game:'+l.id,leafId:l.id,variant:i%5,phase:'new'});
+  if(!all.some(x=>x.cluster.id===l.cluster.id&&!get(x).grown&&!fresh.slice(0,i+1).includes(x)))out.push({kind:'summary',id:'summary:'+l.id,leafId:l.id,phase:'new'});
+ }
  return out;
 }
-
-/** Continuous review works in complete rounds: weakest learned leaves first,
- * no repeated leaf until all eligible leaves have had a turn. New leaves stay out. */
+/** First test recall, only use typing when a result indicates a gap. */
 export function planReviewRound(all:Leaf[],get:(l:Leaf)=>Health,star:(l:Leaf)=>boolean,today:string,round=0):Task[]{
- const rank=(l:Leaf)=>{const h=get(l);const overdue=h.due===null||h.due<=today;const days=h.due&&overdue?Math.min(30,Math.max(0,Math.floor((Date.parse(today)-Date.parse(h.due))/86400000))):0;return (h.weak?1000:0)+(overdue?100:0)+(5-h.level)*12+days+(star(l)?24:0)-(h.lastWater===today?2:0)};
- return all.filter(l=>get(l).grown).sort((a,b)=>rank(b)-rank(a)||a.cluster.day-b.cluster.day||a.cluster.id-b.cluster.id||a.index-b.index).flatMap(l=>{
-  const variants=Array.from({length:5},(_,i)=>(i+round+l.index)%5);
-  // Prefer exam-style recognition and a different mechanism; timeline when available.
-  const first=l.part.visualType==='timeline'&&gameFor(l,2).kind==='order'?2:4;
-  const second=variants.find(v=>gameFor(l,v).kind!==gameFor(l,first).kind);
-  return [{kind:'water',id:'r'+round+':water:'+l.id,leafId:l.id},{kind:'game',id:'r'+round+':game:'+l.id+':0',leafId:l.id,variant:first},...(second===undefined?[]:[{kind:'game' as const,id:'r'+round+':game:'+l.id+':1',leafId:l.id,variant:second}])] as Task[];
- });
+ return ranked(all,get,star,today).map(l=>recallTask(l,'r'+round,recallVariant(l,round)));
+}
+/** Preserve an in-flight activity from the old scheduler and change the remaining
+ * queue to recall-first. New-learning games remain attached to their growth. */
+export function upgradeQueue(tasks:Task[],cursor:number):Task[]{
+ const growth=new Set(tasks.filter(t=>t.kind==='grow').map(t=>t.leafId));
+ const tagged=tasks.map(t=>({...t,phase:t.phase??(growth.has(t.leafId)||t.kind==='summary'?'new':'review') as Task['phase']}));
+ const prefix=tagged.slice(0,cursor+1),rest=tagged.slice(cursor+1);
+ return [...prefix,...rest.filter(t=>t.phase==='review'&&t.kind!=='water'),...rest.filter(t=>t.phase==='new')];
+}
+/** Correct weak recall is verified once more; wrong recall receives repair and
+ * a different game after up to three intervening review activities.
+ * Bound repeated failures per round so a single leaf cannot trap the learner.
+ * Retry tasks never cross into the new-learning block. */
+export function adaptRecall(tasks:Task[],cursor:number,leaf:Leaf,ok:boolean,wasWeak:boolean):Task[]{
+ const current=tasks[cursor];if(!current||current.kind!=='game'||current.phase!=='review')return tasks;
+ const attempt=current.attempt??0;
+ if(ok&&(!wasWeak||attempt>0)||!ok&&attempt>=3)return tasks;
+ const previous=current.variant??0,kind=gameFor(leaf,previous).kind;
+ const variant=Array.from({length:4},(_,i)=>(previous+i+1)%5).find(v=>gameFor(leaf,v).kind!==kind)??(previous+1)%5;
+ const retry:Task={kind:'game',id:current.id+':retry',leafId:leaf.id,phase:'review',attempt:attempt+1,variant};
+ const tail=tasks.slice(cursor+1);
+ // Put repair first, then postpone the retest until after distinct recall tasks.
+ const boundary=tail.findIndex(t=>t.phase==='new'),end=boundary<0?tail.length:boundary;
+ let offset=0,distinct=new Set<string>();while(offset<end&&distinct.size<3){const t=tail[offset++];if(t.leafId!==leaf.id)distinct.add(t.leafId)}
+ const repair:Task[]=ok?[]:[{kind:'water',id:current.id+':repair',leafId:leaf.id,phase:'review',attempt:attempt+1}];
+ return [...tasks.slice(0,cursor+1),...repair,...tail.slice(0,offset),retry,...tail.slice(offset)];
 }
 
 /** One daily target is 20 verified activities (typing or correct game); 
