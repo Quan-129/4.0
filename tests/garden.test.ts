@@ -14,3 +14,20 @@ test('review picks distinct game mechanisms when possible and does not expose da
 
 import {visualThresholds,visualAnchors} from '../apps/web/src/garden-visual-domain.ts';
 test('all 55 visual anchor sets are source-aligned; each threshold corresponds to its actual phrase or completion',()=>{assert.equal(Object.keys(visualAnchors).length,leaves.length);for(const leaf of leaves){const anchors=visualAnchors[leaf.id.replace(/^SP1037:/,'')];assert.equal(anchors.length,leaf.part.visual.length);const thresholds=visualThresholds(leaf.id,leaf.part);const text=leaf.part.text.normalize('NFC').toLocaleLowerCase('vi');const chars=Array.from(text);for(let i=0;i<anchors.length;i++){assert.ok(thresholds[i]>0&&thresholds[i]<=chars.length);if(anchors[i]===null)assert.equal(thresholds[i],chars.length);else assert.ok(chars.slice(0,thresholds[i]).join('').endsWith(anchors[i]!.normalize('NFC').toLocaleLowerCase('vi')));}}});
+
+import {dailyEffort,reconcileQueue,recentlyConsolidated,type Task} from '../apps/web/src/garden-domain.ts';
+test('daily effort grows past 100 percent without counting wrong, skip, same-kind immediate repeats or previous days',()=>{
+ const rows:Event[]=Array.from({length:50},(_,i)=>({...e('water',day,i+1),leaf_id:leaves[i].id}));
+ rows.push({...rows[0],event_id:'repeat'},{...e('wrong'),event_id:'wrong'},e('correct','2026-12-12'));
+ assert.deepEqual(dailyEffort(rows,day),{units:50,percent:250,cycle:3,fill:50});
+ assert.deepEqual(dailyEffort(rows.slice(0,20),day),{units:20,percent:100,cycle:1,fill:100});
+ assert.equal(dailyEffort(rows,'2026-12-14').percent,0);
+});
+test('reconcile pending cross-mode work without touching finished activities or replacing failed recall',()=>{
+ const tasks:Task[]=[{kind:'water',id:'w',leafId:id},{kind:'game',id:'g',leafId:id},{kind:'grow',id:'n',leafId:leaves[1].id}];
+ const correct=e('correct');const since=Date.parse(day+'T11:00:00Z');
+ assert.deepEqual(reconcileQueue(tasks,1,[correct],since,()=>false).map(t=>t.id),['w','n']);
+ assert.deepEqual(reconcileQueue(tasks,1,[correct],since,()=>false,true).map(t=>t.id),['w','g','n']);
+ assert.deepEqual(reconcileQueue(tasks,1,[correct,{...e('wrong'),created_at:day+'T12:01:00Z'}],since,()=>false).map(t=>t.id),['w','g','n']);
+ assert.equal(recentlyConsolidated([correct],id,Date.parse(day+'T12:20:00Z')),true);
+});
