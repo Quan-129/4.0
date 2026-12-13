@@ -190,12 +190,35 @@ try{
  assert.equal(await fast.locator('.garden-svg [data-node="cl:13"]').getAttribute('data-parent'),'ch:3');
  assert.equal(await fast.locator('.garden-svg [data-node="cl:22"]').getAttribute('data-parent'),'ch:4');
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/164/);
+ await fast.getByRole('button',{name:'Sơ đồ 36',exact:true}).click();
+ const mapFrame=fast.frameLocator('.law-map-frame');
+ await mapFrame.locator('body[data-map-scope="root"]').waitFor();
+ await mapFrame.getByRole('button',{name:'Đủ 36 sơ đồ',exact:true}).click();
+ await mapFrame.locator('body[data-map-scope="all"]').waitFor();
+ assert.equal(await mapFrame.locator('.node[data-map-id]:not([data-map-id=""])').count(),36);
+ await mapFrame.locator('.node[data-chapter-id="3"]').click({force:true});
+ await mapFrame.locator('body[data-map-scope="chapter"]').waitFor();
+ assert.equal(await mapFrame.locator('.node[data-map-id]:not([data-map-id=""])').count(),10);
+ await mapFrame.locator('select#mobile').selectOption('23');
+ await mapFrame.locator('body[data-map-number="24"]').waitFor();
+ await mapFrame.getByRole('button',{name:'Mở hết nhánh',exact:true}).click();
+ assert.ok(await mapFrame.locator('.node').count()>5);
+ await fast.getByRole('button',{name:'← Cây kiến thức',exact:true}).click();
+ assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),164);
+
  await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await fast.locator('.garden-target').waitFor();
  assert.match(await fast.locator('.garden-target').textContent(),/tổ chức quyền lực chính trị đặc biệt/);
  assert.match(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),/^SP1007:/);
  await fast.getByRole('button',{name:/Đã hiểu – bỏ qua gõ/}).click();await fast.locator('.garden-game').waitFor();
  assert.match(await fast.locator('.garden-stats').textContent(),/1\/164/);
  const legalFirst=await fast.locator('.garden-node.studying-leaf').getAttribute('data-node');
+ const mapCursor=await fast.locator('.garden-step').getAttribute('data-session-completed');
+ await fast.getByRole('button',{name:/Xem sơ đồ liên quan/}).click();
+ await fast.frameLocator('.law-map-frame').locator('body[data-map-number="1"]').waitFor();
+ assert.equal(await fast.locator('.garden-step').getAttribute('data-session-completed'),mapCursor);
+ await fast.getByRole('button',{name:'← Cây kiến thức',exact:true}).click();
+ assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),legalFirst);
+
  const before=Number(await fast.locator('.garden-step').getAttribute('data-session-completed'));
  await fast.getByRole('button',{name:/Đã hiểu – tiếp tục/}).click();
  await fast.waitForFunction(n=>Number(document.querySelector('.garden-step')?.getAttribute('data-session-completed'))>n,before);
