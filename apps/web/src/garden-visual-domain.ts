@@ -344,6 +344,84 @@ export const visualAnchors:Record<string,(string|null)[]>={
     "đạo đức, lối sống",
     "tự diễn biến, tự chuyển hóa",
     "Đảng xứng đáng là Đảng cầm quyền"
+  ],
+
+  "33:0": [
+    "yêu cầu phát triển của dân tộc Việt Nam",
+    "vận động, tổ chức quần chúng",
+    "vô sản giai cấp mọi nơi"
+  ],
+  "33:1": [
+    "chủ nghĩa Mác - Lênin",
+    "phong trào công nhân",
+    "phong trào yêu nước"
+  ],
+  "33:2": [
+    "Hội Việt Nam Cách mạng Thanh niên",
+    "phong trào vô sản hóa",
+    "Đảng Cộng sản Việt Nam ra đời",
+    "đi lên chủ nghĩa xã hội"
+  ],
+  "34:0": [
+    "giai cấp và con người",
+    "mọi hoạt động phải nhằm mục đích đó",
+    "lợi ích của dân, của nước"
+  ],
+  "34:1": [
+    "lương tâm, trí tuệ, danh dự của dân tộc",
+    "tiến bộ của dân tộc và nhân loại",
+    "trong sạch, vững mạnh"
+  ],
+  "34:2": [
+    "Hiến pháp và pháp luật",
+    "đội ngũ đảng viên",
+    "bảo vệ lợi ích dân tộc Việt Nam",
+    "mất quyền lãnh đạo"
+  ],
+  "35:0": [
+    "chủ nghĩa Mác - Lênin làm tư tưởng, kim chỉ nam",
+    "tập trung dân chủ"
+  ],
+  "35:1": [
+    "phê bình và tự phê bình",
+    "kỷ luật nghiêm minh, tự giác",
+    "thường xuyên tự chỉnh đốn"
+  ],
+  "35:2": [
+    "đoàn kết thống nhất trong Đảng",
+    "liên hệ mật thiết với nhân dân",
+    "đoàn kết quốc tế"
+  ],
+  "36:0": [
+    "nghị quyết và chủ trương",
+    "học tập nâng cao trình độ",
+    "năng động, sáng tạo",
+    "phòng chống tiêu cực"
+  ],
+  "36:1": [
+    "dân hiểu rõ và thi hành",
+    "đặt chính sách cho đúng",
+    "cán bộ là cái gốc của mọi công việc"
+  ],
+  "36:2": [
+    "huấn luyện thiết thực",
+    "sắp xếp sử dụng tốt",
+    "chống bệnh địa phương cục bộ",
+    "kiểm tra và giúp đỡ cán bộ"
+  ],
+  "37:0": [
+    "đường lối, chủ trương đúng đắn",
+    "tổ chức thực hiện tốt đường lối, chủ trương",
+    "công tác chỉnh đốn Đảng"
+  ],
+  "37:1": [
+    "chủ trương của Đảng",
+    "học tập thật tốt tư tưởng Hồ Chí Minh",
+    "sánh vai với các cường quốc năm châu"
+  ],
+  "37:2": [
+    "nguyên tắc xây dựng Đảng",
+    "tổ chức thực hiện đường lối"
   ]
 
 };
