@@ -219,12 +219,12 @@ try{
  assert.equal(await mapFrame.locator('#topicJump option').count(),37);
  assert.equal(await mapFrame.locator('#nav').count(),0);
  assert.equal(await mapFrame.locator('#branches').count(),0);
- const geometry=await mapFrame.locator('#world').evaluate(w=>{
+ const lawGeometry=await mapFrame.locator('#world').evaluate(w=>{
   const a=[...w.querySelectorAll('.node')].map(n=>{const r=n.querySelector('rect.outer'),m=n.transform.baseVal.getItem(0).matrix;return {id:n.dataset.id,x:m.e+Number(r.getAttribute('x')),y:m.f+Number(r.getAttribute('y')),w:Number(r.getAttribute('width')),h:Number(r.getAttribute('height'))}});
   let overlap=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(p.x<q.x+q.w-.01&&p.x+p.w>q.x+.01&&p.y<q.y+q.h-.01&&p.y+p.h>q.y+.01)overlap++}
   return {overlap,ratio:Number(document.body.dataset.layoutRatio),directions:document.body.dataset.layoutDirections}
  });
- assert.equal(geometry.overlap,0);assert.ok(geometry.ratio>=.65&&geometry.ratio<=2.1,JSON.stringify(geometry));assert.equal(geometry.directions,'4');
+ assert.equal(lawGeometry.overlap,0);assert.ok(lawGeometry.ratio>=.65&&lawGeometry.ratio<=2.1,JSON.stringify(lawGeometry));assert.equal(lawGeometry.directions,'4');
  // Navigate directly on the canvas. Keyboard selection does not zoom.
  await mapFrame.locator('.node[data-id="map:24"]').evaluate(n=>n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})));
  await mapFrame.locator('body[data-map-number="24"][data-focus-id="root"]').waitFor();
