@@ -17,7 +17,7 @@ test('mastery and daily effort are independent of Tab 1',()=>{
  const rows=Array.from({length:6},(_,i)=>event(i)),p=d.mapProgress(rows,day);
  assert.equal(p.complete,1);assert.equal(d.mapNodeProgress(p.h,day).find(n=>n.id==='map:1')?.complete,true);
  const over=d.mapDayPlan(Array.from({length:118},(_,i)=>event(i)),day,plan,'quick');assert.equal(over.percent,200);assert.equal(d.mapDailyTasks(over,59).length,59);
- const tomorrow=d.mapDayPlan(Array.from({length:78},(_,i)=>event(i)),'2026-12-15',plan,'quick');assert.equal(tomorrow.target,45);
+ const tomorrow=d.mapDayPlan(Array.from({length:118},(_,i)=>event(i)),'2026-12-15',plan,'quick');assert.equal(tomorrow.target,45);
 });
 
 test('SP1037 preserves sequential IDs and map 30 mastery is independent',()=>{
