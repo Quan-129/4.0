@@ -266,3 +266,5 @@ html:has(.garden-layout){scrollbar-gutter:stable}
 .garden-node.studying-leaf{filter:drop-shadow(0 0 4px #c9ffda88) drop-shadow(0 0 9px #90e5ac55)}
 .garden-study-halo{opacity:.9;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
 .garden-node.studying-leaf text{font-weight:800}
+
+.garden-effort-settings{display:grid;gap:8px;padding:12px 14px;margin:10px 0;border:1px solid #45654d;border-radius:14px;background:#1b3023;color:#e0f0e3}.garden-effort-heading,.garden-effort-labels{display:flex;align-items:center;justify-content:space-between;gap:10px}.garden-effort-heading b{color:#aee3bb;font-size:17px}.garden-effort-settings input[type=range]{width:100%;accent-color:#86d29a;margin:4px 0;cursor:pointer}.garden-effort-labels,.garden-effort-settings small{font-size:12px;color:#b6caba}.garden-effort-targets{display:grid;grid-template-columns:1fr 1fr;gap:10px}.garden-effort-targets span{display:grid;gap:3px;padding:8px 10px;background:#213d2b;border-radius:9px;font-size:12px;color:#bfdbc6}.garden-effort-targets b{font-size:20px;color:#f0fff4}.garden-effort-settings .garden-primary{min-height:36px;padding:6px 12px}
