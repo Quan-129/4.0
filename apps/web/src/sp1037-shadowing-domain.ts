@@ -1,4 +1,4 @@
-// SP1037: Days 11.1–11.9. Sources: lecture slides 8–316, 350–362; CĐR 15/01/2026.
+// SP1037: Days 11.1–11.10. Sources: lecture slides 8–362; CĐR 15/01/2026.
 export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
 export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
@@ -4889,6 +4889,663 @@ export const clusters:Cluster[]=[
           ]
         ],
         "sourceSlides": [
+          362
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+
+  {
+    "id": 68,
+    "day": 120,
+    "title": "Ôn Ngày 11.9 (+1 ngày)",
+    "reviewOf": 119,
+    "parts": [
+      {
+        "title": "Văn hóa và con người",
+        "text": "Văn hóa là mục tiêu, động lực, một mặt trận và phục vụ nhân dân. Con người vừa là mục tiêu, vừa là động lực cách mạng. Xây dựng con người là yêu cầu khách quan, vừa cấp bách vừa lâu dài, có ý nghĩa chiến lược.",
+        "visual": [
+          [
+            "Văn hóa",
+            "Mục tiêu · động lực · mặt trận · nhân dân"
+          ],
+          [
+            "Con người",
+            "Mục tiêu và động lực"
+          ],
+          [
+            "Trồng người",
+            "Cấp bách, lâu dài, chiến lược"
+          ]
+        ],
+        "sourceSlides": [
+          310,
+          311,
+          313,
+          314,
+          315,
+          352,
+          356,
+          358
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "day": 120,
+    "title": "Ôn Ngày 11.7 (+3 ngày)",
+    "reviewOf": 117,
+    "parts": [
+      {
+        "title": "Nhà nước",
+        "text": "Nhà nước dân chủ là của dân, do dân, vì dân. Nhà nước pháp quyền gồm hợp hiến, hợp pháp; thượng tôn pháp luật; pháp quyền nhân nghĩa. Xây dựng Nhà nước trong sạch, vững mạnh cần kiểm soát quyền lực và phòng chống tiêu cực.",
+        "visual": [
+          [
+            "Dân chủ",
+            "Của dân, do dân, vì dân"
+          ],
+          [
+            "Pháp quyền",
+            "Hợp hiến, hợp pháp · thượng tôn · nhân nghĩa"
+          ],
+          [
+            "Trong sạch",
+            "Kiểm soát quyền lực, chống tiêu cực"
+          ]
+        ],
+        "sourceSlides": [
+          201,
+          203,
+          205,
+          208,
+          218,
+          224
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "day": 120,
+    "title": "Ôn Ngày 11.3 (+7 ngày)",
+    "reviewOf": 113,
+    "parts": [
+      {
+        "title": "Năm giai đoạn và giá trị",
+        "text": "Năm giai đoạn: hình thành chí hướng yêu nước; tìm ra con đường cứu nước; hình thành cơ bản tư tưởng cách mạng Việt Nam; vượt thử thách, giữ vững đường lối; phát triển và hoàn thiện. Tư tưởng Hồ Chí Minh có giá trị đối với Việt Nam và nhân loại.",
+        "visual": [
+          [
+            "Đến 5/6/1911",
+            "Chí hướng"
+          ],
+          [
+            "6/6/1911–30/12/1920",
+            "Con đường"
+          ],
+          [
+            "31/12/1920–3/2/1930",
+            "Hình thành cơ bản"
+          ],
+          [
+            "4/2/1930–28/1/1941",
+            "Vượt thử thách"
+          ],
+          [
+            "1941–1969",
+            "Phát triển, hoàn thiện"
+          ],
+          [
+            "Giá trị",
+            "Việt Nam và nhân loại"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          80,
+          84,
+          90,
+          96,
+          100,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "day": 120,
+    "title": "Vai trò nền tảng của đạo đức",
+    "parts": [
+      {
+        "title": "Đạo đức là gốc",
+        "text": "Đạo đức là nguồn nuôi dưỡng và phát triển con người, là gốc, nền tảng, sức mạnh và tiêu chuẩn hàng đầu của người cách mạng. Đạo đức quyết định thành bại công việc, phẩm chất con người, là chỗ dựa để vững vàng trước thử thách.",
+        "visual": [
+          [
+            "Vị trí",
+            "Gốc, nền tảng, sức mạnh"
+          ],
+          [
+            "Vai trò",
+            "Quyết định thành bại"
+          ],
+          [
+            "Thử thách",
+            "Chỗ dựa vững vàng"
+          ]
+        ],
+        "sourceSlides": [
+          317,
+          318,
+          319
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đạo đức trong hành động",
+        "text": "Đạo đức thể hiện trong hành động, lấy hiệu quả thực tế làm thước đo. Đức gắn với tài, lời nói đi đôi với hành động. Đạo đức là tiêu chuẩn cho mục đích, hành động; tài năng là phương tiện thực hiện mục đích, hành động.",
+        "visual": [
+          [
+            "Thước đo",
+            "Hiệu quả thực tế"
+          ],
+          [
+            "Đức",
+            "Tiêu chuẩn mục đích và hành động"
+          ],
+          [
+            "Tài",
+            "Phương tiện thực hiện"
+          ]
+        ],
+        "sourceSlides": [
+          320,
+          321,
+          322
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Giáo dục toàn diện",
+        "text": "Giáo dục học sinh, sinh viên gồm đức, trí, thể, mỹ. Khi liên hệ với quan điểm đạo đức là gốc, cần coi trọng rèn luyện đạo đức đồng thời phát triển tri thức, thể chất và thẩm mỹ. Slide 324 đặt câu hỏi thảo luận về nội dung cốt lõi.",
+        "visual": [
+          [
+            "Đức",
+            "Rèn luyện đạo đức"
+          ],
+          [
+            "Trí",
+            "Tri thức"
+          ],
+          [
+            "Thể",
+            "Thể chất"
+          ],
+          [
+            "Mỹ",
+            "Thẩm mỹ"
+          ]
+        ],
+        "sourceSlides": [
+          323,
+          324,
+          325
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "day": 120,
+    "title": "Trung với nước, hiếu với dân",
+    "parts": [
+      {
+        "title": "Chuẩn mực bao trùm",
+        "text": "Trung với nước, hiếu với dân là phẩm chất đạo đức bao trùm, chi phối các phẩm chất khác. Đạo đức cũ trung với vua, hiếu với cha mẹ; đạo đức mới trung với nước, hiếu với dân.",
+        "visual": [
+          [
+            "Vị trí",
+            "Bao trùm, chi phối"
+          ],
+          [
+            "Cũ",
+            "Trung với vua, hiếu với cha mẹ"
+          ],
+          [
+            "Mới",
+            "Trung với nước, hiếu với dân"
+          ]
+        ],
+        "sourceSlides": [
+          326,
+          327,
+          328
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Nội dung trung và hiếu",
+        "text": "Trung với nước là yêu nước, trung thành với Tổ quốc, suốt đời phấn đấu cho Đảng, cho cách mạng. Hiếu với dân là thương dân, tin dân, thân dân, học hỏi dân, kính trọng dân, lấy dân làm gốc.",
+        "visual": [
+          [
+            "Trung",
+            "Yêu nước, trung thành Tổ quốc"
+          ],
+          [
+            "Hiếu",
+            "Thương, tin, thân, học, kính dân"
+          ]
+        ],
+        "sourceSlides": [
+          329,
+          330
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "day": 120,
+    "title": "Cần, kiệm, liêm, chính, chí công vô tư",
+    "parts": [
+      {
+        "title": "Cần và kiệm",
+        "text": "Cần là siêng năng, chăm chỉ. Kiệm là tiết kiệm, không lãng phí, không xa xỉ. Hai đức tính gắn với thực hành đạo đức trong đời sống và công việc.",
+        "visual": [
+          [
+            "Cần",
+            "Siêng năng, chăm chỉ"
+          ],
+          [
+            "Kiệm",
+            "Tiết kiệm, không lãng phí, xa xỉ"
+          ]
+        ],
+        "sourceSlides": [
+          331
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Liêm và chính",
+        "text": "Liêm là liêm khiết, trong sạch, không tham lam. Chính là thẳng thắn, trung thực, thật thà.",
+        "visual": [
+          [
+            "Liêm",
+            "Trong sạch, không tham lam"
+          ],
+          [
+            "Chính",
+            "Thẳng thắn, trung thực, thật thà"
+          ]
+        ],
+        "sourceSlides": [
+          331
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Chí công vô tư và quan hệ năm phẩm chất",
+        "text": "Chí công vô tư là hy sinh lợi ích riêng vì lợi ích chung, công tâm, công bằng. Các đức tính cần, kiệm, liêm, chính, chí công vô tư có quan hệ chặt chẽ; ai cũng phải thực hiện, cán bộ, đảng viên phải thực hành trước để làm kiểu mẫu cho dân.",
+        "visual": [
+          [
+            "Chí công vô tư",
+            "Lợi ích chung, công tâm, công bằng"
+          ],
+          [
+            "Quan hệ",
+            "Chặt chẽ với nhau"
+          ],
+          [
+            "Nêu gương",
+            "Cán bộ, đảng viên thực hành trước"
+          ]
+        ],
+        "sourceSlides": [
+          331,
+          332
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Minh chứng tiết kiệm",
+        "text": "Trong Di chúc, Hồ Chí Minh dặn không tổ chức phúng điếu linh đình sau khi Người qua đời để khỏi lãng phí thời gian và tiền bạc của nhân dân. Đây là minh chứng cho thực hành tiết kiệm và nêu gương.",
+        "visual": [
+          [
+            "Nguồn",
+            "Di chúc"
+          ],
+          [
+            "Hành động",
+            "Không tổ chức phúng điếu linh đình"
+          ],
+          [
+            "Ý nghĩa",
+            "Tiết kiệm thời gian, tiền bạc của dân"
+          ]
+        ],
+        "sourceSlides": [
+          333,
+          334
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "day": 120,
+    "title": "Thương yêu con người và quốc tế trong sáng",
+    "parts": [
+      {
+        "title": "Ba nội dung tình thương",
+        "text": "Thương yêu con người, sống có tình nghĩa là tình cảm nhân ái sâu sắc, rộng rãi. Tình thương được xây dựng trên lập trường giai cấp công nhân; thương người, yêu đồng loại, yêu đồng bào, yêu đất nước.",
+        "visual": [
+          [
+            "Tình cảm",
+            "Nhân ái sâu sắc, rộng rãi"
+          ],
+          [
+            "Lập trường",
+            "Giai cấp công nhân"
+          ],
+          [
+            "Phạm vi",
+            "Đồng loại, đồng bào, đất nước"
+          ]
+        ],
+        "sourceSlides": [
+          335
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Minh chứng tình nghĩa",
+        "text": "Tháng 6/1947, Hồ Chí Minh chỉ thị chọn một ngày trong năm làm Ngày thương binh để nhân dân bày tỏ tình thương yêu, biết ơn, giúp đỡ thương binh, gia đình liệt sĩ và người có công với nước.",
+        "visual": [
+          [
+            "Mốc",
+            "Tháng 6/1947"
+          ],
+          [
+            "Chủ trương",
+            "Ngày thương binh"
+          ],
+          [
+            "Mục đích",
+            "Biết ơn, giúp đỡ người có công"
+          ]
+        ],
+        "sourceSlides": [
+          336
+        ],
+        "visualType": "timeline",
+        "flow": true
+      },
+      {
+        "title": "Bốn nội dung quốc tế trong sáng",
+        "text": "Tôn trọng, đoàn kết với giai cấp vô sản, dân tộc bị áp bức và nhân dân thế giới. Chống chia rẽ, phân biệt chủng tộc, dân tộc hẹp hòi, biệt lập, bá quyền. Độc lập, tự chủ, tự cường đi cùng đoàn kết, hợp tác quốc tế. Đoàn kết theo tinh thần quốc tế trong sáng.",
+        "visual": [
+          [
+            "Tôn trọng",
+            "Vô sản, dân tộc bị áp bức, nhân dân thế giới"
+          ],
+          [
+            "Chống",
+            "Chia rẽ, phân biệt, hẹp hòi, biệt lập, bá quyền"
+          ],
+          [
+            "Kết hợp",
+            "Tự chủ và hợp tác"
+          ],
+          [
+            "Tinh thần",
+            "Quốc tế trong sáng"
+          ]
+        ],
+        "sourceSlides": [
+          337,
+          338
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "day": 120,
+    "title": "Nói đi đôi với làm, nêu gương",
+    "parts": [
+      {
+        "title": "Nguyên tắc cơ bản",
+        "text": "Nói đi đôi với làm, nêu gương về đạo đức là nguyên tắc cơ bản, thể hiện sự thống nhất giữa lý luận và thực tiễn, trở thành phương pháp luận trong cuộc sống và nền tảng triết lý của Hồ Chí Minh.",
+        "visual": [
+          [
+            "Nguyên tắc",
+            "Nói đi đôi với làm, nêu gương"
+          ],
+          [
+            "Bản chất",
+            "Thống nhất lý luận và thực tiễn"
+          ],
+          [
+            "Ý nghĩa",
+            "Phương pháp luận trong cuộc sống"
+          ]
+        ],
+        "sourceSlides": [
+          339,
+          340
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đạo làm gương hằng ngày",
+        "text": "Để đạo đức cách mạng thấm sâu vào đời sống xã hội, phải gương mẫu trong lời nói và việc làm, chú trọng đạo làm gương. Nền đạo đức mới chỉ được xây dựng khi chuẩn mực trở thành hành vi đạo đức hằng ngày của mỗi người và toàn xã hội.",
+        "visual": [
+          [
+            "Cách làm",
+            "Gương mẫu trong lời nói và việc làm"
+          ],
+          [
+            "Trọng tâm",
+            "Đạo làm gương"
+          ],
+          [
+            "Kết quả",
+            "Hành vi đạo đức hằng ngày"
+          ]
+        ],
+        "sourceSlides": [
+          341,
+          342
+        ],
+        "visualType": "flow",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "day": 120,
+    "title": "Xây đi đôi với chống",
+    "parts": [
+      {
+        "title": "Hai mặt của nguyên tắc",
+        "text": "Xây là xây dựng các giá trị, chuẩn mực đạo đức mới. Chống là chống các biểu hiện, hành vi vô đạo đức và suy thoái đạo đức. Xây đi đôi với chống là đòi hỏi của nền đạo đức mới.",
+        "visual": [
+          [
+            "Xây",
+            "Giá trị, chuẩn mực mới"
+          ],
+          [
+            "Chống",
+            "Vô đạo đức, suy thoái"
+          ],
+          [
+            "Quan hệ",
+            "Đi đôi với nhau"
+          ]
+        ],
+        "sourceSlides": [
+          343
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Giáo dục tự giác và phù hợp",
+        "text": "Giáo dục đạo đức phải khơi dậy ý thức đạo đức lành mạnh, để mỗi người tự giác nhận thức trách nhiệm đạo đức và thấy trau dồi đạo đức cách mạng là việc làm sung sướng, vẻ vang. Giáo dục chuẩn mực mới phù hợp từng giai đoạn, lứa tuổi, ngành nghề, giai cấp.",
+        "visual": [
+          [
+            "Khơi dậy",
+            "Ý thức đạo đức lành mạnh"
+          ],
+          [
+            "Tự giác",
+            "Nhận thức trách nhiệm"
+          ],
+          [
+            "Phù hợp",
+            "Giai đoạn, lứa tuổi, ngành nghề, giai cấp"
+          ]
+        ],
+        "sourceSlides": [
+          344,
+          345
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Chống chủ nghĩa cá nhân",
+        "text": "Xây dựng đạo đức cách mạng gắn với chống chủ nghĩa đế quốc, thói quen và tập tục lạc hậu, loại trừ chủ nghĩa cá nhân. Bồi dưỡng tư tưởng tập thể, tinh thần đoàn kết, tính tổ chức và tính kỷ luật.",
+        "visual": [
+          [
+            "Chống",
+            "Đế quốc, thói quen và tập tục lạc hậu"
+          ],
+          [
+            "Loại trừ",
+            "Chủ nghĩa cá nhân"
+          ],
+          [
+            "Xây",
+            "Tập thể, đoàn kết, tổ chức, kỷ luật"
+          ]
+        ],
+        "sourceSlides": [
+          345,
+          346
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "day": 120,
+    "title": "Tu dưỡng suốt đời và vận dụng",
+    "parts": [
+      {
+        "title": "Tự giác tu dưỡng",
+        "text": "Nền đạo đức mới chỉ được xây dựng trên cơ sở tự giác tu dưỡng đạo đức của mỗi người. Đạo đức cách mạng thể hiện trong hành động vì độc lập, tự do của dân tộc và hạnh phúc nhân dân. Mọi người phải thường xuyên được giáo dục và tự giáo dục về đạo đức.",
+        "visual": [
+          [
+            "Cơ sở",
+            "Tự giác tu dưỡng"
+          ],
+          [
+            "Hành động",
+            "Độc lập, tự do, hạnh phúc nhân dân"
+          ],
+          [
+            "Tính liên tục",
+            "Giáo dục và tự giáo dục"
+          ]
+        ],
+        "sourceSlides": [
+          347,
+          348
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Minh chứng khiêm tốn và tự phê bình",
+        "text": "Slide 349 nêu minh chứng Hồ Chí Minh lãnh đạo đất nước vượt qua tình thế ngàn cân treo sợi tóc, nhưng vẫn khiêm tốn tự phê bình trước đồng bào cả nước. Đó là biểu hiện của tự rèn luyện và nêu gương.",
+        "visual": [
+          [
+            "Hoàn cảnh",
+            "Ngàn cân treo sợi tóc"
+          ],
+          [
+            "Hành vi",
+            "Khiêm tốn tự phê bình"
+          ],
+          [
+            "Ý nghĩa",
+            "Tự rèn luyện, nêu gương"
+          ]
+        ],
+        "sourceSlides": [
+          349
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Vận dụng tổng hợp",
+        "text": "Vận dụng vào học tập: rèn đức gắn với tài, chăm chỉ và tiết kiệm, trung thực, tôn trọng lợi ích chung, giúp đỡ người khác. Nói đi đôi với làm, xây thói quen tốt đồng thời chống thói quen xấu, tự giác tu dưỡng lâu dài. Gắn xây dựng con người với công nghiệp hóa, hiện đại hóa và hội nhập quốc tế.",
+        "visual": [
+          [
+            "Chuẩn mực",
+            "Đức, tài, trung thực, lợi ích chung"
+          ],
+          [
+            "Nguyên tắc",
+            "Nói làm, xây chống, tu dưỡng"
+          ],
+          [
+            "Liên hệ",
+            "Con người thời kỳ mới"
+          ]
+        ],
+        "sourceSlides": [
+          321,
+          331,
+          335,
+          339,
+          343,
+          347,
           362
         ],
         "visualType": "tree",

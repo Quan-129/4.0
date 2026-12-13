@@ -786,6 +786,106 @@ export const visualAnchors:Record<string,(string|null)[]>={
   "67:0": [
     "đúng đắn vai trò của văn hóa",
     "công nghiệp hóa, hiện đại hóa và hội nhập quốc tế"
+  ],
+
+  "71:0": [
+    "tiêu chuẩn hàng đầu của người cách mạng",
+    "quyết định thành bại công việc",
+    "vững vàng trước thử thách"
+  ],
+  "71:1": [
+    "lấy hiệu quả thực tế làm thước đo",
+    "Đạo đức là tiêu chuẩn cho mục đích, hành động",
+    "tài năng là phương tiện thực hiện"
+  ],
+  "71:2": [
+    "rèn luyện đạo đức",
+    "tri thức",
+    "thể chất",
+    "thẩm mỹ"
+  ],
+  "72:0": [
+    "chi phối các phẩm chất khác",
+    "trung với vua, hiếu với cha mẹ",
+    "đạo đức mới trung với nước, hiếu với dân"
+  ],
+  "72:1": [
+    "suốt đời phấn đấu cho Đảng, cho cách mạng",
+    "kính trọng dân, lấy dân làm gốc"
+  ],
+  "73:0": [
+    "siêng năng, chăm chỉ",
+    "không lãng phí, không xa xỉ"
+  ],
+  "73:1": [
+    "không tham lam",
+    "thẳng thắn, trung thực, thật thà"
+  ],
+  "73:2": [
+    "công tâm, công bằng",
+    "có quan hệ chặt chẽ",
+    "làm kiểu mẫu cho dân"
+  ],
+  "73:3": [
+    "Trong Di chúc",
+    "không tổ chức phúng điếu linh đình",
+    "tiền bạc của nhân dân"
+  ],
+  "74:0": [
+    "nhân ái sâu sắc, rộng rãi",
+    "lập trường giai cấp công nhân",
+    "yêu đất nước"
+  ],
+  "74:1": [
+    "Tháng 6/1947",
+    "Ngày thương binh",
+    "người có công với nước"
+  ],
+  "74:2": [
+    "nhân dân thế giới",
+    "biệt lập, bá quyền",
+    "đoàn kết, hợp tác quốc tế",
+    "tinh thần quốc tế trong sáng"
+  ],
+  "75:0": [
+    "Nói đi đôi với làm, nêu gương",
+    "thống nhất giữa lý luận và thực tiễn",
+    "phương pháp luận trong cuộc sống"
+  ],
+  "75:1": [
+    "gương mẫu trong lời nói và việc làm",
+    "chú trọng đạo làm gương",
+    "hành vi đạo đức hằng ngày"
+  ],
+  "76:0": [
+    "chuẩn mực đạo đức mới",
+    "suy thoái đạo đức",
+    "Xây đi đôi với chống"
+  ],
+  "76:1": [
+    "ý thức đạo đức lành mạnh",
+    "tự giác nhận thức trách nhiệm đạo đức",
+    "lứa tuổi, ngành nghề, giai cấp"
+  ],
+  "76:2": [
+    "tập tục lạc hậu",
+    "loại trừ chủ nghĩa cá nhân",
+    "tính tổ chức và tính kỷ luật"
+  ],
+  "77:0": [
+    "tự giác tu dưỡng đạo đức của mỗi người",
+    "hạnh phúc nhân dân",
+    "thường xuyên được giáo dục và tự giáo dục"
+  ],
+  "77:1": [
+    "ngàn cân treo sợi tóc",
+    "khiêm tốn tự phê bình",
+    "tự rèn luyện và nêu gương"
+  ],
+  "77:2": [
+    "tôn trọng lợi ích chung",
+    "tự giác tu dưỡng lâu dài",
+    "công nghiệp hóa, hiện đại hóa và hội nhập quốc tế"
   ]
 
 };
