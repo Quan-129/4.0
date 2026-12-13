@@ -25,7 +25,7 @@ function gardenLayout(){
  const placed:LayoutNode[]=[],edges:{id:string,d:string,depth:number}[]=[];
  const kids=(id:string)=>nodes.filter(n=>n.parent_id===id);
  const chapterWidth=1224,clusterWidth=368,leafWidth=164,leafGap=40,colGap=36,rowGap=26,columns=3;
- const font=(depth:number)=>depth===1?54:depth===2?29:depth===3?22:16;
+ const font=(depth:number)=>depth===1?64:depth===2?29:depth===3?22:16;
  function box(n:MindNode,width:number,x=0,y=0):LayoutNode{const f=font(n.depth),lines=wrap(n.title,Math.max(10,Math.floor((width-26)/(f*.58))));return {...n,x,y,width,height:Math.max(n.depth===4?68:80,lines.length*(f+4)+(n.depth===4?22:36)),lines};}
  function cluster(n:MindNode){const root=box(n,clusterWidth);const children=kids(n.id).map(l=>box(l,leafWidth));const local=[root];let y=root.height+22;
   for(let i=0;i<children.length;i+=2){const row=children.slice(i,i+2),h=Math.max(...row.map(l=>l.height));row.forEach((l,j)=>local.push({...l,x:j*(leafWidth+leafGap),y,height:h}));y+=h+12;}
@@ -43,19 +43,19 @@ function gardenLayout(){
   });y+=h+rowGap;}
   return {n,root,local,links,height:y-rowGap};
  }
- const root=box(nodes[0],650),canopies=kids('root').map(canopy),sides:[typeof canopies,typeof canopies]=[[],[]],heights=[0,0];
- for(const c of [...canopies].sort((a,b)=>b.height-a.height||a.n.order-b.n.order)){const side=heights[0]<=heights[1]?0:1;sides[side].push(c);heights[side]+=c.height+40;}
+ const root=box(nodes[0],760),canopies=kids('root').map(canopy),sides:typeof canopies[]=Array.from({length:3},()=>[]),heights=[0,0,0];
+ for(const c of [...canopies].sort((a,b)=>b.height-a.height||a.n.order-b.n.order)){const side=heights.indexOf(Math.min(...heights));sides[side].push(c);heights[side]+=c.height+40;}
  sides.forEach(s=>s.sort((a,b)=>a.n.order-b.n.order));
- const gap=116,W=chapterWidth*2+gap,center=W/2,top=root.height+50;placed.push({...root,x:center-root.width/2,y:0});
- sides.forEach((side,i)=>{let y=top;const x=i===0?0:chapterWidth+gap,lane=center+(i===0?-24:24);
-  for(const c of side){const cy=y+c.root.height/2,edge=i===0?x+c.root.x+c.root.width:x+c.root.x;
-   edges.push({id:c.n.id,depth:2,d:`M${center} ${root.height} Q${lane} ${root.height+20} ${lane} ${root.height+40} V${cy-18} Q${lane} ${cy} ${edge} ${cy}`});
+ const gap=80,W=chapterWidth*3+gap*2,center=W/2,top=root.height+70;placed.push({...root,x:center-root.width/2,y:0});
+ sides.forEach((side,i)=>{let y=top;const x=i*(chapterWidth+gap),lane=x-18;
+  for(const c of side){const cy=y+c.root.height/2,edge=x+c.root.x;
+   edges.push({id:c.n.id,depth:2,d:`M${center} ${root.height} V${root.height+24} H${lane} V${cy-18} Q${lane} ${cy} ${edge} ${cy}`});
    for(const n of c.local)placed.push({...n,x:n.x+x,y:n.y+y});
    for(const e of c.links)edges.push({...e,offset:{x,y}} as typeof e&{offset:Point});
    y+=c.height+40;
   }
  });
- const bounds={x:-10,y:-10,width:W+20,height:Math.max(...placed.map(n=>n.y+n.height))+20};
+ const bounds={x:-28,y:-10,width:W+48,height:Math.max(...placed.map(n=>n.y+n.height))+20};
  return {nodes:placed,edges:edges as (typeof edges[number]&{offset?:Point})[],bounds,font};
 }
 const fullLayout=gardenLayout();
