@@ -25,7 +25,7 @@ function wrap(title:string,max:number){const lines:string[]=[];let line='';for(c
 function gardenLayout(){
  const placed:LayoutNode[]=[],edges:{id:string,d:string,depth:number}[]=[];
  const kids=(id:string)=>nodes.filter(n=>n.parent_id===id);
- const chapterWidth=784,clusterWidth=344,leafWidth=152,leafGap=40,colGap=64,rowGap=22;
+ const chapterWidth=896,clusterWidth=396,leafWidth=176,leafGap=44,colGap=68,rowGap=22;
  const font=(depth:number)=>depth===1?38:depth===2?29:depth===3?22:16;
  function box(n:MindNode,width:number,x=0,y=0):LayoutNode{const f=font(n.depth),lines=wrap(n.title,Math.max(10,Math.floor((width-20)/(f*.54))));return {...n,x,y,width,height:Math.max(n.depth===4?52:76,lines.length*(f+3)+(n.depth===4?16:34)),lines};}
  function cluster(n:MindNode){const root=box(n,clusterWidth);const children=kids(n.id).map(l=>box(l,leafWidth));const local=[root];let y=root.height+20;
