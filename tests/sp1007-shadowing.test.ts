@@ -129,7 +129,7 @@ test('11.9 covers source exercises 28–32 and variants 40–44,46–47 with sta
  const list=clustersForDay(119),parts=list.flatMap(c=>c.parts);
  assert.deepEqual(list.map(c=>c.id),[25,26,27]);assert.equal(parts.length,18);assert.ok(list.every(c=>c.parts.length===6));
  assert.match(parts[0].title,/Ôn 11.8, 11.6 và 11.2/);
- const examples=[[0.5*12000+10*400+8000,18000],[2*15000+2*15000+15*500,67500],[0.5*14000+12*500+9000,22000],[3*18000+2*18000+10*600,96000],[24000+24000+6000,60000],[24000+24000+6000+24000,78000],[0.5*(7-4-1)*12000,12000],[Math.max((6-5)*12000,24000),24000],[60000*(3*1.5+4*2+2*3),1110000],[80000*(2*1.5+3*2+2*3),1200000],[2*100000*1.3+100000*2,460000],[Math.min(3*9000,8000),8000],[8000*0.3,2400],[Math.min(3*10000,12000),12000],[9000*0.3,2700]];
+ const examples=[[0.5*12000+10*400+8000,18000],[2*15000+2*15000+15*500,67500],[0.5*14000+12*500+9000,22000],[3*18000+2*18000+10*600,96000],[24000+24000+0.5*2*12000,60000],[24000+24000+6000+24000,78000],[0.5*(7-4-1)*12000,12000],[Math.max((6-5)*12000,24000),24000],[60000*(3*1.5+4*2+2*3),1110000],[80000*(2*1.5+3*2+2*3),1200000],[2*100000*1.3+100000*2,460000],[Math.min(3*9000,8000),8000],[8000*0.3,2400],[Math.min(3*10000,12000),12000],[9000*0.3,2700]];
  for(const [actual,expected] of examples)assert.equal(actual,expected);
  for(const p of parts.filter(p=>p.axis)){const a=p.axis!;assert.ok(a.marks.every(m=>m.at>=0&&m.at<=100));assert.ok(a.bands.every(b=>b.from>=0&&b.to<=100&&b.from<b.to));}
  const state=(id:number)=>clusterState([],id);assert.equal(segmentProgress(list,state).total,18);assert.equal(segmentProgress(list,state).done,0);
