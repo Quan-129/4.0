@@ -44,9 +44,9 @@ test('daily milestone never locks fresh learning; extra rounds reach 200 and 300
 });
 test('old review obligations remain first; extra review cannot double-count repeated answers',()=>{
  const prior=Array.from({length:36},(_,i)=>event(i,'correct','2026-12-12'));
- const fresh=Array.from({length:36},(_,i)=>event(i+36,'correct'));
+ const fresh=Array.from({length:29},(_,i)=>event(i+36,'correct'));
  const due=mapDayPlan([...prior,...fresh],day,plan,'quick');
- assert.equal(due.review.length,8);assert.equal(due.complete,false);
+ assert.equal(due.target,29);assert.equal(due.review.length,6);assert.equal(due.complete,false);
  assert.ok(mapDailyTasks(due,plan.pace).every(task=>task.phase==='review'));
  const done=due.review.map((q,j)=>event(mapQuestions.indexOf(q),'correct',day,j+1));
  const rows=[...prior,...fresh,...done],status=mapDayPlan(rows,day,plan,'quick');
