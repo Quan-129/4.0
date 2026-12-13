@@ -9,8 +9,19 @@ test('growing and watering cannot prove recall; independent correct days and dec
 test('quick play has bounded unique tasks, new game follows its growth, reviews only seen',()=>{const get=(l:typeof leaves[number])=>health([],l.id,day,l.index===0);const tasks=planSession(leaves,get,()=>false,day,()=>.3);assert.equal(new Set(tasks.map(t=>t.id)).size,tasks.length);assert.ok(tasks.filter(t=>t.kind==='water').every(t=>get(leaves.find(l=>l.id===t.leafId)!).grown));for(const t of tasks.filter(t=>t.kind==='game'))if(!get(leaves.find(l=>l.id===t.leafId)!).grown)assert.ok(tasks.findIndex(x=>x.kind==='grow'&&x.leafId===t.leafId)<tasks.indexOf(t));assert.equal(tasks.filter(t=>t.kind==='grow').length,6);});
 test('all 55 leaves generate answerable source-linked game variants; five actual game kinds',()=>{const kinds=new Set();for(const l of leaves)for(let v=0;v<5;v++){const g=gameFor(l,v);kinds.add(g.kind);assert.ok(g.explanation===l.part.text);assert.ok(g.answers.length);assert.ok(g.answers.every(a=>a>=0&&a<(g.options.length||g.items.length)));if(g.kind==='match'||g.kind==='sort')assert.equal(new Set(g.options).size,g.options.length);if(g.kind==='choice')assert.equal(new Set(g.options).size,g.options.length);}assert.equal(kinds.size,5);});
 
-test('unlimited review prioritizes weak learned leaves and covers each once before rotating',()=>{const seen=leaves.slice(0,4),get=(l:typeof leaves[number])=>{const h=health([],l.id,day,seen.includes(l));return {...h,weak:l===seen[2],level:l===seen[0]?5:0,due:l===seen[0]?'2027-01-01':null}};const tasks=planReviewRound(leaves,get,()=>false,day,0);const water=tasks.filter(t=>t.kind==='water');assert.equal(water.length,4);assert.equal(water[0].leafId,seen[2].id);assert.equal(water.at(-1)?.leafId,seen[0].id);assert.equal(new Set(water.map(t=>t.leafId)).size,4);for(const t of tasks.filter(t=>t.kind==='game'))assert.ok(tasks.findIndex(x=>x.kind==='water'&&x.leafId===t.leafId)<tasks.indexOf(t));assert.ok(tasks.every(t=>seen.some(l=>l.id===t.leafId)));assert.ok(planReviewRound(leaves,get,()=>false,day,1).every(t=>t.id.startsWith('r1:')));assert.deepEqual(planReviewRound(leaves,l=>health([],l.id,day),()=>false,day),[]);});
-test('review picks distinct game mechanisms when possible and does not expose dates in ordering',()=>{const tasks=planReviewRound(leaves,l=>health([],l.id,day,true),()=>false,day);for(const l of leaves){const games=tasks.filter(t=>t.kind==='game'&&t.leafId===l.id);assert.ok(games.length>=1&&games.length<=2);assert.equal(new Set(games.map(t=>gameFor(l,t.variant!).kind)).size,games.length);const g=gameFor(l,2);if(g.kind==='order')assert.ok(g.items.every(item=>!item.includes(' — ')));}});
+test('daily starts with all assigned old recall games, then new growth; recently consolidated leaves can be skipped',()=>{
+ const seen=leaves.slice(0,9),get=(l:typeof leaves[number])=>({...health([],l.id,day,seen.includes(l)),weak:l===seen[3]});
+ const tasks=planSession(leaves,get,l=>l===seen[1],day,()=>.3,l=>l===seen[0]);const boundary=tasks.findIndex(t=>t.phase==='new');
+ assert.equal(boundary,4);assert.equal(tasks[0].leafId,seen[3].id);assert.ok(tasks.slice(0,boundary).every(t=>t.kind==='game'&&t.phase==='review'&&seen.some(l=>l.id===t.leafId)&&t.leafId!==seen[0].id));assert.ok(tasks.slice(boundary).every(t=>t.phase==='new'));assert.equal(tasks[boundary].kind,'grow');
+});
+test('unlimited review starts with games, prioritizes weak learned leaves, covers each once before rotating',()=>{
+ const seen=leaves.slice(0,4),get=(l:typeof leaves[number])=>({...health([],l.id,day,seen.includes(l)),weak:l===seen[2],level:l===seen[0]?5:0,due:l===seen[0]?'2027-01-01':null});
+ const tasks=planReviewRound(leaves,get,()=>false,day,0);assert.equal(tasks.length,4);assert.equal(tasks[0].leafId,seen[2].id);assert.equal(tasks.at(-1)?.leafId,seen[0].id);assert.equal(new Set(tasks.map(t=>t.leafId)).size,4);assert.ok(tasks.every(t=>t.kind==='game'&&t.phase==='review'&&seen.some(l=>l.id===t.leafId)));assert.ok(planReviewRound(leaves,get,()=>false,day,1).every(t=>t.id.startsWith('r1:')));assert.deepEqual(planReviewRound(leaves,l=>health([],l.id,day),()=>false,day),[]);
+});
+test('review game variants rotate and preserve actual timeline questions',()=>{
+ const get=(l:typeof leaves[number])=>health([],l.id,day,true);const a=planReviewRound(leaves,get,()=>false,day,0),b=planReviewRound(leaves,get,()=>false,day,1);
+ assert.equal(a.length,leaves.length);for(let i=0;i<a.length;i++){assert.notEqual(a[i].variant,b[i].variant);const g=gameFor(leaves.find(l=>l.id===a[i].leafId)!,2);if(g.kind==='order')assert.ok(g.items.every(item=>!item.includes(' — ')));}
+});
 
 import {visualThresholds,visualAnchors} from '../apps/web/src/garden-visual-domain.ts';
 test('all 55 visual anchor sets are source-aligned; each threshold corresponds to its actual phrase or completion',()=>{assert.equal(Object.keys(visualAnchors).length,leaves.length);for(const leaf of leaves){const anchors=visualAnchors[leaf.id.replace(/^SP1037:/,'')];assert.equal(anchors.length,leaf.part.visual.length);const thresholds=visualThresholds(leaf.id,leaf.part);const text=leaf.part.text.normalize('NFC').toLocaleLowerCase('vi');const chars=Array.from(text);for(let i=0;i<anchors.length;i++){assert.ok(thresholds[i]>0&&thresholds[i]<=chars.length);if(anchors[i]===null)assert.equal(thresholds[i],chars.length);else assert.ok(chars.slice(0,thresholds[i]).join('').endsWith(anchors[i]!.normalize('NFC').toLocaleLowerCase('vi')));}}});
@@ -30,4 +41,18 @@ test('reconcile pending cross-mode work without touching finished activities or 
  assert.deepEqual(reconcileQueue(tasks,1,[correct],since,()=>false,true).map(t=>t.id),['w','g','n']);
  assert.deepEqual(reconcileQueue(tasks,1,[correct,{...e('wrong'),created_at:day+'T12:01:00Z'}],since,()=>false).map(t=>t.id),['w','g','n']);
  assert.equal(recentlyConsolidated([correct],id,Date.parse(day+'T12:20:00Z')),true);
+});
+
+import {adaptRecall,upgradeQueue} from '../apps/web/src/garden-domain.ts';
+test('wrong recall inserts typing and a different delayed retry before the new block; strong correct needs no typing',()=>{
+ const seen=leaves.slice(0,5),get=(l:typeof leaves[number])=>health([],l.id,day,seen.includes(l));const tasks=planSession(leaves,get,()=>false,day,()=>.8),l=leaves.find(x=>x.id===tasks[0].leafId)!;
+ assert.deepEqual(adaptRecall(tasks,0,l,true,false),tasks);
+ const repaired=adaptRecall(tasks,0,l,false,false),retry=repaired.findIndex(t=>t.id.endsWith(':retry'));
+ assert.equal(repaired[1].kind,'water');assert.equal(repaired[1].leafId,l.id);assert.equal(retry,5);assert.ok(retry<repaired.findIndex(t=>t.phase==='new'));assert.notEqual(gameFor(l,repaired[retry].variant!).kind,gameFor(l,tasks[0].variant!).kind);assert.equal(new Set(repaired.map(t=>t.id)).size,repaired.length);
+ const checked=adaptRecall(tasks,0,l,true,true);assert.ok(checked.some(t=>t.id.endsWith(':retry')));assert.ok(!checked.some(t=>t.kind==='water'));assert.deepEqual(adaptRecall(repaired,retry,l,true,true),repaired);
+ const exhausted=[{...tasks[0],attempt:3}];assert.deepEqual(adaptRecall(exhausted,0,l,false,true),exhausted);
+});
+test('existing sessions keep current activity and move remaining old recall ahead of new learning',()=>{
+ const legacy:Task[]=[{kind:'game',id:'current',leafId:leaves[0].id},{kind:'grow',id:'new',leafId:leaves[1].id},{kind:'game',id:'new-game',leafId:leaves[1].id},{kind:'water',id:'old-water',leafId:leaves[2].id},{kind:'game',id:'old-game',leafId:leaves[2].id}];
+ const queue=upgradeQueue(legacy,0);assert.deepEqual(queue.map(t=>t.id),['current','old-game','new','new-game']);assert.deepEqual(queue.map(t=>t.phase),['review','review','new','new']);
 });
