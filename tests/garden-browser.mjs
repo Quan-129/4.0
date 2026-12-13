@@ -32,7 +32,7 @@ try{
  assert.deepEqual(await page.locator('.garden-svg [data-node]').evaluateAll(ns=>ns.map(n=>[n.getAttribute('data-node'),n.getAttribute('transform')])),stableNodes,'all nodes must stay in place during focus');
  await page.getByRole('button',{name:'Toàn cây'}).click();
  await page.waitForFunction(()=>document.querySelector('.garden-svg')?.getAttribute('data-scope')==='root');
- await page.getByRole('button',{name:'← Chế độ học'}).click();await page.getByRole('tab',{name:'Tiến độ'}).click();
+ await page.getByRole('tab',{name:'Tiến độ'}).click();
  assert.equal(await page.locator('.garden-meter progress').count(),5);
  await page.getByRole('button',{name:'← Chế độ học'}).click();
  await page.setViewportSize({width:1440,height:900});
