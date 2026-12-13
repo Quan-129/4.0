@@ -149,3 +149,23 @@
 .garden-paused-note{display:grid;gap:4px;border-left:3px solid #9bd5ad;background:#213e2e;padding:9px 12px;border-radius:6px;font-size:17px;color:#c5e8ce}
 .garden-pause-button[aria-pressed=true]{background:#315b40;border-color:#a0e1b0}
 @media(max-width:850px){.garden-panel{font-size:19px}.garden-panel h2{font-size:28px}.garden-panel p,.garden-panel .garden-keywords span{font-size:19px}.garden-panel .garden-type-text{font-size:24px}.garden-typing textarea{font-size:22px!important}.garden-visual-node strong{font-size:21px}.garden-visual-node>span:not(.garden-node-index){font-size:19px}.garden-shell .garden-game-card{font-size:18px}.garden-game-hero h3{font-size:23px}.garden-panel button,.garden-panel select,.garden-panel input{font-size:17px}.garden-tabs button{font-size:16px}.garden-panel small{font-size:14px}.garden-panel .garden-step,.garden-type-meta{font-size:16px}}
+
+/* Open canvas: no decorative outer cards; user controls the split. */
+.garden-shell:has(.garden-clean-split){background:transparent;border:0;border-radius:0;padding:clamp(6px,1vw,14px)}
+.garden-grid.garden-clean-split,.garden-grid.garden-clean-split.garden-studying{grid-template-columns:minmax(0,var(--garden-left,50fr)) 16px minmax(0,var(--garden-right,50fr));gap:0;align-items:start}
+.garden-clean-split>.garden-tree,.garden-clean-split>.garden-panel{background:transparent;border:0;border-radius:0;box-shadow:none;min-width:0;padding:8px}
+.garden-clean-split .garden-viewport{border-radius:0;background:transparent}
+.garden-clean-split .garden-tabs{background:transparent;border-radius:0;border-bottom:1px solid #395343;padding:0 0 5px}
+.garden-clean-split .garden-tab-body,.garden-clean-split .garden-lesson-visual,.garden-clean-split .garden-game{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
+.garden-clean-split .garden-type-text{background:transparent;border:0;border-radius:0;padding:0}
+.garden-clean-split .garden-keywords>div{background:transparent;border-radius:0}
+.garden-clean-split .garden-preview{border-top:0}
+.garden-clean-split .garden-panel{container-type:inline-size}
+.garden-clean-split .garden-lesson{grid-template-columns:minmax(0,1fr)}
+.garden-splitter{position:relative;align-self:stretch;min-height:100%;cursor:col-resize;touch-action:none;user-select:none;outline:none}
+.garden-splitter::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:1px;background:#486354}
+.garden-splitter span{position:sticky;display:block;top:calc(50dvh - 24px);height:48px;width:8px;margin:0 auto;border-radius:6px;background:#6e9780;box-shadow:0 0 0 2px #172c21}
+.garden-splitter:hover span,.garden-splitter:focus-visible span,.garden-clean-split.is-resizing .garden-splitter span{background:#b3ebc3}
+.garden-clean-split.is-resizing{user-select:none;cursor:col-resize}
+@container (min-width:740px){.garden-clean-split .garden-lesson{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:850px){.garden-grid.garden-clean-split,.garden-grid.garden-clean-split.garden-studying{grid-template-columns:minmax(0,1fr);gap:12px}.garden-splitter{display:none}.garden-clean-split>.garden-tree,.garden-clean-split>.garden-panel{padding:4px}.garden-clean-split .garden-lesson{grid-template-columns:minmax(0,1fr)}}
