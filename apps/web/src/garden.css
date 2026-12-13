@@ -174,3 +174,8 @@
 /* The right frame remains a real empty workspace until explicitly opened. */
 .garden-panel-content{display:contents}
 .garden-panel-content[hidden]{display:none!important}
+
+/* Keep scroll ownership local and avoid viewport reflow when lesson length changes. */
+.garden-viewport{overscroll-behavior:contain;touch-action:none}
+html:has(.garden-layout){scrollbar-gutter:stable}
+.garden-svg .garden-node.active{filter:drop-shadow(0 0 6px #d1fbe0) drop-shadow(0 0 12px #7de4a4)}
