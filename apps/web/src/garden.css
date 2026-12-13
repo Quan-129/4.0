@@ -170,3 +170,7 @@
 .garden-clean-split.is-resizing{user-select:none;cursor:col-resize}
 @container (min-width:740px){.garden-clean-split .garden-lesson{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
 @media(max-width:850px){.garden-grid.garden-clean-split,.garden-grid.garden-clean-split.garden-studying{grid-template-columns:minmax(0,1fr);gap:12px}.garden-splitter{display:none}.garden-clean-split>.garden-panel{min-height:0}.garden-clean-split>.garden-panel.garden-empty{min-height:140px}.garden-toolbar-views{margin-left:0}.garden-clean-split .garden-lesson{grid-template-columns:minmax(0,1fr)}}
+
+/* The right frame remains a real empty workspace until explicitly opened. */
+.garden-panel-content{display:contents}
+.garden-panel-content[hidden]{display:none!important}
