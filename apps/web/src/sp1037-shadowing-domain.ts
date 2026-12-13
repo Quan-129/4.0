@@ -1,4 +1,4 @@
-// SP1037: Days 11.1–11.5. Sources: lecture slides 8–176; CĐR 15/01/2026.
+// SP1037: Days 11.1–11.7. Sources: lecture slides 8–232; CĐR 15/01/2026.
 export const days=["Khái niệm và phương pháp nghiên cứu","Cơ sở hình thành tư tưởng","Quá trình hình thành, phát triển và giá trị","Độc lập dân tộc","Chủ nghĩa xã hội","Đảng Cộng sản Việt Nam","Nhà nước của dân, do dân, vì dân","Đại đoàn kết và đoàn kết quốc tế","Văn hóa và con người","Đạo đức và vận dụng"];
 export type Part={title:string,text:string,visual:string[][],sourceSlides:number[],visualType:'compare'|'flow'|'timeline'|'tree',flow?:boolean,stage?:number};
 export type Cluster={id:number,day:number,title:string,parts:Part[],reviewOf?:number};
@@ -262,7 +262,6 @@ export const clusters:Cluster[]=[
       }
     ]
   },
-
   {
     "id": 5,
     "day": 112,
@@ -721,9 +720,7 @@ export const clusters:Cluster[]=[
         "flow": false
       }
     ]
-  }
-,
-
+  },
   {
     "id": 11,
     "day": 113,
@@ -1213,10 +1210,7 @@ export const clusters:Cluster[]=[
         "flow": true
       }
     ]
-  }
-
-,
-
+  },
   {
     "id": 17,
     "day": 114,
@@ -1688,7 +1682,6 @@ export const clusters:Cluster[]=[
       }
     ]
   },
-
   {
     "id": 24,
     "day": 115,
@@ -2172,8 +2165,1126 @@ export const clusters:Cluster[]=[
         "flow": true
       }
     ]
+  },
+  {
+    "id": 31,
+    "day": 116,
+    "title": "Ôn Ngày 11.5 (+1 ngày)",
+    "reviewOf": 115,
+    "parts": [
+      {
+        "title": "CNXH và thời kỳ quá độ",
+        "text": "Chủ nghĩa xã hội có bốn đặc trưng về chính trị, kinh tế, văn hóa và đạo đức, chủ thể xây dựng. Nội lực dân tộc, nhân dân giữ vai trò quyết định. Việt Nam từ nông nghiệp lạc hậu tiến lên chủ nghĩa xã hội không kinh qua giai đoạn phát triển tư bản chủ nghĩa.",
+        "visual": [
+          [
+            "Đặc trưng",
+            "Chính trị · kinh tế · văn hóa, đạo đức · chủ thể"
+          ],
+          [
+            "Động lực quyết định",
+            "Nội lực dân tộc, nhân dân"
+          ],
+          [
+            "Quá độ",
+            "Không kinh qua phát triển tư bản chủ nghĩa"
+          ]
+        ],
+        "sourceSlides": [
+          151,
+          153,
+          154,
+          155,
+          156
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Quan hệ độc lập dân tộc – CNXH",
+        "text": "Độc lập dân tộc là cơ sở, tiền đề tiến lên chủ nghĩa xã hội; chủ nghĩa xã hội bảo đảm độc lập dân tộc vững chắc. Ba điều kiện bảo đảm là Đảng lãnh đạo, đại đoàn kết toàn dân tộc và gắn bó với cách mạng thế giới.",
+        "visual": [
+          [
+            "Độc lập",
+            "Cơ sở, tiền đề"
+          ],
+          [
+            "CNXH",
+            "Bảo đảm độc lập vững chắc"
+          ],
+          [
+            "Điều kiện",
+            "Đảng · toàn dân · quốc tế"
+          ]
+        ],
+        "sourceSlides": [
+          161,
+          164,
+          168
+        ],
+        "visualType": "flow",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "day": 116,
+    "title": "Ôn Ngày 11.3 (+3 ngày)",
+    "reviewOf": 113,
+    "parts": [
+      {
+        "title": "Quá trình và giá trị",
+        "text": "Năm giai đoạn: hình thành chí hướng yêu nước; tìm ra con đường cứu nước; hình thành cơ bản tư tưởng cách mạng Việt Nam; vượt thử thách, giữ vững đường lối; phát triển và hoàn thiện. Tư tưởng Hồ Chí Minh soi đường cho cách mạng Việt Nam, có giá trị đối với giải phóng dân tộc và tiến bộ xã hội.",
+        "visual": [
+          [
+            "Đến 5/6/1911",
+            "Chí hướng"
+          ],
+          [
+            "6/6/1911–30/12/1920",
+            "Con đường"
+          ],
+          [
+            "31/12/1920–3/2/1930",
+            "Hình thành cơ bản"
+          ],
+          [
+            "4/2/1930–28/1/1941",
+            "Vượt thử thách"
+          ],
+          [
+            "1941–1969",
+            "Hoàn thiện"
+          ],
+          [
+            "Giá trị",
+            "Việt Nam và nhân loại"
+          ]
+        ],
+        "sourceSlides": [
+          79,
+          80,
+          84,
+          90,
+          96,
+          100,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "day": 116,
+    "title": "Tính tất yếu và vai trò lãnh đạo của Đảng",
+    "parts": [
+      {
+        "title": "Yêu cầu khách quan và vai trò",
+        "text": "Sự ra đời và vai trò lãnh đạo của Đảng Cộng sản Việt Nam là tất yếu, xuất phát từ yêu cầu phát triển của dân tộc Việt Nam. Bên trong, Đảng vận động, tổ chức quần chúng; bên ngoài, liên lạc với các dân tộc bị áp bức và vô sản giai cấp mọi nơi.",
+        "visual": [
+          [
+            "Cơ sở",
+            "Yêu cầu phát triển dân tộc"
+          ],
+          [
+            "Bên trong",
+            "Vận động, tổ chức quần chúng"
+          ],
+          [
+            "Bên ngoài",
+            "Liên lạc với các lực lượng cách mạng"
+          ]
+        ],
+        "sourceSlides": [
+          181,
+          182
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Ba yếu tố ra đời",
+        "text": "Hồ Chí Minh vận dụng sáng tạo lý luận của Lênin về Đảng kiểu mới vào xã hội thuộc địa và phong kiến Việt Nam. Đảng Cộng sản Việt Nam ra đời từ sự kết hợp chủ nghĩa Mác - Lênin với phong trào công nhân và phong trào yêu nước.",
+        "visual": [
+          [
+            "Lý luận",
+            "Chủ nghĩa Mác - Lênin"
+          ],
+          [
+            "Phong trào",
+            "Công nhân"
+          ],
+          [
+            "Yếu tố bổ sung",
+            "Phong trào yêu nước"
+          ]
+        ],
+        "sourceSlides": [
+          183,
+          184
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Ba mốc và sứ mệnh",
+        "text": "Năm 1925, thành lập Hội Việt Nam Cách mạng Thanh niên; năm 1928, phong trào vô sản hóa; năm 1930, Đảng Cộng sản Việt Nam ra đời. Từ đầu năm 1930, Đảng mang sứ mệnh lãnh đạo đất nước giải phóng dân tộc và đi lên chủ nghĩa xã hội.",
+        "visual": [
+          [
+            "1925",
+            "Hội Việt Nam Cách mạng Thanh niên"
+          ],
+          [
+            "1928",
+            "Phong trào vô sản hóa"
+          ],
+          [
+            "1930",
+            "Đảng Cộng sản Việt Nam ra đời"
+          ],
+          [
+            "Sứ mệnh",
+            "Giải phóng dân tộc, đi lên CNXH"
+          ]
+        ],
+        "sourceSlides": [
+          185,
+          186
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "day": 116,
+    "title": "Đảng là đạo đức, là văn minh",
+    "parts": [
+      {
+        "title": "Ba nội dung đạo đức",
+        "text": "Đảng là đạo đức: mục đích lãnh đạo đấu tranh giải phóng dân tộc, xã hội, giai cấp và con người. Cương lĩnh, đường lối, chủ trương, mọi hoạt động phải nhằm mục đích đó. Đảng viên thấm nhuần đạo đức cách mạng, suốt đời phấn đấu cho lợi ích của dân, của nước.",
+        "visual": [
+          [
+            "Mục đích",
+            "Bốn nội dung giải phóng"
+          ],
+          [
+            "Hoạt động",
+            "Cương lĩnh, đường lối, chủ trương"
+          ],
+          [
+            "Đảng viên",
+            "Tu dưỡng, vì dân, vì nước"
+          ]
+        ],
+        "sourceSlides": [
+          188,
+          189
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đảng văn minh – ba nội dung đầu",
+        "text": "Đảng văn minh tiêu biểu cho lương tâm, trí tuệ, danh dự của dân tộc. Đảng ra đời là tất yếu, phù hợp quy luật phát triển văn minh, tiến bộ của dân tộc và nhân loại. Đảng phải luôn trong sạch, vững mạnh.",
+        "visual": [
+          [
+            "Tiêu biểu",
+            "Lương tâm, trí tuệ, danh dự"
+          ],
+          [
+            "Ra đời",
+            "Phù hợp quy luật tiến bộ"
+          ],
+          [
+            "Yêu cầu",
+            "Trong sạch, vững mạnh"
+          ]
+        ],
+        "sourceSlides": [
+          190
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đảng văn minh – ba nội dung còn lại",
+        "text": "Đảng hoạt động trong khuôn khổ Hiến pháp và pháp luật; tính văn minh thể hiện ở đội ngũ đảng viên; quan hệ quốc tế trong sáng, bảo vệ lợi ích dân tộc Việt Nam. Nếu Đảng không đạo đức, văn minh thì sẽ mất quyền lãnh đạo.",
+        "visual": [
+          [
+            "Hoạt động",
+            "Hiến pháp và pháp luật"
+          ],
+          [
+            "Đội ngũ",
+            "Văn minh ở đảng viên"
+          ],
+          [
+            "Quốc tế",
+            "Trong sáng, bảo vệ lợi ích dân tộc"
+          ],
+          [
+            "Hệ quả",
+            "Mất quyền lãnh đạo nếu không đạo đức, văn minh"
+          ]
+        ],
+        "sourceSlides": [
+          190,
+          191
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "day": 116,
+    "title": "Tám nguyên tắc hoạt động của Đảng",
+    "parts": [
+      {
+        "title": "Nền tảng, tập trung dân chủ",
+        "text": "Đảng lấy chủ nghĩa Mác - Lênin làm tư tưởng, kim chỉ nam; thực hiện tập trung dân chủ. Đây là hai nội dung mở đầu trong hệ thống nguyên tắc hoạt động của Đảng theo bài giảng.",
+        "visual": [
+          [
+            "Nền tảng",
+            "Chủ nghĩa Mác - Lênin"
+          ],
+          [
+            "Tổ chức",
+            "Tập trung dân chủ"
+          ]
+        ],
+        "sourceSlides": [
+          192
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Phê bình, kỷ luật, chỉnh đốn",
+        "text": "Đảng thực hiện phê bình và tự phê bình; kỷ luật nghiêm minh, tự giác; phải thường xuyên tự chỉnh đốn. Các nguyên tắc này thuộc nội dung xây dựng Đảng trong sạch, vững mạnh.",
+        "visual": [
+          [
+            "Phê bình",
+            "Phê bình và tự phê bình"
+          ],
+          [
+            "Kỷ luật",
+            "Nghiêm minh, tự giác"
+          ],
+          [
+            "Chỉnh đốn",
+            "Thường xuyên tự chỉnh đốn"
+          ]
+        ],
+        "sourceSlides": [
+          187,
+          192
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Đoàn kết và liên hệ nhân dân",
+        "text": "Đảng phải đoàn kết thống nhất trong Đảng, liên hệ mật thiết với nhân dân và đoàn kết quốc tế. Đây là ba nguyên tắc cuối trong hệ thống tám nguyên tắc của bài giảng.",
+        "visual": [
+          [
+            "Trong Đảng",
+            "Đoàn kết thống nhất"
+          ],
+          [
+            "Với dân",
+            "Liên hệ mật thiết"
+          ],
+          [
+            "Quốc tế",
+            "Đoàn kết quốc tế"
+          ]
+        ],
+        "sourceSlides": [
+          192
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "day": 116,
+    "title": "Cán bộ, đảng viên và công tác cán bộ",
+    "parts": [
+      {
+        "title": "Bảy yêu cầu đối với cán bộ, đảng viên",
+        "text": "Cán bộ, đảng viên phải tuyệt đối trung thành với Đảng, nghiêm chỉnh chấp hành nghị quyết và chủ trương; tu dưỡng đạo đức cách mạng, luôn học tập nâng cao trình độ; liên hệ mật thiết với nhân dân, dám chịu trách nhiệm, năng động, sáng tạo và phòng chống tiêu cực.",
+        "visual": [
+          [
+            "Chính trị",
+            "Trung thành, chấp hành"
+          ],
+          [
+            "Tu dưỡng",
+            "Đạo đức, học tập"
+          ],
+          [
+            "Thực tiễn",
+            "Gắn bó nhân dân, trách nhiệm, sáng tạo"
+          ],
+          [
+            "Phòng ngừa",
+            "Chống tiêu cực"
+          ]
+        ],
+        "sourceSlides": [
+          193
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Cán bộ là cái gốc",
+        "text": "Cán bộ đem chính sách của Đảng, Chính phủ giải thích cho dân hiểu rõ và thi hành; đồng thời báo cáo tình hình của dân cho Đảng, Chính phủ hiểu rõ để đặt chính sách cho đúng. Vì vậy, cán bộ là cái gốc của mọi công việc.",
+        "visual": [
+          [
+            "Đảng, Chính phủ → dân",
+            "Giải thích chính sách"
+          ],
+          [
+            "Dân → Đảng, Chính phủ",
+            "Báo cáo tình hình"
+          ],
+          [
+            "Kết luận",
+            "Cán bộ là cái gốc"
+          ]
+        ],
+        "sourceSlides": [
+          194
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Tám yêu cầu công tác cán bộ",
+        "text": "Công tác cán bộ phải hiểu và đánh giá đúng, huấn luyện thiết thực, đề bạt đúng, sắp xếp sử dụng tốt; kết hợp cán bộ cấp trên phái đến và cán bộ địa phương, chống bệnh địa phương cục bộ, phòng chống tiêu cực, thường xuyên kiểm tra và giúp đỡ cán bộ.",
+        "visual": [
+          [
+            "Đánh giá, đào tạo",
+            "Hiểu đúng, huấn luyện thiết thực"
+          ],
+          [
+            "Sử dụng",
+            "Đề bạt đúng, sắp xếp tốt"
+          ],
+          [
+            "Phối hợp",
+            "Cấp trên và địa phương, chống cục bộ"
+          ],
+          [
+            "Kiểm soát",
+            "Chống tiêu cực, kiểm tra giúp đỡ"
+          ]
+        ],
+        "sourceSlides": [
+          195
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "day": 116,
+    "title": "Giá trị và vận dụng xây dựng Đảng",
+    "parts": [
+      {
+        "title": "Ba nhiệm vụ xây dựng Đảng",
+        "text": "Vận dụng tư tưởng Hồ Chí Minh để xây dựng Đảng thật sự trong sạch, vững mạnh: đề ra đường lối, chủ trương đúng đắn; tổ chức thực hiện tốt đường lối, chủ trương; chú trọng hơn nữa công tác chỉnh đốn Đảng.",
+        "visual": [
+          [
+            "Đề ra",
+            "Đường lối, chủ trương đúng đắn"
+          ],
+          [
+            "Thực hiện",
+            "Tổ chức thực hiện tốt"
+          ],
+          [
+            "Chỉnh đốn",
+            "Chú trọng hơn nữa"
+          ]
+        ],
+        "sourceSlides": [
+          227
+        ],
+        "visualType": "flow",
+        "flow": true
+      },
+      {
+        "title": "Vận dụng đối với sinh viên",
+        "text": "Sinh viên là đảng viên cần thực hiện tốt đường lối, quan điểm, chủ trương của Đảng. Sinh viên chưa là đảng viên cần nghiên cứu, học tập thật tốt tư tưởng Hồ Chí Minh, góp phần đưa nước nhà sánh vai với các cường quốc năm châu.",
+        "visual": [
+          [
+            "Là đảng viên",
+            "Thực hiện tốt đường lối, quan điểm, chủ trương"
+          ],
+          [
+            "Chưa là đảng viên",
+            "Nghiên cứu, học tập tư tưởng Hồ Chí Minh"
+          ],
+          [
+            "Mục tiêu",
+            "Góp phần phát triển đất nước"
+          ]
+        ],
+        "sourceSlides": [
+          228
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Chốt giá trị lý luận và thực tiễn",
+        "text": "Có thể khái quát giá trị lý luận từ bài giảng: giải thích tính tất yếu, vai trò lãnh đạo, sự vận dụng sáng tạo lý luận Đảng kiểu mới và nguyên tắc xây dựng Đảng. Giá trị thực tiễn là định hướng xây dựng Đảng trong sạch, vững mạnh, xây dựng cán bộ và tổ chức thực hiện đường lối.",
+        "visual": [
+          [
+            "Lý luận",
+            "Tất yếu, lãnh đạo, sáng tạo và nguyên tắc"
+          ],
+          [
+            "Thực tiễn",
+            "Đảng trong sạch, vững mạnh; cán bộ; thực hiện đường lối"
+          ]
+        ],
+        "sourceSlides": [
+          181,
+          182,
+          183,
+          184,
+          187,
+          192,
+          193,
+          195,
+          227,
+          228
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "day": 117,
+    "title": "Ôn Ngày 11.6 (+1 ngày)",
+    "reviewOf": 116,
+    "parts": [
+      {
+        "title": "Tính tất yếu và xây dựng Đảng",
+        "text": "Đảng Cộng sản Việt Nam ra đời từ sự kết hợp chủ nghĩa Mác - Lênin, phong trào công nhân và phong trào yêu nước. Đảng phải là đạo đức, là văn minh; xây dựng Đảng trong sạch, vững mạnh.",
+        "visual": [
+          [
+            "Ra đời",
+            "Mác - Lênin · công nhân · yêu nước"
+          ],
+          [
+            "Yêu cầu",
+            "Đạo đức, văn minh; trong sạch, vững mạnh"
+          ]
+        ],
+        "sourceSlides": [
+          181,
+          183,
+          184,
+          187,
+          188,
+          189,
+          190
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Nguyên tắc và cán bộ",
+        "text": "Tám nguyên tắc: Mác - Lênin làm kim chỉ nam; tập trung dân chủ; phê bình và tự phê bình; kỷ luật nghiêm minh, tự giác; tự chỉnh đốn; đoàn kết thống nhất; liên hệ mật thiết với nhân dân; đoàn kết quốc tế. Cán bộ là cái gốc của mọi công việc.",
+        "visual": [
+          [
+            "Nền tảng, tổ chức",
+            "Mác - Lênin · tập trung dân chủ"
+          ],
+          [
+            "Tự xây dựng",
+            "Phê bình · kỷ luật · chỉnh đốn"
+          ],
+          [
+            "Đoàn kết",
+            "Trong Đảng · với dân · quốc tế"
+          ],
+          [
+            "Cán bộ",
+            "Cái gốc của mọi công việc"
+          ]
+        ],
+        "sourceSlides": [
+          192,
+          194
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "day": 117,
+    "title": "Ôn Ngày 11.4 (+3 ngày)",
+    "reviewOf": 114,
+    "parts": [
+      {
+        "title": "Bốn và năm luận điểm",
+        "text": "Độc lập dân tộc: quyền thiêng liêng, hạnh phúc nhân dân, độc lập thật sự, thống nhất lãnh thổ. Cách mạng giải phóng dân tộc: con đường vô sản, Đảng lãnh đạo, lực lượng toàn dân, chủ động sáng tạo, phương pháp bạo lực cách mạng.",
+        "visual": [
+          [
+            "Độc lập",
+            "Quyền · Hạnh phúc · Thật sự · Thống nhất"
+          ],
+          [
+            "Giải phóng",
+            "Con đường · Lãnh đạo · Lực lượng · Chủ động · Phương pháp"
+          ]
+        ],
+        "sourceSlides": [
+          115,
+          117,
+          118,
+          122,
+          124,
+          127,
+          129,
+          132,
+          136
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "day": 117,
+    "title": "Nhà nước dân chủ – bản chất và quyền lực",
+    "parts": [
+      {
+        "title": "Ba biểu hiện bản chất giai cấp",
+        "text": "Bản chất giai cấp công nhân của Nhà nước Việt Nam thể hiện ở ba nội dung: Đảng Cộng sản Việt Nam giữ vai trò lãnh đạo; định hướng xã hội chủ nghĩa; nguyên tắc tập trung dân chủ.",
+        "visual": [
+          [
+            "Lãnh đạo",
+            "Đảng Cộng sản Việt Nam"
+          ],
+          [
+            "Định hướng",
+            "Xã hội chủ nghĩa"
+          ],
+          [
+            "Nguyên tắc",
+            "Tập trung dân chủ"
+          ]
+        ],
+        "sourceSlides": [
+          198,
+          199
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Thống nhất giai cấp, nhân dân và dân tộc",
+        "text": "Bản chất giai cấp công nhân thống nhất với tính nhân dân và tính dân tộc: Nhà nước ra đời từ đấu tranh lâu dài của nhiều thế hệ người Việt Nam; lấy quyền lợi của nhân dân, dân tộc làm nền tảng; tổ chức nhân dân bảo vệ độc lập, tự do và xây dựng đất nước.",
+        "visual": [
+          [
+            "Nguồn gốc",
+            "Đấu tranh lâu dài của nhiều thế hệ"
+          ],
+          [
+            "Mục tiêu",
+            "Quyền lợi nhân dân, dân tộc"
+          ],
+          [
+            "Nhiệm vụ",
+            "Bảo vệ độc lập, tự do; xây dựng đất nước"
+          ]
+        ],
+        "sourceSlides": [
+          200
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Hai hình thức dân chủ",
+        "text": "Nhà nước của nhân dân có hai hình thức dân chủ. Dân chủ trực tiếp: nhân dân trực tiếp quyết định mọi vấn đề liên quan đến vận mệnh quốc gia, dân tộc. Dân chủ gián tiếp: nhân dân thực thi quyền lực thông qua các đại diện do họ lựa chọn, bầu ra.",
+        "visual": [
+          [
+            "Trực tiếp",
+            "Nhân dân trực tiếp quyết định"
+          ],
+          [
+            "Gián tiếp",
+            "Thông qua đại diện được bầu"
+          ]
+        ],
+        "sourceSlides": [
+          201
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "day": 117,
+    "title": "Của nhân dân, do nhân dân, vì nhân dân",
+    "parts": [
+      {
+        "title": "Ba nội dung dân chủ gián tiếp",
+        "text": "Quyền lực nhà nước là ủy quyền của nhân dân. Nhân dân có quyền kiểm soát, phê bình Nhà nước, bãi miễn đại biểu đã lựa chọn, bầu ra. Luật pháp dân chủ và là công cụ quyền lực của nhân dân.",
+        "visual": [
+          [
+            "Nguồn quyền lực",
+            "Ủy quyền của nhân dân"
+          ],
+          [
+            "Kiểm soát",
+            "Phê bình, bãi miễn đại biểu"
+          ],
+          [
+            "Công cụ",
+            "Luật pháp dân chủ"
+          ]
+        ],
+        "sourceSlides": [
+          202
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Phân biệt dân là chủ và dân làm chủ",
+        "text": "Dân là chủ xác định vị thế của nhân dân đối với quyền lực nhà nước. Dân làm chủ xác định quyền và nghĩa vụ của người dân với tư cách người chủ. Nhà nước coi trọng giáo dục nhân dân; nhân dân tự giác phấn đấu để có năng lực thực hiện quyền dân chủ.",
+        "visual": [
+          [
+            "Dân là chủ",
+            "Vị thế đối với quyền lực"
+          ],
+          [
+            "Dân làm chủ",
+            "Quyền và nghĩa vụ"
+          ],
+          [
+            "Điều kiện",
+            "Giáo dục và tự giác phấn đấu"
+          ]
+        ],
+        "sourceSlides": [
+          203,
+          204
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Nhà nước vì nhân dân",
+        "text": "Nhà nước vì dân phục vụ lợi ích và nguyện vọng của nhân dân, không có đặc quyền, đặc lợi, thực sự trong sạch, cần kiệm liêm chính. Chính phủ đặt quyền lợi dân lên trên hết; việc có lợi cho dân thì làm, việc có hại cho dân thì tránh.",
+        "visual": [
+          [
+            "Mục đích",
+            "Lợi ích và nguyện vọng của dân"
+          ],
+          [
+            "Phẩm chất",
+            "Không đặc quyền, đặc lợi; trong sạch"
+          ],
+          [
+            "Phương châm",
+            "Có lợi thì làm, có hại thì tránh"
+          ]
+        ],
+        "sourceSlides": [
+          205,
+          206
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Vừa là đầy tớ, vừa là người lãnh đạo",
+        "text": "Là đầy tớ thì phải trung thành, tận tụy, cần kiệm liêm chính, chí công vô tư, lo trước thiên hạ, vui sau thiên hạ. Là người lãnh đạo thì phải có trí tuệ, minh mẫn, sáng suốt, gần gũi nhân dân, trọng dụng hiền tài.",
+        "visual": [
+          [
+            "Đầy tớ",
+            "Trung thành, tận tụy, chí công vô tư"
+          ],
+          [
+            "Lãnh đạo",
+            "Trí tuệ, sáng suốt, gần dân, trọng dụng hiền tài"
+          ]
+        ],
+        "sourceSlides": [
+          207
+        ],
+        "visualType": "compare",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "day": 117,
+    "title": "Nhà nước hợp hiến, hợp pháp",
+    "parts": [
+      {
+        "title": "Yêu sách – bốn nội dung đầu",
+        "text": "Nhà nước pháp quyền gồm hợp hiến, hợp pháp; thượng tôn pháp luật; pháp quyền nhân nghĩa. Trong tám yêu sách ở slide 209, bốn nội dung đầu là tổng ân xá người bản xứ bị án tù chính trị; cải cách nền pháp lý; tự do báo chí và ngôn luận; tự do lập hội và hội họp.",
+        "visual": [
+          [
+            "1",
+            "Tổng ân xá tù chính trị"
+          ],
+          [
+            "2",
+            "Cải cách nền pháp lý"
+          ],
+          [
+            "3",
+            "Tự do báo chí, ngôn luận"
+          ],
+          [
+            "4",
+            "Tự do lập hội, hội họp"
+          ]
+        ],
+        "sourceSlides": [
+          208,
+          209
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Yêu sách – bốn nội dung còn lại",
+        "text": "Bốn yêu sách còn lại: tự do cư trú ở nước ngoài và xuất dương; tự do học tập, thành lập trường kỹ thuật và chuyên nghiệp; thay chế độ ra sắc lệnh bằng chế độ ra đạo luật; có đoàn đại biểu thường trực do người bản xứ bầu tại Nghị viện Pháp.",
+        "visual": [
+          [
+            "5",
+            "Cư trú, xuất dương"
+          ],
+          [
+            "6",
+            "Học tập, trường kỹ thuật và chuyên nghiệp"
+          ],
+          [
+            "7",
+            "Đạo luật thay sắc lệnh"
+          ],
+          [
+            "8",
+            "Đại biểu thường trực tại Nghị viện Pháp"
+          ]
+        ],
+        "sourceSlides": [
+          209
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Ba mốc xây dựng cơ sở hợp pháp",
+        "text": "Ngày 3/9/1945, Hồ Chí Minh đề nghị có hiến pháp dân chủ và tổ chức tổng tuyển cử theo phổ thông đầu phiếu. Ngày 6/1/1946, tổng tuyển cử trực tiếp, bỏ phiếu kín thành công. Ngày 2/3/1946, Quốc hội khóa I họp phiên đầu tiên, bầu Người làm Chủ tịch Chính phủ liên hiệp đầu tiên. Slide 210 minh họa Hiến pháp năm 1946.",
+        "visual": [
+          [
+            "3/9/1945",
+            "Đề nghị hiến pháp và tổng tuyển cử"
+          ],
+          [
+            "6/1/1946",
+            "Tổng tuyển cử thắng lợi"
+          ],
+          [
+            "2/3/1946",
+            "Quốc hội khóa I họp phiên đầu tiên"
+          ]
+        ],
+        "sourceSlides": [
+          210,
+          211
+        ],
+        "visualType": "timeline",
+        "flow": true
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "day": 117,
+    "title": "Thượng tôn pháp luật và pháp quyền nhân nghĩa",
+    "parts": [
+      {
+        "title": "Thượng tôn pháp luật",
+        "text": "Nhà nước quản lý bằng Hiến pháp và pháp luật, đưa pháp luật vào cuộc sống, có cơ chế giám sát việc thực thi. Cần nâng cao hiểu biết và năng lực sử dụng luật của người dân, giáo dục ý thức tôn trọng và tuân thủ pháp luật. Slide 214 minh họa chống tham nhũng qua trừng phạt, chính sách tiền lương và quản lý tài sản.",
+        "visual": [
+          [
+            "Quản lý",
+            "Hiến pháp và pháp luật"
+          ],
+          [
+            "Thực hiện",
+            "Đưa pháp luật vào cuộc sống"
+          ],
+          [
+            "Giám sát",
+            "Cơ chế giám sát thi hành"
+          ],
+          [
+            "Nhân dân",
+            "Hiểu, sử dụng và tuân thủ pháp luật"
+          ]
+        ],
+        "sourceSlides": [
+          212,
+          213,
+          214
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Pháp quyền nhân nghĩa",
+        "text": "Pháp quyền nhân nghĩa là Nhà nước tôn trọng, bảo đảm thực hiện đầy đủ các quyền con người và chăm lo lợi ích của mọi người. Bài giảng minh họa bằng hình ảnh Hồ Chí Minh cùng vua Lào thăm chùa Quán Sứ năm 1966 và hình ảnh tù binh Pháp.",
+        "visual": [
+          [
+            "Quyền",
+            "Tôn trọng, bảo đảm quyền con người"
+          ],
+          [
+            "Lợi ích",
+            "Chăm lo mọi người"
+          ],
+          [
+            "Minh họa",
+            "Chùa Quán Sứ 1966; tù binh Pháp"
+          ]
+        ],
+        "sourceSlides": [
+          215,
+          216,
+          217
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "day": 117,
+    "title": "Kiểm soát quyền lực và nhận diện tiêu cực",
+    "parts": [
+      {
+        "title": "Mục đích kiểm soát quyền lực",
+        "text": "Kiểm soát quyền lực nhà nước nhằm giữ vững bản chất Nhà nước, bảo đảm Nhà nước hoạt động có hiệu quả, phòng chống thoái hóa, biến chất trong đội ngũ cán bộ Nhà nước.",
+        "visual": [
+          [
+            "Bản chất",
+            "Giữ vững"
+          ],
+          [
+            "Hiệu quả",
+            "Bảo đảm hoạt động"
+          ],
+          [
+            "Cán bộ",
+            "Phòng chống thoái hóa, biến chất"
+          ]
+        ],
+        "sourceSlides": [
+          218,
+          219
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Ba hình thức, hai cách kiểm soát",
+        "text": "Ba hình thức kiểm soát quyền lực: phát huy vai trò, trách nhiệm của Đảng và kiểm tra, giám sát của cấp ủy; tổ chức bộ máy, phân công, phân nhiệm giữa các cơ quan nhà nước; Đảng dựa vào nhân dân để kiểm soát. Hai cách kiểm soát là từ trên xuống và từ dưới lên.",
+        "visual": [
+          [
+            "Đảng",
+            "Vai trò, trách nhiệm, kiểm tra giám sát"
+          ],
+          [
+            "Bộ máy",
+            "Phân công, phân nhiệm"
+          ],
+          [
+            "Nhân dân",
+            "Dựa vào nhân dân"
+          ],
+          [
+            "Hai cách",
+            "Trên xuống và dưới lên"
+          ]
+        ],
+        "sourceSlides": [
+          220,
+          221,
+          222,
+          223
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Ba nhóm tiêu cực và căn bệnh mẹ",
+        "text": "Đặc quyền, đặc lợi là hách dịch, cậy quyền với dân để vơ vét tiền của, lợi lộc. Tham ô, lãng phí, quan liêu là giặc nội xâm. Tư túng, chia rẽ, kiêu ngạo gây mất đoàn kết. Chủ nghĩa cá nhân là căn bệnh mẹ.",
+        "visual": [
+          [
+            "Nhóm 1",
+            "Đặc quyền, đặc lợi"
+          ],
+          [
+            "Nhóm 2",
+            "Tham ô, lãng phí, quan liêu"
+          ],
+          [
+            "Nhóm 3",
+            "Tư túng, chia rẽ, kiêu ngạo"
+          ],
+          [
+            "Căn bệnh mẹ",
+            "Chủ nghĩa cá nhân"
+          ]
+        ],
+        "sourceSlides": [
+          224
+        ],
+        "visualType": "tree",
+        "flow": false
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "day": 117,
+    "title": "Phòng chống tiêu cực và vận dụng xây dựng Nhà nước",
+    "parts": [
+      {
+        "title": "Ba biện pháp phòng chống đầu tiên",
+        "text": "Nâng cao trình độ dân chủ, phát huy quyền làm chủ của nhân dân. Pháp luật Nhà nước và kỷ luật Đảng phải nghiêm minh, kiểm tra thường xuyên. Phạt nghiêm minh, đúng người đúng tội, nhưng lấy giáo dục, cảm hóa làm chủ yếu.",
+        "visual": [
+          [
+            "Dân chủ",
+            "Phát huy quyền làm chủ"
+          ],
+          [
+            "Kỷ luật",
+            "Nghiêm minh, kiểm tra thường xuyên"
+          ],
+          [
+            "Xử lý",
+            "Đúng người đúng tội; giáo dục là chủ yếu"
+          ]
+        ],
+        "sourceSlides": [
+          225
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Nêu gương và sức mạnh yêu nước",
+        "text": "Cán bộ phải đi trước làm gương; cán bộ giữ chức vụ càng cao thì trách nhiệm nêu gương càng lớn. Phải huy động sức mạnh của chủ nghĩa yêu nước vào cuộc chiến chống tiêu cực trong Nhà nước.",
+        "visual": [
+          [
+            "Nêu gương",
+            "Chức vụ càng cao, trách nhiệm càng lớn"
+          ],
+          [
+            "Nguồn lực",
+            "Sức mạnh chủ nghĩa yêu nước"
+          ]
+        ],
+        "sourceSlides": [
+          225
+        ],
+        "visualType": "compare",
+        "flow": false
+      },
+      {
+        "title": "Bốn nội dung xây dựng Nhà nước",
+        "text": "Hoàn thiện hệ thống pháp luật gắn với tổ chức thi hành, bảo đảm và bảo vệ quyền con người, quyền công dân. Xác định cơ chế phân công, phối hợp và kiểm soát quyền lực; xây dựng đội ngũ cán bộ, công chức; đẩy mạnh phòng chống tham nhũng, lãng phí, quan liêu, hách dịch, cửa quyền.",
+        "visual": [
+          [
+            "Pháp luật",
+            "Hoàn thiện và thi hành; bảo vệ quyền"
+          ],
+          [
+            "Quyền lực",
+            "Phân công, phối hợp, kiểm soát"
+          ],
+          [
+            "Đội ngũ",
+            "Cán bộ, công chức"
+          ],
+          [
+            "Chống tiêu cực",
+            "Tham nhũng, lãng phí, quan liêu, hách dịch, cửa quyền"
+          ]
+        ],
+        "sourceSlides": [
+          229,
+          230
+        ],
+        "visualType": "tree",
+        "flow": false
+      },
+      {
+        "title": "Vai trò lãnh đạo của Đảng trong xây dựng Nhà nước",
+        "text": "Đổi mới, tăng cường sự lãnh đạo của Đảng đối với Nhà nước, nâng cao hiệu quả và đổi mới phương thức lãnh đạo. Bản chất, tính chất của Nhà nước gắn với vai trò, trách nhiệm của Đảng. Sự trong sạch, vững mạnh của Đảng là yếu tố quyết định thành công xây dựng Nhà nước theo tư tưởng Hồ Chí Minh.",
+        "visual": [
+          [
+            "Lãnh đạo",
+            "Đổi mới, tăng cường"
+          ],
+          [
+            "Quan hệ",
+            "Bản chất Nhà nước gắn trách nhiệm Đảng"
+          ],
+          [
+            "Quyết định",
+            "Đảng trong sạch, vững mạnh"
+          ]
+        ],
+        "sourceSlides": [
+          231,
+          232
+        ],
+        "visualType": "flow",
+        "flow": true
+      }
+    ]
   }
-
 ];
 export const clustersForDay=(day:number)=>clusters.filter(c=>c.day===day);
 export type EventKind='segment'|'star'|'self_report'|'segment_star';
