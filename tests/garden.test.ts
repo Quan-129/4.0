@@ -205,8 +205,9 @@ import {gardenCurricula} from '../apps/web/src/garden-domain.ts';
 import {clusters as legalSource} from '../apps/web/src/sp1007-shadowing-domain.ts';
 test('SP1007 days 11.1–11.10 reuse exact source paragraphs, keep stable ordinals and omit review duplicates',()=>{
  const legal=gardenCurricula.SP1007.leaves;
- assert.equal(legal.length,164);assert.deepEqual(Array.from({length:10},(_,i)=>i+1).map(n=>legal.filter(l=>l.chapter===n).length),[15,15,17,17,17,17,17,17,17,15]);
- assert.equal(legal.filter(l=>l.chapter<=4).length,64);
+ assert.equal(legal.length,164);assert.deepEqual(Array.from({length:6},(_,i)=>i+1).map(n=>legal.filter(l=>l.chapter===n).length),[30,38,51,34,5,6]);
+ assert.deepEqual(Array.from({length:10},(_,i)=>111+i).map(d=>legal.filter(l=>l.cluster.day===d).length),[15,15,17,17,17,17,17,17,17,15]);
+ assert.equal(legal.filter(l=>l.cluster.id<=12).length,64);
  assert.equal(new Set(legal.map(l=>l.id)).size,164);
  assert.ok(legal.every(l=>!leaves.some(x=>x.id===l.id)));
  for(const l of legal){const p=legalSource.find(c=>c.id===l.cluster.id)!.parts[l.index];assert.equal(l.part.text,p.text);assert.deepEqual(l.part.visual,p.visual);assert.deepEqual(l.part.axis,p.axis);assert.deepEqual(l.part.tree,p.tree);assert.deepEqual(l.part.tables,p.tables);assert.ok(l.part.sourceLabel?.includes('SP1007'));assert.ok(!/^(Ôn\s|Tổng ôn\s)/u.test(l.part.title));
@@ -219,11 +220,24 @@ test('SP1007 days 11.1–11.10 reuse exact source paragraphs, keep stable ordina
 });
 
 test('SP1007 expansion preserves old leaf progress and adds only unlearned source material',()=>{
- const legal=gardenCurricula.SP1007.leaves,old=legal.filter(l=>l.chapter<=4),legacy=(l:typeof legal[number])=>old.includes(l);
+ const legal=gardenCurricula.SP1007.leaves,old=legal.filter(l=>l.cluster.id<=12),legacy=(l:typeof legal[number])=>old.includes(l);
  const plan=makeEffortPlan(day,5,64,1,'quick'),s=effortStatus(legal,[],legacy,day,plan);
  const chart=forecastWorkload(legal,[],legacy,day,s);
  assert.equal(chart.reduce((n,r)=>n+r.newCount,0),100);
  assert.deepEqual(chart.map(r=>r.newCount),[20,20,20,20,20]);
  assert.ok(legal.some(l=>l.part.tree)&&legal.some(l=>l.part.tables?.length));
  assert.ok(planEffortSession(legal,l=>health([],l.id,day,legacy(l)),never,day,s,13).filter(t=>t.kind==='grow').every(t=>!old.some(l=>l.id===t.leafId)));
+});
+
+test('SP1007 official six chapters preserve stable leaf IDs and source days',()=>{
+ const c=gardenCurricula.SP1007,legal=c.leaves;
+ assert.equal(c.titles.length,6);assert.match(c.titles[1],/phòng, chống tham nhũng/);
+ const expected=legalSource.flatMap(cluster=>cluster.parts.flatMap((p,index)=>/^(Ôn\s|Tổng ôn\s)/u.test(p.title)?[]:['SP1007:'+cluster.id+':'+index])).sort();
+ assert.deepEqual(legal.map(l=>l.id).sort(),expected);
+ for(const [id,ch] of [[1,1],[6,1],[7,2],[12,2],[13,3],[21,3],[22,4],[27,4],[28,5],[29,6],[30,2]])assert.ok(legal.filter(l=>l.cluster.id===id).every(l=>l.chapter===ch));
+ assert.ok(legal.every((l,i)=>i===0||legal[i-1].chapter<=l.chapter));
+ const first=legal.find(l=>l.id==='SP1007:30:0')!;
+ const events:Event[]=[{user_id:'a',event_id:'before-reorg',leaf_id:first.id,kind:'grow',day,created_at:day+'T12:00:00Z'}];
+ assert.equal(health(events,first.id,day).grown,true);
+ assert.equal(first.cluster.day,120);
 });

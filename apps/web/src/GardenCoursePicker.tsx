@@ -13,6 +13,6 @@ export default function GardenCoursePicker({catalog,stores,open,exit}:{catalog:C
  return <button key={c.code} className="garden-course-row" data-course={c.code} disabled={!available} onClick={()=>open(c.code)}>
  <span className="garden-course-line"><strong>{c.title}</strong><span>{available?done+'/'+total+' lá':active?'Đang tải…':'Chưa có cây'}</span></span>
  {available?<span className="garden-course-track" role="progressbar" aria-label={'Tiến độ '+c.title} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><i style={{width:done/Math.max(1,total)*100+'%'}}/></span>:<span className="garden-course-track unavailable" aria-hidden="true"/>}
- {available&&<span className="garden-course-bottom"><span>{Math.round(done/Math.max(1,total)*100)}% đã học{c.code==='SP1007'?' · Ngày '+curriculum!.range:''}</span><span aria-hidden="true">→</span></span>}
+ {available&&<span className="garden-course-bottom"><span>{Math.round(done/Math.max(1,total)*100)}% đã học{c.code==='SP1007'?' · 6 chương · Ngày '+curriculum!.range:''}</span><span aria-hidden="true">→</span></span>}
  </button>})}</div></section>
 }

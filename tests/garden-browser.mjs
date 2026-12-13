@@ -183,7 +183,12 @@ try{
  assert.equal(await legalRow.getByRole('progressbar').getAttribute('aria-valuenow'),'0');
  await legalRow.click();await fast.getByRole('heading',{name:'Pháp luật đại cương',exact:true}).waitFor();
  assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),164);
- assert.equal(await fast.locator('.garden-chapters button').count(),10);
+ assert.equal(await fast.locator('.garden-chapters button').count(),6);
+ assert.equal(await fast.locator('.garden-svg [data-node="cl:30"]').getAttribute('data-parent'),'ch:2');
+ assert.equal(await fast.locator('.garden-svg [data-node="cl:28"]').getAttribute('data-parent'),'ch:5');
+ assert.equal(await fast.locator('.garden-svg [data-node="cl:29"]').getAttribute('data-parent'),'ch:6');
+ assert.equal(await fast.locator('.garden-svg [data-node="cl:13"]').getAttribute('data-parent'),'ch:3');
+ assert.equal(await fast.locator('.garden-svg [data-node="cl:22"]').getAttribute('data-parent'),'ch:4');
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/164/);
  await fast.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();await fast.locator('.garden-target').waitFor();
  assert.match(await fast.locator('.garden-target').textContent(),/tổ chức quyền lực chính trị đặc biệt/);
