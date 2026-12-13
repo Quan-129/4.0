@@ -4,7 +4,7 @@ import {GardenEffortSettings,GardenModeCard,GardenHomeProgress} from './GardenSt
 import {GardenForecastDialog} from './GardenForecast';
 import {makeEffortPlan,type ReviewMode} from './garden-effort-domain';
 import {mapQuestions,mapTopics} from './sp1007-map-questions';
-import {mapById,mapDayPlan,mapTasks,mapOptionOrder,mapForecast} from './garden-map-quiz-domain';
+import {mapById,mapDayPlan,mapTasks,mapOptionOrder,mapForecast,mapDailyTasks} from './garden-map-quiz-domain';
 export default function GardenMapQuiz({store,selected,onFocus,today,open,setOpen}:{store:GardenStore,selected:number,onFocus:(n:number)=>void,today:string,open:boolean,setOpen:(v:boolean)=>void}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[finished,setFinished]=useState(false),[picked,setPicked]=useState<number|null>(null);
  const plan=store.effortPlan??makeEffortPlan(today,5,180,0,'quick'),mode=plan.reviewMode??'quick',d=useMemo(()=>mapDayPlan(store.events,today,plan,mode),[store.events,today,plan.deadline,mode]),s=store.session,t=s?.tasks[s.cursor],q=t?mapById.get(t.leafId):undefined,feedback=s?.feedback;
@@ -20,8 +20,8 @@ export default function GardenMapQuiz({store,selected,onFocus,today,open,setOpen
   }
   if(!store.effortPlan)await store.setEffortPlan(plan);
   const seen=mapQuestions.filter(q=>d.p.h.get(q.id)!.seen).sort((a,b)=>{const x=d.p.h.get(a.id)!,y=d.p.h.get(b.id)!;return Number(y.weak)-Number(x.weak)||x.due.localeCompare(y.due)||x.level-y.level});
-  const tasks=kind==='daily'?[...mapTasks(d.reviewPending),...mapTasks(d.newPending,'new')]:kind==='map'?mapTasks(mapQuestions.filter(q=>q.map===scope)):mapTasks(seen);
-  if(!tasks.length){setError(kind==='daily'?'Đã xong mục tiêu hôm nay. Có thể luyện riêng hoặc ôn không giới hạn.':kind==='map'?'Hãy chọn một cây trong dropdown.':'Chưa có câu đã học để ôn.');return}
+  const tasks=kind==='daily'?mapDailyTasks(d,plan.pace):kind==='map'?mapTasks(mapQuestions.filter(q=>q.map===scope)):mapTasks(seen);
+  if(!tasks.length){setError(kind==='daily'?'Không còn câu phù hợp để học lúc này.':kind==='map'?'Hãy chọn một cây trong dropdown.':'Chưa có câu đã học để ôn.');return}
   const session:Session={tasks,cursor:0,day:today,started:Date.now(),mode:kind,mapScope:scope||undefined,effortRevision:plan.updatedAt};
   await store.setSession(session);setOpen(true)
  });
@@ -39,7 +39,7 @@ export default function GardenMapQuiz({store,selected,onFocus,today,open,setOpen
  <details className="garden-scope-note"><summary>Phạm vi 36 cây · 6 chương</summary><small>180 câu trọng tâm, bốn lựa chọn và giải thích. Tiến độ độc lập với 164 lá Tab 1.</small></details>
  <GardenHomeProgress count={d.p.seen} total={180} due={d.p.due} unit="câu"/>
  <GardenEffortSettings days={d.days} draft={effort} dayLabel={effort!==null?effort+' ngày dự kiến':d.days+' ngày còn lại'} mode={mode} busy={busy} unit="câu" newDone={preview.newDone} newTarget={preview.target} reviewDone={preview.reviewDone} reviewTarget={preview.review.length} deferred={preview.deferred} deadline={'Hạn hoàn thành: '+previewPlan.deadline.split('-').reverse().join('/')} description={mode==='quick'?'Ưu tiên học mới · ôn tối đa 20% chỉ tiêu mới, ưu tiên câu yếu.':mode==='recommended'?'Ôn toàn bộ câu đến hạn và câu yếu.':'Ôn đến hạn và thêm câu sắp đến hạn.'} onDraft={setEffort} onMode={m=>run(()=>store.setEffortPlan({...plan,reviewMode:m,updatedAt:Math.max(Date.now(),plan.updatedAt+1)}))} onApply={()=>{if(effort!==null){void applyPlan(effort,mode);setEffort(null)}}}/>
- <div className="garden-mode-options"><GardenModeCard kind="daily" title="Chăm sóc cây" subtitle="Ôn cũ → Học mới" left="Mục tiêu ngày · ×1" percent={d.percent} disabled={busy} onClick={()=>start('daily')}/><GardenModeCard kind="review" title="Ôn không giới hạn" subtitle="Chỉ ôn kiến thức đã học" left="Trắc nghiệm → Giải thích" right="Yếu → Vững" disabled={busy||!d.p.seen} onClick={()=>start('review')}/><GardenModeCard kind="map" title="Luyện cây đang chọn" subtitle={counts?counts.title:'Chọn một trong 36 cây ở bên trái'} left="Trắc nghiệm riêng cây" right={counts?mapQuestions.filter(q=>q.map===selected).length+' câu':''} disabled={busy||!selected} onClick={()=>start('map')}/></div>
+ <div className="garden-mode-options"><GardenModeCard kind="daily" title="Chăm sóc cây" subtitle={d.complete?(d.remaining?'Đạt mục tiêu · Học mới vượt tiến độ':'Đạt mục tiêu · Tiếp tục ôn'):'Ôn cũ → Học mới'} left={'Mục tiêu ngày · ×'+d.cycle} percent={d.percent} cycle={d.cycle} fill={d.fill} disabled={busy} onClick={()=>start('daily')}/><GardenModeCard kind="review" title="Ôn không giới hạn" subtitle="Chỉ ôn kiến thức đã học" left="Trắc nghiệm → Giải thích" right="Yếu → Vững" disabled={busy||!d.p.seen} onClick={()=>start('review')}/><GardenModeCard kind="map" title="Luyện cây đang chọn" subtitle={counts?counts.title:'Chọn một trong 36 cây ở bên trái'} left="Trắc nghiệm riêng cây" right={counts?mapQuestions.filter(q=>q.map===selected).length+' câu':''} disabled={busy||!selected} onClick={()=>start('map')}/></div>
  <GardenForecastDialog data={forecast} today={today} daysLeft={preview.days} unit="câu" note="Học mới chia đều theo ngày; ôn theo chế độ đã chọn. Câu chưa ôn vẫn được giữ lại."/>
  </div>
 }

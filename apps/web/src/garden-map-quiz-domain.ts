@@ -23,10 +23,31 @@ export function mapDayPlan(events:Event[],day:string,plan:EffortPlan,mode:Review
  const review=[...due.slice(0,cap),...(mode==='intensive'?early.slice(0,Math.max(1,Math.ceil(target/2))):[])];
  const reviewPending=review.filter(q=>!p.h.get(q.id)!.today||!p.h.get(q.id)!.correct);
  const newPending=fresh.slice(0,Math.max(0,target-newDone));
- const reviewDone=review.length-reviewPending.length;
- return {p,days,target,newDone,review,reviewPending,newPending,reviewDone,deferred:due.length-cap,percent:target+review.length?Math.min(100,Math.floor(100*(Math.min(target,newDone)+reviewDone)/(target+review.length))):100};
+ const reviewDone=review.length-reviewPending.length,goal=target+review.length;
+ const base=Math.min(target,newDone)+reviewDone,complete=base===goal;
+ // Match Tab 1: the daily quota is a milestone, not a hard stop. Count each
+ // distinct extra question only once; retries do not inflate progress.
+ const extraCorrect=mapQuestions.filter(q=>morning.h.get(q.id)!.seen&&!review.includes(q)&&p.h.get(q.id)!.today&&p.h.get(q.id)!.correct).length;
+ const extras=complete?Math.max(0,newDone-target)+extraCorrect:0;
+ const percent=goal?Math.floor((base+extras)*100/goal):100;
+ const cycle=Math.max(1,Math.ceil(percent/100)),fill=percent===0?0:percent%100||100;
+ return {p,days,target,newDone,review,reviewPending,newPending,reviewDone,deferred:due.length-cap,complete,percent,cycle,fill,remaining:fresh.length};
 }
 export function mapTasks(qs:MapQuestion[],phase:'new'|'review'='review'):Task[]{return qs.map(q=>({id:'map:'+q.id,kind:'game',leafId:q.id,phase}))}
+/** Finish unmet daily tasks first; after 100%, start another batch of new
+ * questions at the configured pace. After all new questions, keep reviewing. */
+export function mapDailyTasks(d:ReturnType<typeof mapDayPlan>,pace:number):Task[]{
+ const regular=[...mapTasks(d.reviewPending),...mapTasks(d.newPending,'new')];
+ if(regular.length||!d.complete)return regular;
+ const limit=Math.max(1,Math.floor(pace)||1);
+ const fresh=mapQuestions.filter(q=>!d.p.h.get(q.id)!.seen).slice(0,limit);
+ if(fresh.length)return mapTasks(fresh,'new');
+ const seen=mapQuestions.filter(q=>d.p.h.get(q.id)!.seen).sort((a,b)=>{
+  const x=d.p.h.get(a.id)!,y=d.p.h.get(b.id)!;
+  return Number(y.weak)-Number(x.weak)||Number(x.today)-Number(y.today)||x.due.localeCompare(y.due)||x.level-y.level||a.id.localeCompare(b.id)
+ });
+ return mapTasks(seen.slice(0,limit));
+}
 export function mapOptionOrder(q:MapQuestion,seed:number){let a=[0,1,2,3],x=(seed+Number(q.id.split(':')[1]))>>>0;for(let i=3;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /** Forecast on a copy, assuming completion of each future day's assigned questions. */
