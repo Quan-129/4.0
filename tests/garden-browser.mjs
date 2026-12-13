@@ -196,7 +196,7 @@ try{
 
  await mapFrame.locator('body[data-map-scope="all"][data-total-nodes="556"][data-total-edges="520"][data-map-trees="36"]').waitFor();
  assert.equal(await mapFrame.locator('.node').count(),556);
- assert.equal(await mapFrame.locator('#mapList option').count(),37);
+ assert.equal(await fast.locator('.garden-map-picker select option').count(),37);
  assert.equal(await mapFrame.locator('select').count(),1);
  const forestTopology=await mapFrame.locator('#world').evaluate(w=>{
   const ns=[...w.querySelectorAll('.node')],es=[...w.querySelectorAll('[data-tree-edge]')],ids=new Set(ns.map(n=>n.dataset.id)),parents=new Map(es.map(e=>[e.dataset.treeEdge,e.dataset.parent]));
@@ -209,10 +209,17 @@ try{
   return {overlap,ratio:Number(document.body.dataset.layoutRatio)}
  });
  assert.equal(lawGeometry.overlap,0);assert.ok(lawGeometry.ratio>=.65&&lawGeometry.ratio<=2.1,JSON.stringify(lawGeometry));
- for(const n of [1,24,36]){await mapFrame.locator('#mapList').selectOption(String(n));await mapFrame.locator('body[data-focus-id="map:'+n+'"]').waitFor();assert.equal(await mapFrame.locator('.node').count(),556)}
- await mapFrame.locator('#mapList').selectOption('24');
+ for(const n of [1,24,36]){await fast.locator('.garden-map-picker select').selectOption(String(n));await mapFrame.locator('body[data-focus-id="map:'+n+'"]').waitFor();assert.equal(await mapFrame.locator('.node').count(),556)}
+ await fast.locator('.garden-map-picker select').selectOption('24');
  await fast.locator('.map-quiz-home').waitFor();
- assert.match(await fast.locator('.map-quiz-daily').textContent(),/0\/36 câu/);
+ assert.equal(await fast.locator('.law-map-shell .garden-tree-controls').count(),1);
+ assert.equal(await fast.locator('.map-quiz-home .garden-mode-card').count(),3);
+ assert.equal(await fast.locator('.map-quiz-home .garden-effort-settings').count(),1);
+ await fast.getByRole('button',{name:'Mở lịch học sắp tới',exact:true}).click();
+ await fast.locator('.garden-forecast-dialog[open]').waitFor();
+ assert.match(await fast.locator('.garden-forecast-dialog[open]').textContent(),/Đơn vị: câu/);
+ await fast.getByRole('button',{name:'Đóng biểu đồ',exact:true}).click();
+ assert.match(await fast.locator('.map-quiz-home .garden-effort-targets').textContent(),/0\/36 câu/);
  await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().waitFor();
  assert.equal(await fast.locator('.garden-map-quiz .map-quiz-answers button').count(),4);
@@ -222,19 +229,34 @@ try{
  assert.match(await fast.locator('.garden-stats').textContent(),/1\/180/);
  await fast.getByRole('button',{name:'Đã hiểu – tiếp tục',exact:true}).click();
  await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
+ await fast.getByRole('button',{name:'Tab 1',exact:true}).click();
+ await fast.getByRole('button',{name:'Tab 2',exact:true}).click();
+ await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
  await fast.getByRole('button',{name:'Về chế độ học Tab 2'}).click();
  await fast.locator('.map-quiz-home').waitFor();
  await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
  await fast.locator('[data-map-quiz-cursor="1"]').waitFor();
  await fast.getByRole('button',{name:'Về chế độ học Tab 2'}).click();
  await fast.locator('.map-quiz-home').waitFor();
- const mapNode=mapFrame.locator('.node[data-id="map:24"]');const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
+ // On narrow screens the quiz controls scroll the outer page below the canvas.
+ // Return to the visible canvas and refit before performing a real pointer drag.
+ await fast.locator('.law-map-frame').scrollIntoViewIfNeeded();
+ await fast.locator('.garden-map-picker select').selectOption('24');
+ await mapFrame.locator('body[data-focus-id="map:24"]').waitFor();
+ await fast.locator('.law-map-frame').scrollIntoViewIfNeeded();
+ const mapNode=mapFrame.locator('.node[data-id="map:24"]');
+ await mapNode.scrollIntoViewIfNeeded();
+ await mapNode.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const b=await mapNode.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
+ const hit=await mapNode.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.node')===el});
+ assert.ok(hit,'drag starts on the visible map root');
+ assert.ok(await fast.evaluate(({x,y})=>document.elementFromPoint(x,y)?.classList.contains('law-map-frame'),{x:b.x+b.width/2,y:b.y+b.height/2}),'canvas is visible in outer viewport');
  const cameraBefore=await mapFrame.locator('#svg').getAttribute('viewBox');
  await fast.mouse.move(b.x+b.width/2,b.y+b.height/2);await fast.mouse.down();await fast.mouse.move(b.x+b.width/2+30,b.y+b.height/2+20,{steps:7});await fast.mouse.up();
  assert.notEqual(await mapFrame.locator('#svg').getAttribute('viewBox'),cameraBefore,'pan over node');
- await mapFrame.getByRole('button',{name:'Toàn cây',exact:true}).click();
+ await fast.getByRole('button',{name:'Toàn cây',exact:true}).click();
  await mapFrame.locator('body[data-focus-id="root"]').waitFor();
- await mapFrame.getByRole('button',{name:'Tab 1',exact:true}).click();
+ await fast.getByRole('button',{name:'Tab 1',exact:true}).click();
  assert.equal(await fast.locator('.garden-svg [data-depth="4"]').count(),164);
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/164/);
 
@@ -248,7 +270,7 @@ try{
  await fast.getByRole('button',{name:/Xem kiến thức liên quan/}).click();
  await fast.frameLocator('.law-map-frame').locator('body[data-map-number="1"][data-total-nodes="556"]').waitFor();
  assert.equal(await fast.locator('.garden-step').getAttribute('data-session-completed'),mapCursor);
- await mapFrame.getByRole('button',{name:'Tab 1',exact:true}).click();
+ await fast.getByRole('button',{name:'Tab 1',exact:true}).click();
  assert.equal(await fast.locator('.garden-node.studying-leaf').getAttribute('data-node'),legalFirst);
 
  const before=Number(await fast.locator('.garden-step').getAttribute('data-session-completed'));

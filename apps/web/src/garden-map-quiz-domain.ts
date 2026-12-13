@@ -28,3 +28,15 @@ export function mapDayPlan(events:Event[],day:string,plan:EffortPlan,mode:Review
 }
 export function mapTasks(qs:MapQuestion[],phase:'new'|'review'='review'):Task[]{return qs.map(q=>({id:'map:'+q.id,kind:'game',leafId:q.id,phase}))}
 export function mapOptionOrder(q:MapQuestion,seed:number){let a=[0,1,2,3],x=(seed+Number(q.id.split(':')[1]))>>>0;for(let i=3;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/** Forecast on a copy, assuming completion of each future day's assigned questions. */
+export function mapForecast(events:Event[],day:string,plan:EffortPlan,mode:ReviewMode){
+ const rows=events.slice(),out:{day:string,newCount:number,reviewCount:number,reviewDeferred:number,work:number}[]=[];
+ const horizon=Math.min(15,Math.max(1,dayDiff(day,plan.deadline)+1));
+ for(let i=0;i<horizon;i++){
+  const date=plusDays(day,i),v=mapDayPlan(rows,date,plan,mode),newCount=v.newPending.length,reviewCount=v.reviewPending.length;
+  out.push({day:date,newCount,reviewCount,reviewDeferred:v.deferred,work:newCount+reviewCount});
+  for(const q of [...v.newPending,...v.reviewPending])rows.push({user_id:'forecast',event_id:'forecast:'+date+':'+q.id,leaf_id:q.id,kind:'correct',day:date,created_at:date+'T23:59:59Z'});
+ }
+ return out
+}
