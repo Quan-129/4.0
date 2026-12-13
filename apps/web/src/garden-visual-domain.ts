@@ -422,6 +422,105 @@ export const visualAnchors:Record<string,(string|null)[]>={
   "37:2": [
     "nguyên tắc xây dựng Đảng",
     "tổ chức thực hiện đường lối"
+  ],
+
+  "40:0": [
+    "giữ vai trò lãnh đạo",
+    "định hướng xã hội chủ nghĩa",
+    "nguyên tắc tập trung dân chủ"
+  ],
+  "40:1": [
+    "nhiều thế hệ người Việt Nam",
+    "quyền lợi của nhân dân, dân tộc làm nền tảng",
+    "bảo vệ độc lập, tự do và xây dựng đất nước"
+  ],
+  "40:2": [
+    "vận mệnh quốc gia, dân tộc",
+    "các đại diện do họ lựa chọn, bầu ra"
+  ],
+  "41:0": [
+    "ủy quyền của nhân dân",
+    "bãi miễn đại biểu",
+    "công cụ quyền lực của nhân dân"
+  ],
+  "41:1": [
+    "vị thế của nhân dân đối với quyền lực nhà nước",
+    "quyền và nghĩa vụ của người dân",
+    "năng lực thực hiện quyền dân chủ"
+  ],
+  "41:2": [
+    "lợi ích và nguyện vọng của nhân dân",
+    "cần kiệm liêm chính",
+    "việc có hại cho dân thì tránh"
+  ],
+  "41:3": [
+    "vui sau thiên hạ",
+    "trọng dụng hiền tài"
+  ],
+  "42:0": [
+    "bị án tù chính trị",
+    "cải cách nền pháp lý",
+    "tự do báo chí và ngôn luận",
+    "tự do lập hội và hội họp"
+  ],
+  "42:1": [
+    "cư trú ở nước ngoài và xuất dương",
+    "trường kỹ thuật và chuyên nghiệp",
+    "thay chế độ ra sắc lệnh bằng chế độ ra đạo luật",
+    "Nghị viện Pháp"
+  ],
+  "42:2": [
+    "phổ thông đầu phiếu",
+    "bỏ phiếu kín thành công",
+    "Chủ tịch Chính phủ liên hiệp đầu tiên"
+  ],
+  "43:0": [
+    "Hiến pháp và pháp luật",
+    "đưa pháp luật vào cuộc sống",
+    "giám sát việc thực thi",
+    "tôn trọng và tuân thủ pháp luật"
+  ],
+  "43:1": [
+    "đầy đủ các quyền con người",
+    "chăm lo lợi ích của mọi người",
+    "hình ảnh tù binh Pháp"
+  ],
+  "44:0": [
+    "giữ vững bản chất Nhà nước",
+    "hoạt động có hiệu quả",
+    "thoái hóa, biến chất"
+  ],
+  "44:1": [
+    "kiểm tra, giám sát của cấp ủy",
+    "phân công, phân nhiệm giữa các cơ quan nhà nước",
+    "dựa vào nhân dân để kiểm soát",
+    "từ trên xuống và từ dưới lên"
+  ],
+  "44:2": [
+    "vơ vét tiền của, lợi lộc",
+    "giặc nội xâm",
+    "gây mất đoàn kết",
+    "Chủ nghĩa cá nhân là căn bệnh mẹ"
+  ],
+  "45:0": [
+    "quyền làm chủ của nhân dân",
+    "kiểm tra thường xuyên",
+    "giáo dục, cảm hóa làm chủ yếu"
+  ],
+  "45:1": [
+    "trách nhiệm nêu gương càng lớn",
+    "sức mạnh của chủ nghĩa yêu nước"
+  ],
+  "45:2": [
+    "quyền con người, quyền công dân",
+    "phân công, phối hợp và kiểm soát quyền lực",
+    "xây dựng đội ngũ cán bộ, công chức",
+    "hách dịch, cửa quyền"
+  ],
+  "45:3": [
+    "đổi mới phương thức lãnh đạo",
+    "vai trò, trách nhiệm của Đảng",
+    "yếu tố quyết định thành công xây dựng Nhà nước"
   ]
 
 };
