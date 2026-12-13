@@ -15,7 +15,7 @@ try{
  assert.equal(await page.locator('.garden-panel .garden-mode-card').count(),2);
  assert.equal(await page.locator('.garden-resume-card').count(),0);
  assert.equal(await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).isDisabled(),true);
- assert.deepEqual(await page.locator('.garden-home-metrics b').allTextContents(),['0/175','0','175']);assert.equal(await page.locator('[data-effort]').textContent(),'0%');
+ assert.deepEqual(await page.locator('.garden-home-metrics b').allTextContents(),['0/175','0','175']);assert.equal(await page.locator('[data-effort]').textContent(),'0%');await page.getByRole('slider',{name:'Số ngày hoàn thành'}).fill('10');await page.getByRole('button',{name:'Áp dụng 6 ngày'}).click();await page.getByRole('button',{name:'Áp dụng 6 ngày'}).waitFor({state:'detached'});assert.match(await page.locator('[data-new-target]').textContent(),/0\/30 lá/);
  await page.getByRole('button',{name:'Đã đánh sao',exact:true}).click();await page.locator('.garden-star-list').waitFor();await page.getByRole('button',{name:'Về chế độ học'}).click();
  assert.equal(await page.locator('.garden-branch-list').count(),0);
  assert.equal(await page.locator('.garden-svg [data-node]').count(),240);assert.equal(await page.locator('.garden-svg [data-depth="4"]').count(),175);
@@ -103,7 +103,7 @@ try{
  for(const src of await page.locator('.garden-game [data-source]').all()){const n=await src.getAttribute('data-source');await src.click();await page.locator('.garden-game [data-destination="'+n+'"]').click()}
  const linkedBefore=await page.locator('.garden-game-card.linked').count();assert.ok(linkedBefore>0);
  await page.getByRole('button',{name:'Thoát về chọn chế độ',exact:true}).click();await page.locator('.garden-panel-content[hidden]').waitFor({state:'attached'});assert.equal(await page.locator('.garden-panel').isVisible(),true);assert.equal(await page.locator('.garden-home').isVisible(),true);assert.equal(await page.locator('.garden-panel .garden-mode-card').count(),2);
- assert.equal(await page.locator('[data-effort]').textContent(),'5%');
+ assert.equal(await page.locator('[data-effort]').textContent(),'0%');
  assert.equal(page.url(),routeBeforePause);assert.equal(await page.locator('.garden-game-submit').isDisabled(),true);assert.equal(await page.locator('.garden-game-card.linked').count(),linkedBefore);
  await page.getByRole('button',{name:'Ôn không giới hạn',exact:true}).click();await page.locator('.garden-game').waitFor();assert.equal(await page.locator('.garden-target').count(),0);assert.match(await page.locator('.garden-step').textContent(),/Ôn vô hạn/);await page.getByRole('button',{name:'Thoát về chọn chế độ'}).click();await page.getByRole('button',{name:'Chăm sóc cây',exact:true}).click();assert.equal(await page.locator('.garden-game-card.linked').count(),linkedBefore);
  await page.getByRole('button',{name:'Kiểm tra'}).click();await page.locator('.garden-feedback').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);

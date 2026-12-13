@@ -3,9 +3,10 @@ import {fitCamera,gestureCamera,measurePointers,zoomCamera,type Camera,type Poin
 import type {MindNode} from './mindmap-domain';
 import type {ShadowStore} from './SP1037Shadowing';
 import type {GardenStore,Mode,Session} from './garden-store';
-import {leaves,health,dayKey,planSession,planReviewRound,gameFor,shuffle,dailyEffort,recentlyConsolidated,reconcileQueue,adaptRecall,upgradeQueue,type Leaf,type Health,type Task,type Kind,type Game} from './garden-domain';
+import {leaves,health,dayKey,planReviewRound,gameFor,shuffle,reconcileQueue,adaptRecall,upgradeQueue,type Leaf,type Health,type Task,type Kind,type Game} from './garden-domain';
 import {formationStages,matches,norm,segmentStarValue,type Part} from './sp1037-shadowing-domain';
 import {visualThresholds} from './garden-visual-domain';
+import {makeEffortPlan,effortStatus,planEffortSession,adaptNewRecall} from './garden-effort-domain';
 import './garden.css';
 
 const colors={key:'#b69af9',trap:'#f6c453',note:'#74bdf8',application:'#5ee0cd'};
@@ -152,19 +153,26 @@ function GameView({game,seed,onResult,disabled,draftSlot,draftId}:{game:Game,see
 }
 export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:ShadowStore,exit:()=>void}){
  const [selected,setSelected]=useState('root'),[focus,setFocus]=useState('root'),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[finished,setFinished]=useState(false),[tab,setTab]=useState<'home'|'stars'>('home'),[starOpen,setStarOpen]=useState<string|null>(null),[today,setToday]=useState(dayKey);
- const [panelOpen,setPanelOpen]=useState(false);
+ const [panelOpen,setPanelOpen]=useState(false),[effortDraft,setEffortDraft]=useState<number|null>(null);
  useEffect(()=>{const refresh=()=>setToday(dayKey());const timer=window.setInterval(refresh,15000);window.addEventListener('focus',refresh);return()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}},[]);
  const [split,setSplit]=useState(50),[dragging,setDragging]=useState(false);const splitHost=useRef<HTMLDivElement>(null);
  const clampSplit=(value:number)=>Math.max(25,Math.min(75,Math.round(value)));
  const moveSplit=(e:ReactPointerEvent<HTMLDivElement>)=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))return;const r=splitHost.current?.getBoundingClientRect();if(r&&r.width>16)setSplit(clampSplit((e.clientX-r.left-8)/(r.width-16)*100))};
  const stopSplit=(e:ReactPointerEvent<HTMLDivElement>)=>{if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);setDragging(false)};
- const get=(l:Leaf)=>{const s=shadow.state(l.cluster.id);return health(store.events,l.id,today,s.selfReported||s.done.has(l.index))};
+ const legacyKnown=new Set(leaves.filter(l=>{const s=shadow.state(l.cluster.id);return s.selfReported||s.done.has(l.index)}).map(l=>l.id));
+ const legacy=(l:Leaf)=>legacyKnown.has(l.id);
+ const healthMap=new Map(leaves.map(l=>[l.id,health(store.events,l.id,today,legacy(l))]));
+ const get=(l:Leaf)=>healthMap.get(l.id)!;
  const session=store.session,paused=!!session?.paused,feedback=session?.feedback??null,task=session?.tasks[session.cursor],leaf=task?byId.get(task.leafId):byId.get(selected);
  const active=panelOpen&&task?task.leafId:selected;
  const studyChapter=panelOpen&&task&&leaf?'ch:'+leaf.chapter:null;
  const game=useMemo(()=>task?.kind==='game'&&leaf?gameFor(leaf,task.variant??0):null,[task?.id,task?.variant,leaf?.id]);
  useEffect(()=>{if(studyChapter)setFocus(studyChapter)},[studyChapter]);
  const count=leaves.filter(l=>get(l).grown).length,need=leaves.filter(l=>{const h=get(l);return h.grown&&(h.due===null||h.due<=today)}).length;
+ const plan=store.effortPlan??makeEffortPlan(today,5,leaves.length-count,0);
+ const effort=effortStatus(leaves,store.events,legacy,today,plan);
+ const preview=effortDraft===null?effort:effortStatus(leaves,store.events,legacy,today,makeEffortPlan(today,effortDraft,leaves.length-count,0));
+ const star=(l:Leaf)=>shadow.partStars(l.cluster).has(l.index);
  const run=async(fn:()=>Promise<unknown>)=>{if(busy)return;setBusy(true);setErr('');try{await fn()}catch(e){setErr(String((e as {message?:string})?.message??e))}finally{setBusy(false)}};
  const closePanel=()=>run(async()=>{if(session)await store.setSession({...session,paused:true,pausedAt:Date.now()});setTab('home');setPanelOpen(false);setSelected('root');setFocus('root')});
  const nextSession=()=>session?{...session,cursor:session.cursor+1,feedback:undefined}:null;
@@ -174,21 +182,27 @@ export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:Sha
   setFinished(false);setTab('home');const now=Date.now();const saved=store.sessions[mode];
   if(session&&(session.mode??'daily')!==mode&&!session.paused)await store.setSession({...session,paused:true,pausedAt:now});
   let next:Session|undefined;
-  if(saved){const tasks=reconcileQueue(saved.schedulerVersion===2?saved.tasks:upgradeQueue(saved.tasks,saved.cursor),saved.cursor,store.events,saved.pausedAt??now,id=>{const l=byId.get(id);return !!l&&get(l).grown},saved.feedback);
-   if(saved.cursor<tasks.length)next={...saved,tasks,paused:false,pausedAt:undefined,schedulerVersion:2};
+  const chosen=store.effortPlan??makeEffortPlan(today,5,leaves.length-count);
+  if(mode==='daily'&&!store.effortPlan)await store.setEffortPlan(chosen);
+  const daily=()=>planEffortSession(leaves,get,star,today,effortStatus(leaves,store.events,legacy,today,chosen),chosen.pace);
+  if(saved){let tasks=reconcileQueue((saved.schedulerVersion??0)>=2?saved.tasks:upgradeQueue(saved.tasks,saved.cursor),saved.cursor,store.events,saved.pausedAt??now,id=>{const l=byId.get(id);return !!l&&get(l).grown},saved.feedback);
+   if(mode==='daily'&&(saved.schedulerVersion!==3||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
+    const current=tasks[saved.cursor];if(current)tasks=[...tasks.slice(0,saved.cursor),...tasks.slice(saved.cursor).filter(t=>t.leafId===current.leafId),...daily().filter(t=>t.leafId!==current.leafId)];
+   }
+   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?3:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
    else if(mode==='review'){const round=(saved.round??0)+1;next={...saved,tasks:reviewRound(round),cursor:0,round,feedback:undefined,paused:false,pausedAt:undefined,schedulerVersion:2};}}
-  if(!next){const tasks=mode==='daily'?planSession(leaves,get,l=>shadow.partStars(l.cluster).has(l.index),today,Math.random,l=>recentlyConsolidated(store.events,l.id,now)):reviewRound(0);
-   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:2,...(mode==='review'?{round:0}:{})};}
+  if(!next){const tasks=mode==='daily'?daily():reviewRound(0);
+   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?3:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
   if(!next.tasks.length){setErr('Chưa có kiến thức phù hợp để học.');return}
   await store.setSession(next);setPanelOpen(true)
  });
  const advance=(kind:Kind)=>run(async()=>{if(!leaf||paused||!panelOpen)return;await store.record(leaf.id,kind,next())});
- const result=(ok:boolean)=>run(async()=>{if(!leaf||!session||paused||!panelOpen)return;const h=get(leaf),tasks=adaptRecall(session.tasks,session.cursor,leaf,ok,h.weak||h.level<1);await store.record(leaf.id,ok?'correct':'wrong',{...session,tasks,feedback:ok})});
+ const result=(ok:boolean)=>run(async()=>{if(!leaf||!session||paused||!panelOpen)return;const h=get(leaf),tasks=adaptNewRecall(adaptRecall(session.tasks,session.cursor,leaf,ok,h.weak||h.level<1),session.cursor,leaf,ok);await store.record(leaf.id,ok?'correct':'wrong',{...session,tasks,feedback:ok})});
  const skip=()=>run(async()=>{if(paused||!panelOpen)return;if(session&&(task?.kind==='grow'||task?.kind==='water'&&task.phase!=='review')){const tasks=session.tasks.filter((t,i)=>i<=session.cursor||!(t.leafId===task.leafId&&t.kind==='game'||t.kind==='summary'&&byId.get(t.leafId)?.cluster.id===leaf?.cluster.id));const n={...session,tasks,cursor:session.cursor+1,feedback:undefined};await store.setSession(next(n));return;}await store.setSession(next())});
  const pick=(id:string)=>{setSelected(id);setFocus(id)};
  const branch=leaf?leaves.filter(l=>l.cluster.id===leaf.cluster.id):[];
  const starred=leaves.filter(l=>shadow.partStars(l.cluster).has(l.index));
- const effort=dailyEffort(store.events,today),green=(k:number)=>'hsl(139, '+Math.min(62,30+k*6)+'%, '+Math.min(43,20+18*(1-Math.exp(-k/4)))+'%)';
+ const green=(k:number)=>'hsl(139, '+Math.min(62,30+k*6)+'%, '+Math.min(43,20+18*(1-Math.exp(-k/4)))+'%)';
  const draftSlot='garden-draft-v1:'+store.account+':'+(session?.mode??'daily'),draftId=(session?.started??0)+':'+(task?.id??'')+':'+(session?.cursor??0);
  if(!store.ready||!shadow.ready)return <section className="garden-shell" role="status">Đang mở dữ liệu vườn… <button onClick={exit}>Về website chính</button></section>;
  return <section className="garden-shell"><header className="garden-heading"><div><small>KNOWLEDGE GARDEN · SP1037 · 11.1–11.10</small><h1>Tư tưởng Hồ Chí Minh</h1></div><div className="garden-stats"><span>🌱 <b>{count}/{leaves.length}</b> lá</span><span>💧 <b>{need}</b> cần ôn</span><small role="status">{store.status}</small></div><details className="garden-help"><summary>Chú thích</summary><div className="garden-legend">{Object.entries(kindName).map(([k,v])=><span key={k}><i style={{borderColor:colors[k as Leaf['kind']]}}/>{v}</span>)}<span>Ruột: xám chưa học · xanh non mới học · xanh đậm đã củng cố · vàng cần tưới · nâu quá hạn</span></div></details></header><div ref={splitHost} className={"garden-grid garden-clean-split"+(panelOpen&&task?" garden-studying":"")+(dragging?" is-resizing":"")} style={{'--garden-left':split+'fr','--garden-right':(100-split)+'fr'} as CSSProperties}><Tree get={get} focus={focus} active={active} studyLeaf={panelOpen&&task?task.leafId:null} onPick={pick}/><div className="garden-splitter" role="separator" tabIndex={0} aria-label="Điều chỉnh chiều rộng cây và nội dung học" aria-orientation="vertical" aria-valuemin={25} aria-valuemax={75} aria-valuenow={split} aria-valuetext={split+'% cây, '+(100-split)+'% học'} title="Kéo để chia vùng · Nhấp đúp để về 50/50" onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setDragging(true)}} onPointerMove={moveSplit} onPointerUp={stopSplit} onPointerCancel={stopSplit} onLostPointerCapture={()=>setDragging(false)} onDoubleClick={()=>setSplit(50)} onKeyDown={e=>{const value=e.key==='ArrowLeft'?split-5:e.key==='ArrowRight'?split+5:e.key==='Home'?25:e.key==='End'?75:e.key==='Enter'?50:null;if(value!==null){e.preventDefault();setSplit(clampSplit(value))}}}><span aria-hidden="true"/></div><div className="garden-panel" aria-label="Khung nội dung học">
@@ -196,6 +210,7 @@ export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:Sha
  <div className="garden-home-head"><strong>Không gian học</strong><button className="garden-stars-toggle" aria-label={tab==='stars'?'Về chế độ học':'Đã đánh sao'} onClick={()=>{setTab(tab==='stars'?'home':'stars');setStarOpen(null)}}>{tab==='stars'?'← Chế độ học':'☆ Đã đánh sao · '+starred.length}</button></div>
  {err&&<p role="alert">{err}</p>}{finished&&<small role="status">Đã hoàn thành phiên · Có thể học tiếp</small>}
  {tab==='home'?<><div className="garden-home-metrics" aria-label="Tình trạng cây"><span><b>{count}/{leaves.length}</b> đã học</span><span><b>{need}</b> cần ôn</span><span><b>{leaves.length-count}</b> chưa học</span></div><div className="garden-home-track" role="progressbar" aria-label="Kiến thức đã học" aria-valuemin={0} aria-valuemax={leaves.length} aria-valuenow={count}><i style={{width:count/leaves.length*100+'%'}}/></div>
+ <section className="garden-effort-settings" aria-label="Mức nỗ lực"><div className="garden-effort-heading"><strong>Mức nỗ lực</strong><b>{effortDraft!==null?effortDraft+' ngày dự kiến':effort.daysLeft?effort.daysLeft+' ngày còn lại':'Đã học hết cây'}</b></div><input aria-label="Số ngày hoàn thành" aria-valuetext={(effortDraft??Math.max(1,effort.daysLeft))+' ngày'} type="range" min={1} max={15} step={1} value={16-(effortDraft??Math.max(1,effort.daysLeft))} onChange={e=>setEffortDraft(16-Number(e.target.value))}/><div className="garden-effort-labels"><span>Thoải mái · 15 ngày</span><span>Tăng tốc · 1 ngày</span></div><div className="garden-effort-targets"><span>Học mới hôm nay<b data-new-target>{preview.newDone}/{preview.newTarget} lá</b></span><span>Ôn cũ hôm nay<b data-review-target>{preview.reviewDone}/{preview.reviewTarget} lá</b></span></div><small>{preview.overdue?'Đã quá hạn · cần bù toàn bộ phần còn lại':('Hạn hoàn thành: '+preview.deadline.split('-').reverse().join('/'))}{preview.deadline<preview.originalDeadline?' · Vượt tiến độ!':''}</small>{effortDraft!==null&&<button className="garden-primary" disabled={busy} onClick={()=>run(async()=>{await store.setEffortPlan(makeEffortPlan(today,effortDraft,leaves.length-count));setEffortDraft(null)})}>Áp dụng {effortDraft} ngày</button>}</section>
  <div className="garden-mode-options"><button className="garden-mode-card garden-mode-daily" aria-label="Chăm sóc cây" disabled={busy} onClick={()=>chooseMode('daily')} style={{'--effort-base':effort.cycle===1?'#22392c':green(effort.cycle-1),'--effort-color':green(effort.cycle),'--effort-fill':effort.fill+'%'} as CSSProperties}><span className="garden-mode-top"><span className="garden-mode-symbol" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 29V13M16 18C5 18 2 9 2 4C12 4 16 8 16 15M16 15C16 5 24 1 30 1C30 12 26 17 16 17M7 29H25"/></svg></span><span className="garden-mode-copy"><strong>Chăm sóc cây</strong><small>Ôn cũ → Học mới</small></span><span className="garden-mode-arrow" aria-hidden="true">→</span></span><span className="garden-mode-foot"><span>Mục tiêu ngày · ×{effort.cycle}</span><strong data-effort={effort.percent}>{effort.percent}%</strong></span></button>
  <button className="garden-mode-card garden-mode-review" aria-label="Ôn không giới hạn" disabled={busy||!count} onClick={()=>chooseMode('review')}><span className="garden-mode-top"><span className="garden-mode-symbol" aria-hidden="true">∞</span><span className="garden-mode-copy"><strong>Ôn không giới hạn</strong><small>Chỉ ôn kiến thức đã học</small></span><span className="garden-mode-arrow" aria-hidden="true">→</span></span><span className="garden-mode-foot"><span>Game → Gõ khi cần</span><span>Yếu → Vững</span></span></button></div>
  </>:<div className="garden-star-list"><h2>Đã đánh sao · {starred.length}</h2>{!starred.length&&<small>Chưa có đoạn đánh sao. Đánh sao khi học để tăng ưu tiên ôn.</small>}{starred.map(l=><div className="garden-star-row" key={l.id}><button onClick={()=>{setStarOpen(starOpen===l.id?null:l.id);setSelected(l.id);setFocus(l.id)}} aria-expanded={starOpen===l.id}><strong>{l.part.title}</strong><small>Ngày 11.{l.cluster.day-110} · {get(l).label}</small></button><button aria-label={'Bỏ sao '+l.part.title} disabled={busy} onClick={()=>run(()=>shadow.add(l.cluster.id,'segment_star',segmentStarValue(l.index,false)))}>★</button>{starOpen===l.id&&<p>{l.part.text}</p>}</div>)}</div>}
