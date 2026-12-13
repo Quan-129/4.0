@@ -889,4 +889,4 @@ export const visualAnchors:Record<string,(string|null)[]>={
   ]
 
 };
-export function visualThresholds(id:string,part:Part):number[]{const text=norm(part.text),a=visualAnchors[id.replace(/^SP1037:/,'')];return part.visual.map((_,i)=>{const key=a?.[i];const at=key?text.indexOf(norm(key)):-1;return at<0?Array.from(text).length:Array.from(text.slice(0,at+norm(key!).length)).length})}
+export function visualThresholds(id:string,part:Part):number[]{const text=norm(part.text),a=visualAnchors[id.replace(/^SP1037:/,'')];return part.visual.map((_,i)=>{const key=id.startsWith('SP1007:')?[part.visual[i]?.[0],part.visual[i]?.[1]].filter(Boolean).sort((x,y)=>y.length-x.length).find(x=>text.includes(norm(x))):a?.[i];const at=key?text.indexOf(norm(key)):-1;return at<0?Array.from(text).length:Array.from(text.slice(0,at+norm(key!).length)).length})}
