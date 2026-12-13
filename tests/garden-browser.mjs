@@ -301,7 +301,7 @@ try{
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/400/);
  await fast.locator('.garden-map-picker select').selectOption('40');
  await mm.locator('body[data-focus-id="map:40"]').waitFor();
- await mm.locator('.node[data-id="map:40.3"][data-learning-state="reference"]').waitFor();
+ await mm.locator('.node[data-id="map:40.4"][data-learning-state="reference"]').waitFor();
  await fast.locator('.garden-map-picker select').selectOption('1');
  await mm.locator('body[data-focus-id="map:1"]').waitFor();
  await fast.getByRole('button',{name:'Luyện cây đang chọn',exact:true}).click();
