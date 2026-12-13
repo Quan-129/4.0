@@ -6,7 +6,7 @@ import type {GardenStore,Mode,Session} from './garden-store';
 import {leaves,health,dayKey,planReviewRound,gameFor,shuffle,reconcileQueue,adaptRecall,upgradeQueue,type Leaf,type Health,type Task,type Kind,type Game} from './garden-domain';
 import {formationStages,matches,norm,segmentStarValue,type Part} from './sp1037-shadowing-domain';
 import {visualThresholds} from './garden-visual-domain';
-import {makeEffortPlan,effortStatus,planEffortSession,adaptNewRecall} from './garden-effort-domain';
+import {makeEffortPlan,effortStatus,planEffortSession,adaptNewRecall,reviewModes,type ReviewMode} from './garden-effort-domain';
 import GardenForecast from './GardenForecast';
 import './garden.css';
 
@@ -170,9 +170,13 @@ export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:Sha
  const game=useMemo(()=>task?.kind==='game'&&leaf?gameFor(leaf,task.variant??0):null,[task?.id,task?.variant,leaf?.id]);
  useEffect(()=>{if(studyChapter)setFocus(studyChapter)},[studyChapter]);
  const count=leaves.filter(l=>get(l).grown).length,need=leaves.filter(l=>{const h=get(l);return h.grown&&(h.due===null||h.due<=today)}).length;
- const plan=store.effortPlan??makeEffortPlan(today,5,leaves.length-count,0);
+ const stored=store.effortPlan??makeEffortPlan(today,5,leaves.length-count,0);
+ const reviewMode:ReviewMode=stored.reviewMode??'quick';
+ const plan={...stored,reviewMode};
  const effort=effortStatus(leaves,store.events,legacy,today,plan);
- const preview=effortDraft===null?effort:effortStatus(leaves,store.events,legacy,today,makeEffortPlan(today,effortDraft,leaves.length-count,0));
+ const preview=effortDraft===null?effort:effortStatus(leaves,store.events,legacy,today,makeEffortPlan(today,effortDraft,leaves.length-count,0,reviewMode));
+ const modeNames={quick:'Ôn nhanh',recommended:'Đề xuất',intensive:'Ôn nhiều'} as const;
+ const modeDescriptions={quick:'Ưu tiên học mới · chỉ ôn lá yếu hoặc đến hạn cần nhất.',recommended:'Ôn tất cả lá đến hạn và lá yếu.',intensive:'Ôn toàn bộ lá đến hạn và thêm lá đã vững sắp đến hạn.'} as const;
  const star=(l:Leaf)=>shadow.partStars(l.cluster).has(l.index);
  const run=async(fn:()=>Promise<unknown>)=>{if(busy)return;setBusy(true);setErr('');try{await fn()}catch(e){setErr(String((e as {message?:string})?.message??e))}finally{setBusy(false)}};
  const closePanel=()=>run(async()=>{if(session)await store.setSession({...session,paused:true,pausedAt:Date.now()});setTab('home');setPanelOpen(false);setSelected('root');setFocus('root')});
@@ -183,22 +187,22 @@ export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:Sha
   setFinished(false);setTab('home');const now=Date.now();const saved=store.sessions[mode];
   if(session&&(session.mode??'daily')!==mode&&!session.paused)await store.setSession({...session,paused:true,pausedAt:now});
   let next:Session|undefined;
-  const chosen=store.effortPlan??makeEffortPlan(today,5,leaves.length-count);
-  if(mode==='daily'&&!store.effortPlan)await store.setEffortPlan(chosen);
+  const chosen=store.effortPlan?.reviewMode?plan:{...plan,updatedAt:Math.max(now,plan.updatedAt+1)};
+  if(mode==='daily'&&!store.effortPlan?.reviewMode)await store.setEffortPlan(chosen);
   const daily=()=>planEffortSession(leaves,get,star,today,effortStatus(leaves,store.events,legacy,today,chosen),chosen.pace);
   if(saved){let tasks=reconcileQueue((saved.schedulerVersion??0)>=2?saved.tasks:upgradeQueue(saved.tasks,saved.cursor),saved.cursor,store.events,saved.pausedAt??now,id=>{const l=byId.get(id);return !!l&&get(l).grown},saved.feedback);
-   if(mode==='daily'&&(saved.schedulerVersion!==4||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
+   if(mode==='daily'&&(saved.schedulerVersion!==5||saved.day!==today||saved.effortRevision!==chosen.updatedAt)){
     const current=tasks[saved.cursor];if(current)tasks=[...tasks.slice(0,saved.cursor),...tasks.slice(saved.cursor).filter(t=>t.leafId===current.leafId),...daily().filter(t=>t.leafId!==current.leafId)];
    }
-   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?4:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
+   if(saved.cursor<tasks.length)next={...saved,tasks,day:today,paused:false,pausedAt:undefined,schedulerVersion:mode==='daily'?5:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined};
    else if(mode==='review'){const round=(saved.round??0)+1;next={...saved,tasks:reviewRound(round),cursor:0,round,feedback:undefined,paused:false,pausedAt:undefined,schedulerVersion:2};}}
   if(!next){const tasks=mode==='daily'?daily():reviewRound(0);
-   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?4:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
+   next={tasks,cursor:0,day:today,started:now,mode,schedulerVersion:mode==='daily'?5:2,effortRevision:mode==='daily'?chosen.updatedAt:undefined,...(mode==='review'?{round:0}:{})};}
   if(!next.tasks.length){setErr('Chưa có kiến thức phù hợp để học.');return}
   await store.setSession(next);setPanelOpen(true)
  });
  const advance=(kind:Kind)=>run(async()=>{if(!leaf||paused||!panelOpen)return;await store.record(leaf.id,kind,next())});
- const result=(ok:boolean)=>run(async()=>{if(!leaf||!session||paused||!panelOpen)return;const h=get(leaf),tasks=adaptNewRecall(adaptRecall(session.tasks,session.cursor,leaf,ok,h.weak||h.level<1),session.cursor,leaf,ok);await store.record(leaf.id,ok?'correct':'wrong',{...session,tasks,feedback:ok})});
+ const result=(ok:boolean)=>run(async()=>{if(!leaf||!session||paused||!panelOpen)return;const h=get(leaf),quickReview=(session.mode??'daily')==='daily'&&reviewMode==='quick'&&task?.phase==='review',tasks=adaptNewRecall(quickReview?session.tasks:adaptRecall(session.tasks,session.cursor,leaf,ok,h.weak||h.level<1),session.cursor,leaf,ok);await store.record(leaf.id,ok?'correct':'wrong',{...session,tasks,feedback:ok})});
  const skip=()=>run(async()=>{if(paused||!panelOpen)return;if(session&&(task?.kind==='grow'||task?.kind==='water'&&task.phase!=='review')){const tasks=session.tasks.filter((t,i)=>i<=session.cursor||!(t.leafId===task.leafId&&t.kind==='game'||t.kind==='summary'&&byId.get(t.leafId)?.cluster.id===leaf?.cluster.id));const n={...session,tasks,cursor:session.cursor+1,feedback:undefined};await store.setSession(next(n));return;}await store.setSession(next())});
  const pick=(id:string)=>{setSelected(id);setFocus(id)};
  const branch=leaf?leaves.filter(l=>l.cluster.id===leaf.cluster.id):[];
@@ -211,7 +215,7 @@ export default function Garden({store,shadow,exit}:{store:GardenStore,shadow:Sha
  <div className="garden-home-head"><strong>Không gian học</strong><button className="garden-stars-toggle" aria-label={tab==='stars'?'Về chế độ học':'Đã đánh sao'} onClick={()=>{setTab(tab==='stars'?'home':'stars');setStarOpen(null)}}>{tab==='stars'?'← Chế độ học':'☆ Đã đánh sao · '+starred.length}</button></div>
  {err&&<p role="alert">{err}</p>}{finished&&<small role="status">Đã hoàn thành phiên · Có thể học tiếp</small>}
  {tab==='home'?<><div className="garden-home-metrics" aria-label="Tình trạng cây"><span><b>{count}/{leaves.length}</b> đã học</span><span><b>{need}</b> cần ôn</span><span><b>{leaves.length-count}</b> chưa học</span></div><div className="garden-home-track" role="progressbar" aria-label="Kiến thức đã học" aria-valuemin={0} aria-valuemax={leaves.length} aria-valuenow={count}><i style={{width:count/leaves.length*100+'%'}}/></div>
- <section className="garden-effort-settings" aria-label="Mức nỗ lực"><div className="garden-effort-heading"><strong>Mức nỗ lực</strong><b>{effortDraft!==null?effortDraft+' ngày dự kiến':effort.daysLeft?effort.daysLeft+' ngày còn lại':'Đã học hết cây'}</b></div><input aria-label="Số ngày hoàn thành" aria-valuetext={(effortDraft??Math.max(1,effort.daysLeft))+' ngày'} type="range" min={1} max={15} step={1} value={16-(effortDraft??Math.max(1,effort.daysLeft))} onChange={e=>setEffortDraft(16-Number(e.target.value))}/><div className="garden-effort-labels"><span>Thoải mái · 15 ngày</span><span>Tăng tốc · 1 ngày</span></div><div className="garden-effort-targets"><span>Học mới hôm nay<b data-new-target>{preview.newDone}/{preview.newTarget} lá</b></span><span>Ôn cũ hôm nay<b data-review-target>{preview.reviewDone}/{preview.reviewTarget} lá</b></span></div><small>{preview.overdue?'Đã quá hạn · cần bù toàn bộ phần còn lại':('Hạn hoàn thành: '+preview.deadline.split('-').reverse().join('/'))}{preview.deadline<preview.originalDeadline?' · Vượt tiến độ!':''}</small>{effortDraft!==null&&<button className="garden-primary" disabled={busy} onClick={()=>run(async()=>{await store.setEffortPlan(makeEffortPlan(today,effortDraft,leaves.length-count));setEffortDraft(null)})}>Áp dụng {effortDraft} ngày</button>}</section>
+ <section className="garden-effort-settings" aria-label="Mức nỗ lực"><div className="garden-effort-heading"><strong>Mức nỗ lực</strong><b>{effortDraft!==null?effortDraft+' ngày dự kiến':effort.daysLeft?effort.daysLeft+' ngày còn lại':'Đã học hết cây'}</b></div><input aria-label="Số ngày hoàn thành" aria-valuetext={(effortDraft??Math.max(1,effort.daysLeft))+' ngày'} type="range" min={1} max={15} step={1} value={16-(effortDraft??Math.max(1,effort.daysLeft))} onChange={e=>setEffortDraft(16-Number(e.target.value))}/><div className="garden-effort-labels"><span>Thoải mái · 15 ngày</span><span>Tăng tốc · 1 ngày</span></div><div className="garden-review-intensity" role="group" aria-label="Cường độ ôn tập">{reviewModes.map(mode=><button key={mode} type="button" aria-pressed={reviewMode===mode} disabled={busy||!store.ready} onClick={()=>run(async()=>{if(mode!==reviewMode||!store.effortPlan?.reviewMode)await store.setEffortPlan({...plan,reviewMode:mode,updatedAt:Math.max(Date.now(),plan.updatedAt+1)})})}>{modeNames[mode]}</button>)}</div><small>{modeDescriptions[reviewMode]}</small><div className="garden-effort-targets"><span>Học mới hôm nay<b data-new-target>{preview.newDone}/{preview.newTarget} lá</b></span><span>Ôn cũ hôm nay<b data-review-target>{preview.reviewDone}/{preview.reviewTarget} lá</b></span></div>{preview.reviewDeferred>0&&<small data-review-deferred={preview.reviewDeferred}>{preview.reviewDeferred} lá đến hạn chưa xếp ôn hôm nay · vẫn được giữ để ôn sau.</small>}<small>{preview.overdue?'Đã quá hạn · cần bù toàn bộ phần còn lại':('Hạn hoàn thành: '+preview.deadline.split('-').reverse().join('/'))}{preview.deadline<preview.originalDeadline?' · Vượt tiến độ!':''}</small>{effortDraft!==null&&<button className="garden-primary" disabled={busy} onClick={()=>run(async()=>{await store.setEffortPlan(makeEffortPlan(today,effortDraft,leaves.length-count,Math.max(Date.now(),plan.updatedAt+1),reviewMode));setEffortDraft(null)})}>Áp dụng {effortDraft} ngày</button>}</section>
  <div className="garden-mode-options"><button className="garden-mode-card garden-mode-daily" aria-label="Chăm sóc cây" disabled={busy} onClick={()=>chooseMode('daily')} style={{'--effort-base':effort.cycle===1?'#22392c':green(effort.cycle-1),'--effort-color':green(effort.cycle),'--effort-fill':effort.fill+'%'} as CSSProperties}><span className="garden-mode-top"><span className="garden-mode-symbol" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 29V13M16 18C5 18 2 9 2 4C12 4 16 8 16 15M16 15C16 5 24 1 30 1C30 12 26 17 16 17M7 29H25"/></svg></span><span className="garden-mode-copy"><strong>Chăm sóc cây</strong><small>Ôn cũ → Học mới</small></span><span className="garden-mode-arrow" aria-hidden="true">→</span></span><span className="garden-mode-foot"><span>Mục tiêu ngày · ×{effort.cycle}</span><strong data-effort={effort.percent}>{effort.percent}%</strong></span></button>
  <button className="garden-mode-card garden-mode-review" aria-label="Ôn không giới hạn" disabled={busy||!count} onClick={()=>chooseMode('review')}><span className="garden-mode-top"><span className="garden-mode-symbol" aria-hidden="true">∞</span><span className="garden-mode-copy"><strong>Ôn không giới hạn</strong><small>Chỉ ôn kiến thức đã học</small></span><span className="garden-mode-arrow" aria-hidden="true">→</span></span><span className="garden-mode-foot"><span>Game → Gõ khi cần</span><span>Yếu → Vững</span></span></button></div>
  <GardenForecast all={leaves} events={store.events} legacy={legacy} today={today} status={preview}/>

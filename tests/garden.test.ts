@@ -168,3 +168,35 @@ test('strong leaves can advance but cannot miss due dates; all new leaves finish
  for(const x of input.slice(1,30)){const first=rows.findIndex(r=>r.reviewIds.includes(x.id));assert.ok(first>=0&&first<=2)}
  assert.equal(rows.reduce((n,r)=>n+r.newCount,0),20);
 });
+
+
+test('three review intensities keep equal new quotas and preserve the actual due backlog',()=>{
+ const ids=leaves.slice(0,175),old=ids.slice(0,55),legacy=(l:typeof leaves[number])=>old.includes(l);
+ const prior=plusDays(day,-1),weak:Event={user_id:'a',event_id:'weak',leaf_id:old[54].id,kind:'wrong',day:prior,created_at:prior+'T12:00:00Z'};
+ const rows=[weak],quick=makeEffortPlan(day,5,120,3,'quick'),recommended={...quick,reviewMode:'recommended' as const},intensive={...quick,reviewMode:'intensive' as const};
+ assert.ok(validEffortPlan(quick));assert.equal(validEffortPlan({...quick,reviewMode:'unknown'}),false);
+ for(const p of [quick,recommended,intensive]){
+  const s=effortStatus(ids,rows,legacy,day,p),chart=forecastWorkload(ids,rows,legacy,day,s);
+  assert.equal(s.newTarget,24);assert.equal(s.deadline,p.deadline);
+  assert.deepEqual(chart.map(r=>r.newCount),[24,24,24,24,24]);
+  const tasks=planEffortSession(ids,l=>health(rows,l.id,day,legacy(l)),never,day,s,p.pace);
+  assert.equal(tasks.filter(t=>t.kind==='grow').length,24);
+  assert.equal(tasks.filter(t=>t.phase==='review').length,chart[0].reviewCount);
+ }
+ const q=effortStatus(ids,rows,legacy,day,quick),r=effortStatus(ids,rows,legacy,day,recommended);
+ assert.equal(q.reviewTarget,12);assert.equal(q.reviewDeferred,43);assert.ok(q.reviewIds.includes(weak.leaf_id));
+ assert.equal(r.reviewTarget,55);assert.equal(r.reviewDeferred,0);
+ assert.equal(rows.length,1);assert.ok(old.every(l=>health(rows,l.id,day,true).due===null||l.id===weak.leaf_id));
+ const early=old.slice(0,10).flatMap(l=>[-4,-2].map((n,i)=>({user_id:'a',event_id:l.id+':early:'+i,leaf_id:l.id,kind:'correct' as const,day:plusDays(day,n),created_at:plusDays(day,n)+'T12:00:00Z'})));
+ const due=effortStatus(ids,early,legacy,day,recommended),more=effortStatus(ids,early,legacy,day,intensive);
+ assert.equal(due.reviewTarget,45);assert.equal(more.reviewTarget,55);assert.equal(more.newTarget,due.newTarget);
+ assert.ok(early.every(e=>e.kind==='correct'));
+});
+test('extra learning redistributes the remaining quota without moving the chosen deadline',()=>{
+ const p=makeEffortPlan(day,5,100,1,'quick'),events=learn(40),s=effortStatus(sample,events,never,day,p);
+ assert.equal(s.deadline,p.deadline);assert.equal(s.newTarget,20);assert.equal(s.daysLeft,4);
+ assert.deepEqual(forecastWorkload(sample,events,never,day,s).map(r=>r.newCount),[15,15,15,15]);
+ const t=effortStatus(sample,events,never,plusDays(day,1),p);assert.equal(t.newTarget,15);assert.equal(t.deadline,p.deadline);
+ const uneven=effortStatus(sample.slice(0,99),[],never,day,makeEffortPlan(day,5,99,2,'quick'));
+ assert.deepEqual(forecastWorkload(sample.slice(0,99),[],never,day,uneven).map(r=>r.newCount),[20,20,20,20,19]);
+});
