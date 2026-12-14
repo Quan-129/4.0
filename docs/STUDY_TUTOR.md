@@ -1,0 +1,9 @@
+# Trợ lý AI Vườn tri thức
+
+- Nút robot ở thanh công cụ cạnh máy tính. Popup không điều hướng khỏi phiên học. Hỗ trợ SP1037, SP1007, IM1019, IM1025; ngữ cảnh tự đổi theo cây và câu đang học. Trước khi bấm gửi, không gọi AI.
+- AI được gọi qua POST /api/study-tutor cùng origin. Worker xác thực access token qua Supabase Auth; chỉ dữ liệu học và câu hỏi được gửi đến AI. Không gửi token, tên tài khoản hoặc tiến độ cá nhân tới model. Chat chỉ giữ trong phiên giao diện, không ghi vào database. Không thêm script bên thứ ba hay API key bí mật vào client.
+- Cloudflare Workers AI: @cf/meta/llama-3.1-8b-instruct-fp8-fast. 650 output tokens/request, tối đa 16 KB messages JSON; rate limit 5/min/user và 15/min chung theo vùng. Durable Object SQLite giới hạn cứng 80 lượt/ngày trên toàn ứng dụng (UTC, 07:00 Việt Nam). Lượt lỗi sau khi reserve cũng được tính để không vượt giới hạn. Không có fallback trả phí hay tự động retry. Mức 10.000 neurons/ngày là hạn mức cấp tài khoản Cloudflare; Workers Free dừng khi hết. Nếu tài khoản Workers Paid, kiểm tra tổng sử dụng trên dashboard vì sử dụng ngoài hạn mức có thể bị tính tiền; giới hạn ứng dụng không phải giới hạn toàn tài khoản. Không nâng cấp gói.
+- Deployment: giữ nguyên npm run build và npx wrangler deploy. wrangler.jsonc thêm Worker entrypoint, ASSETS binding, AI binding, rate limits, SQLite Durable Object migration. Cấu hình Supabase public lấy từ .env.cloud hiện có; nếu dùng project khác phải đổi cả runtime vars cho cùng project. Không cần tạo AI API key. Cần quyền deploy Worker và Durable Object migration. Verify Cloudflare dashboard và gửi câu hỏi thật sau đăng nhập; CI mock không thay thế inference production.
+- Offline: học bình thường; AI báo cần mạng. Các câu trả lời có thể sai, ưu tiên dữ liệu và lời giải gốc. Không dùng làm nguồn duy nhất.
+
+Kiểm thử: node --test tests/study-tutor.test.mjs; npm run typecheck; CI Garden browser. 
