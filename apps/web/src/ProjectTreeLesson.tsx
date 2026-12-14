@@ -1,5 +1,6 @@
 import {useMemo,type ReactNode} from 'react';
 import NotebookCanvas from './NotebookCanvas';
+import {solutionSteps,type SolutionStep,type CaseTable} from './project-solution-steps';
 import type {MapQuestion} from './sp1007-map-questions';
 import type {TutorContext} from './tutor-context';
 import {projectQuestions} from './im1025-map-data';
@@ -27,6 +28,10 @@ function questions(n:number){return projectQuestions.filter(q=>q.map===n)}
 function DataTable({table}:{table:NonNullable<MapQuestion['caseTable']>}){return <div className="tree-lesson-table" tabIndex={0}><table><thead><tr>{table.headers.map((h,i)=><th scope="col" key={i}>{h}</th>)}</tr></thead><tbody>{table.rows.map((row,i)=><tr key={i}>{row.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table></div>}
 function Flow({worked}:{worked:Walkthrough}){return <section className="tree-lesson-card"><h3>{worked.title}</h3><ol className="tree-lesson-flow">{worked.steps.map((s,i)=><li key={i}><span>{i+1}</span><div><b>{s.label}</b><p>{s.detail}</p></div></li>)}</ol><p className="tree-lesson-result">{worked.result}</p></section>}
 function LessonFacts({node}:{node:Node}){return <section className="tree-lesson-card"><h3>{node.t}</h3>{allLeaves(node).map((l,i)=><div className="tree-lesson-fact" key={i}><b>{l.t}</b><span>{l.s}</span>{l.d&&clean(l.d)!==l.s&&<p>{clean(l.d)}</p>}</div>)}</section>}
+function CalculationFrame({step,table,number,total}:{step:SolutionStep;table:CaseTable;number:number;total:number}){
+ const max=Math.max(1,...(step.bars??[]).map(b=>b.ef));
+ return <section className="tree-lesson-card project-solution-frame" data-solution-step={number}><small>BƯỚC {number}/{total} · TÍNH TRỰC TIẾP</small><h3>{step.title}</h3><div className="solution-source"><h4>1. Lấy số từ đề</h4><div className="tree-lesson-table" tabIndex={0}><table><thead><tr>{table.headers.map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{table.rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j} data-input={step.refs.some(r=>r.row===i&&r.col===j)}>{v}</td>)}</tr>)}</tbody></table></div>{step.refs.length>0?<p className="solution-ref-list">{step.refs.map(r=>r.label+' = '+table.rows[r.row][r.col]).join(' · ')}</p>:<p className="solution-ref-list">Dùng kết quả đã tính ở các bước trước hoặc yêu cầu được ghi trong phép thế số.</p>}</div><h4>2. Công thức và thế số</h4><div className="solution-expression">{step.formula}</div><div className="solution-substitution">{step.substitution}</div><h4>3. Bảng kết quả cập nhật</h4><div className="tree-lesson-table" tabIndex={0}><table><thead><tr>{step.headers.map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{step.rows.map((row,i)=><tr key={i} data-current={i===step.active}>{row.map((v,j)=><td key={j} data-result-input={step.resultRefs?.some(r=>r.row===i&&r.col===j)??false}>{v}</td>)}</tr>)}</tbody></table></div>{step.bars&&<svg className="solution-gantt" role="img" aria-label="Gantt cập nhật theo bước tính" viewBox={'0 0 420 '+(step.bars.length*23+25)}>{step.bars.map((b,i)=><g key={b.id}><text x="8" y={24+i*23} fontSize="12" fill="currentColor">{b.id}</text><rect x={45+b.es*340/max} y={10+i*23} width={Math.max(2,(b.ef-b.es)*340/max)} height="17" rx="3" fill="#80b991"/><text x={45+(b.es+b.ef)*170/max} y={23+i*23} textAnchor="middle" fontSize="10" fill="#13251a">{b.es}–{b.ef}</text></g>)}</svg>}<h4>4. Ý nghĩa kết quả</h4><p className="solution-meaning">{step.meaning}</p></section>
+}
 type LessonPage={tab:LessonTab;title:string;content:ReactNode;knowledge:string;table?:MapQuestion['caseTable']};
 function buildPages(n:number):LessonPage[]{
  const m=byNumber.get(n);if(!m)return [];const sample=samples[n],qs=questions(n),example=qs.find(q=>q.caseTable),rules=qs.filter(q=>!q.numeric&&!q.caseTable),pages:LessonPage[]=[];
@@ -37,12 +42,16 @@ function buildPages(n:number):LessonPage[]{
  for(const node of m.root.c)add('theory',node.t,<LessonFacts node={node}/>,allLeaves(node).map(l=>l.t+': '+l.s+' '+clean(l.d??'')).join('\n'));
  if(sample){for(const f of sample.formulas)add('formula',f.label,<section className="tree-lesson-card tree-lesson-formula"><h3>{f.label}</h3><strong>{f.expression}</strong><p>{f.meaning}</p></section>,f.label+': '+f.expression+' — '+f.meaning)}
  else for(const q of (rules.length?rules:qs))add('formula','Công thức & quy tắc',<section className="tree-lesson-card"><small>CÔNG THỨC & QUY TẮC</small><h3>{q.prompt}</h3><strong>{q.options[q.answer]}</strong><p>{clean(q.explanation)}</p></section>,explain(q),q.caseTable);
- if(sample&&example)add('examples','Dữ liệu bài mẫu',<section className="tree-lesson-card"><h3>Dữ liệu bài mẫu</h3><DataTable table={example.caseTable!}/><ProjectCaseDiagram q={example} answered={true}/></section>,explain(example),example.caseTable);
- if(sample)add('examples',sample.worked.title,<Flow worked={sample.worked}/>,[sample.worked.title,...sample.worked.steps.map(x=>x.label+': '+x.detail),sample.worked.result].join('\n'),example?.caseTable);
  const groups=new Map<string,MapQuestion[]>();for(const q of qs){const k=q.caseTable?JSON.stringify(q.caseTable):'single';const g=groups.get(k)??[];g.push(q);groups.set(k,g)}
  const cases=Array.from(groups.values()).sort((a,b)=>Number(!!b[0].caseTable)-Number(!!a[0].caseTable));
  for(const [i,group] of cases.entries()){
-  if(group[0].caseTable&&(!sample||i>0)){const q=group[0];add('examples','Bộ dữ liệu '+(i+1),<section className="tree-lesson-card"><h3>Bộ dữ liệu {i+1}</h3><DataTable table={q.caseTable!}/><ProjectCaseDiagram q={q} answered={true}/></section>,explain(q),q.caseTable)}
+  const q0=group[0],table=q0.caseTable;
+  if(table){
+   add('examples','Dữ liệu bài mẫu '+(i+1),<section className="tree-lesson-card"><h3>Dữ liệu bài mẫu {i+1}</h3><DataTable table={table}/><p>Đọc bảng đề. Sang khung tiếp theo để tính từng bước.</p></section>,table.headers.join(' · ')+'\n'+table.rows.map(r=>r.join(' · ')).join('\n'),table);
+   const steps=solutionSteps(q0);
+   for(const [k,step] of steps.entries())add('examples',step.title,<CalculationFrame step={step} table={table} number={k+1} total={steps.length}/>,[step.title,step.refs.map(r=>r.label+' = '+table.rows[r.row][r.col]).join(' · '),step.formula,step.substitution,step.meaning].join('\n'),table);
+   if(!steps.length&&sample&&i===0)add('examples',sample.worked.title,<Flow worked={sample.worked}/>,sample.worked.steps.map(x=>x.label+': '+x.detail).join('\n'),table);
+  }
   for(const [j,q] of group.entries())add('examples','Bài mẫu '+(j+1),<section className="tree-lesson-card"><h3>{q.prompt}</h3>{q.caseTable&&<DataTable table={q.caseTable}/>}<details className="tree-lesson-example"><summary>Xem đáp án và lời giải</summary><div><b>Đáp án: {q.options[q.answer]}</b><p>{clean(q.explanation)}</p></div></details></section>,explain(q),q.caseTable);
  }
  add('mistakes','Điểm dễ nhầm',<section className="tree-lesson-card tree-lesson-warning"><h3>Điểm dễ nhầm</h3>{[m.trap,...(sample?.mistakes??[])].map((v,i)=><p key={i}>⚠ {v}</p>)}</section>,[m.trap,...(sample?.mistakes??[])].join('\n'));
