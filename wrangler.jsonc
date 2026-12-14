@@ -5,6 +5,52 @@
   "previews": {},
   "assets": {
     "directory": "./apps/web/dist",
-    "not_found_handling": "none"
-  }
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/study-tutor"
+    ]
+  },
+  "main": "workers/study-tutor.mjs",
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "TUTOR_SUPABASE_URL": "https://nyhrlgqqwclxcyuqayvu.supabase.co",
+    "TUTOR_SUPABASE_KEY": "sb_publishable_DwoDVD5FOIGNXI3TdHx1Ug_lALdI2xR"
+  },
+  "ratelimits": [
+    {
+      "name": "TUTOR_LIMIT",
+      "namespace_id": "40261214",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "TUTOR_GLOBAL",
+      "namespace_id": "40261215",
+      "simple": {
+        "limit": 15,
+        "period": 60
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TUTOR_QUOTA",
+        "class_name": "TutorQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "tutor-quota-v1",
+      "new_sqlite_classes": [
+        "TutorQuota"
+      ]
+    }
+  ]
 }
