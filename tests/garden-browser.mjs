@@ -334,6 +334,13 @@ try{
  await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
  await fast.getByRole('dialog',{name:'Trợ lý AI học tập'}).waitFor();
  await fast.locator('.study-ai-context').filter({hasText:'Cây 32'}).waitFor();
+ const aiFormats=fast.getByRole('group',{name:'Kiểu trình bày AI'});
+ assert.equal(await aiFormats.getByRole('button',{name:'Tự động',exact:true}).getAttribute('aria-pressed'),'true');
+ await aiFormats.getByRole('button',{name:'Sơ đồ',exact:true}).click();
+ assert.equal(await aiFormats.getByRole('button',{name:'Sơ đồ',exact:true}).getAttribute('aria-pressed'),'true');
+ await aiFormats.getByRole('button',{name:'Bảng',exact:true}).click();
+ assert.equal(await aiFormats.getByRole('button',{name:'Bảng',exact:true}).getAttribute('aria-pressed'),'true');
+ await aiFormats.getByRole('button',{name:'Tự động',exact:true}).click();
  // Floating AI window: drag and resize without changing study context, preserve geometry on reopen.
  await fast.setViewportSize({width:1440,height:900});
  await fast.waitForFunction(()=>document.querySelector('.study-ai-popup').getBoundingClientRect().x>700);
