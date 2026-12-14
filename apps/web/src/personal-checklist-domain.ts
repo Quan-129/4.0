@@ -8,7 +8,7 @@ export type Pending={value:Value;base:number;conflict?:boolean};
 export type Journal={rows:Record<string,Entry>;pending:Record<string,Pending>};
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const text=(v:unknown,n=4000):v is string=>typeof v==='string'&&v.length<=n;
-const strs=(v:unknown,n=20)=>Array.isArray(v)&&v.length<=n&&v.every(x=>text(x));
+const strs=(v:unknown,n=20):v is string[]=>Array.isArray(v)&&v.length<=n&&v.every(x=>text(x));
 const id=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x);
 const time=(x:unknown):x is string=>typeof x==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x);
 const date=(x:unknown):x is string=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -49,7 +49,7 @@ export const valuesOf=(j:Journal):Values=>({...Object.fromEntries(Object.entries
 export const equal=(a:unknown,b:unknown):boolean=>{if(a===b)return true;if(!object(a)||!object(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))};
 export function updateJournal(p:Plan,j:Journal,key:string,value:Value):Journal{
  if(!validValue(p,key,value))throw Error('Giá trị không hợp lệ.');
- const pending={...j.pending};if(equal(j.rows[key]?.value,value))delete pending[key];else pending[key]={value,base:pending[key]?.base??j.rows[key]?.revision??0,conflict:pending[key]?.conflict};return {...j,pending}
+ const pending={...j.pending};if(!pending[key]&&equal(j.rows[key]?.value,value))delete pending[key];else pending[key]={value,base:pending[key]?.base??j.rows[key]?.revision??0,conflict:pending[key]?.conflict};return {...j,pending}
 }
 export function reconcile(j:Journal,rows:Journal['rows']):Journal{
  const pending={...j.pending};for(const [k,v] of Object.entries(pending)){const row=rows[k];if(equal(row?.value,v.value))delete pending[k];else pending[k]={...v,conflict:(row?.revision??0)!==v.base}}
