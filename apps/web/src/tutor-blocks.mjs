@@ -21,13 +21,19 @@ export function normalizeTutorVisual(v){if(!v||typeof v!=='object'||Array.isArra
 export function tutorVisualText(v){
  if(!v)return '';return [v.summary,...v.blocks.map(b=>[b.title,b.type==='tree'?[b.root,...b.branches.map(x=>x.label+': '+x.leaves.join('; '))].join('\n'):b.type==='table'?[b.headers.join(' | '),...b.rows.map(r=>r.join(' | '))].join('\n'):b.type==='steps'?b.items.map((x,i)=>(i+1)+'. '+x.label+' '+x.detail).join('\n'):b.type==='chart'?b.points.map(p=>p.label+': '+p.value+' '+b.unit).join('\n')+'\n'+b.note:b.type==='formula'?[b.expression,...b.symbols.map(x=>x.label+': '+x.detail),b.note].join('\n'):b.items.join('\n')].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n').slice(0,6000)
 }
+function recoverBlocks(text){
+ const start=text.match(/"blocks"\s*:\s*\[/);if(!start)return [];
+ let pos=start.index+start[0].length,depth=0,begin=-1,quote=false,escape=false,blocks=[];
+ for(;pos<text.length&&blocks.length<5;pos++){const ch=text[pos];if(quote){if(escape)escape=false;else if(ch==='\\')escape=true;else if(ch==='"')quote=false;continue}if(ch==='"'){quote=true;continue}if(ch==='{' ){if(depth===0)begin=pos;depth++}else if(ch==='}'&&depth>0){depth--;if(depth===0&&begin>=0){try{const v=block(JSON.parse(text.slice(begin,pos+1)));if(v)blocks.push(v)}catch{}begin=-1}}else if(ch===']'&&depth===0)break}
+ return blocks;
+}
 export function parseTutorAnswer(raw){
  if(raw&&typeof raw==='object'){const visual=normalizeTutorVisual(raw);return visual?{answer:tutorVisualText(visual),visual}:null}
  if(typeof raw!=='string'||!raw.trim())return null;
  const text=raw.trim().slice(0,16000),unfenced=text.replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim();
  try{const visual=normalizeTutorVisual(JSON.parse(unfenced));if(visual)return {answer:tutorVisualText(visual),visual}}catch{}
  // If generation stops mid-JSON, recover only the complete summary string, not raw syntax.
- if(unfenced.startsWith('{')||unfenced.startsWith('[')){const m=unfenced.match(/"summary"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m){try{const summary=str(JSON.parse(m[1]),1800);if(summary)return {answer:summary,visual:{summary,blocks:[]}}}catch{}}return {answer:'AI chưa tạo được nội dung trực quan hoàn chỉnh. Hãy thử hỏi ngắn gọn hơn.'}}
+ if(unfenced.startsWith('{')||unfenced.startsWith('[')){const blocks=recoverBlocks(unfenced);const m=unfenced.match(/"summary"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m){try{const summary=str(JSON.parse(m[1]),1800);if(summary){const visual={summary,blocks};return {answer:tutorVisualText(visual),visual}}}catch{}}if(blocks.length){const visual={summary:'',blocks};return {answer:tutorVisualText(visual),visual}}return {answer:'AI chưa tạo được nội dung trực quan hoàn chỉnh. Hãy thử hỏi ngắn gọn hơn.'}}
  // Plain-text fallback, preserving any ordinary text from the model.
  return {answer:text.slice(0,6000)};
 }
