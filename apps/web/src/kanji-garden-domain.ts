@@ -26,7 +26,7 @@ export function buildKanjiGarden(raw:unknown[]){
  for(const other of [...ws,...words]){const v=other.item[f],k=normalize(v);if(!used.has(k)&&!answerSet.has(k)){used.add(k);options.push(v)}if(options.length===4)break}
  if(options.length!==4)throw Error('Không đủ phương án: '+i.id);
  const id=wordId(w,fi),context=answerSet.size>1?' · '+(f==='meaning'?i.furigana:i.meaning):'';
- qs.push({id,map:n,chapter,prompt:i.jp+context+' — '+label+'?',options,answer:0,explanation:fields.map(([k,l])=>l+': '+i[k]).join(' · ')+'. Nguồn: '+i.source, ...(fi===1||fi===2?{textAnswers:[value]}:{})});links[id]=[lid]});
+ qs.push({id,map:n,chapter,prompt:i.jp+context+' — '+label+'?',options,answer:0,explanation:fields.map(([k,l])=>l+': '+i[k]).join(' · ')+'. Nguồn: '+i.source});links[id]=[lid]});
  })})
  }
  return {maps,words,domain:createMapQuizDomain(qs,topics,nodes,links)};
