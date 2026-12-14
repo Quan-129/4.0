@@ -65,6 +65,14 @@ try{
  await task(a,'a').locator('.pc-task-head').click();await task(a,'a').getByRole('button',{name:'Chưa ghi nhận',exact:true}).click();await a.waitForFunction(()=>document.querySelector('.pc-stats')?.textContent.includes('0/2'));assert.equal(entries.get('outcome:0:a').value,'taken');
  await A.setOffline(false);await until(()=>entries.get('outcome:0:a')?.value==='','offline changes synced');await b.getByRole('button',{name:/Đồng bộ$/}).click();await b.waitForFunction(()=>document.querySelector('.pc-stats')?.textContent.includes('0/2'));
  await a.getByRole('button',{name:'Mở YAG – Phục hồi da'}).waitFor();await toolbar(a,true);await toolbar(b,true);
+ // Verify the scroll surface fills the available layout on desktop and phone.
+ for(const p of [a,b]){const geometry=await p.locator('main.screen-personal').evaluate(el=>({right:el.getBoundingClientRect().right,parentRight:el.parentElement.getBoundingClientRect().right,maxWidth:getComputedStyle(el).maxWidth,scrollbar:getComputedStyle(el).scrollbarWidth}));assert.ok(Math.abs(geometry.right-geometry.parentRight)<=2,'scroll surface ends at layout edge');assert.equal(geometry.maxWidth,'none');assert.equal(geometry.scrollbar,'thin')}
+ // Simulated calendar only, no real plan or account data. Offline avoids expiring mock tokens.
+ await A.setOffline(true);await a.clock.setFixedTime(new Date('2030-01-01T16:59:59Z'));await a.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await a.waitForFunction(()=>document.querySelector('.pc-daybar h2')?.textContent.includes('01/01/2030'));
+ await a.clock.setFixedTime(new Date('2030-01-01T17:00:00Z'));await a.waitForFunction(()=>document.querySelector('.pc-daybar h2')?.textContent.includes('02/01/2030'));assert.match(await a.locator('.pc-calendar-state').innerText(),/Hôm nay/);
+ await first(a);await a.waitForTimeout(1100);assert.match(await a.locator('.pc-daybar h2').innerText(),/01\/01\/2030/);
+ await a.clock.setFixedTime(new Date('2030-01-02T17:00:00Z'));await a.evaluate(()=>window.dispatchEvent(new Event('pageshow')));await a.waitForFunction(()=>document.querySelector('.pc-calendar-state')?.textContent.includes('Đã qua ngày cuối'));assert.match(await a.locator('.pc-daybar h2').innerText(),/02\/01\/2030/);
+ console.log('PASS: full-width scroll surface, Vietnam midnight auto-rollover, manual navigation and end-of-plan boundary');
  console.log('PASS: unique toolbar launchers across permission changes, route switches, offline/reconnect');
  console.log('PASS: synthetic private import, 390px mobile, owner isolation, per-dose counts, conditional outcome, schedule invalidation, notes, offline/reconnect, second device');
 }finally{await browser?.close();server.kill();await new Promise(resolve=>mock.close(resolve))}
