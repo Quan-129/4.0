@@ -20,7 +20,7 @@ export function usePersonalChecklist(account:string){
  const [cache,setCache]=useState<Cache|null>(null),[status,setStatus]=useState('Đang kiểm tra quyền truy cập…'),[error,setError]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false);
  const live=useRef(false),lock=useRef(false);
  const publish=(v:Cache)=>{if(live.current)setCache(v)};
- async function verify(){if(!cloud||!navigator.onLine)throw Error('Offline');const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account||!live.current)throw Error('Không xác thực được tài khoản');return cloud}
+ async function verify(){if(!cloud||!navigator.onLine)throw Error('Offline');const auth=await cloud.auth.getUser();if(auth.error||auth.data.user?.id!==account||!live.current){if(live.current&&(auth.error?.status===401||auth.error?.status===403||(!auth.error&&auth.data.user?.id!==account)))setCache(null);throw Error('Không xác thực được tài khoản')}return cloud}
  async function remoteRows(p:Plan,c:NonNullable<typeof cloud>){
  const rows:Journal['rows']={};for(let from=0;;from+=500){if(!live.current)throw Error('Closed');const r=await c.from('personal_checklist_entries').select('entry_key,value,revision').eq('user_id',account).order('entry_key').range(from,from+499).abortSignal(timeoutSignal(10000));if(r.error)throw Error('Sync failed');for(const x of r.data??[]){if(!validValue(p,x.entry_key,x.value)||!Number.isInteger(x.revision)||x.revision<1)throw Error('Invalid remote entry');rows[x.entry_key]={value:x.value,revision:x.revision}}if((r.data??[]).length<500)break}return rows}
  async function sync(){
