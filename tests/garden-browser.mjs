@@ -216,7 +216,7 @@ try{
  assert.equal(await fast.locator('.law-map-shell .garden-tree-controls').count(),1);
  assert.equal(await fast.locator('.map-quiz-home .garden-mode-card').count(),3);
  assert.equal(await fast.locator('.map-quiz-home .garden-effort-settings').count(),1);
- const dashboard=await fast.locator('.map-quiz-home').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {title:size('.garden-home-head'),modeTitle:size('.garden-mode-copy strong'),modeDescription:size('.garden-mode-copy small'),target:size('.garden-effort-targets b'),intensity:size('.garden-review-intensity button'),width:el.clientWidth,scrollWidth:el.scrollWidth}});assert.ok(dashboard.title>=18&&dashboard.modeTitle>=19&&dashboard.modeDescription>=15&&dashboard.target>=22&&dashboard.intensity>=15,'Tab 2 dashboard readable type');assert.ok(dashboard.scrollWidth<=dashboard.width+2,'Tab 2 dashboard fits split pane');
+ const dashboard=await fast.locator('.map-quiz-home').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {title:size('.garden-home-head'),modeTitle:size('.garden-mode-copy strong'),modeDescription:size('.garden-mode-copy small'),target:size('.garden-effort-targets b'),intensity:size('.garden-review-intensity button'),width:el.clientWidth,scrollWidth:el.scrollWidth}});assert.ok(dashboard.title>=36&&dashboard.modeTitle>=38&&dashboard.modeDescription>=30&&dashboard.target>=44&&dashboard.intensity>=30,'Tab 2 dashboard readable type');assert.ok(dashboard.scrollWidth<=dashboard.width+2,'Tab 2 dashboard fits split pane');
 
  await fast.getByRole('button',{name:'Mở lịch học sắp tới',exact:true}).click();
  await fast.locator('.garden-forecast-dialog[open]').waitFor();
@@ -225,13 +225,13 @@ try{
  assert.match(await fast.locator('.map-quiz-home .garden-effort-targets').textContent(),/0\/72 câu/);
  await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().waitFor();
- const quizType=await fast.locator('.garden-map-quiz').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {prompt:size('.garden-game-hero h3'),answer:size('.map-quiz-answers button span'),instruction:size('.garden-game-hero p')}});assert.ok(quizType.prompt>=25&&quizType.answer>=21&&quizType.instruction>=19,'enlarged actual quiz text');
+ const quizType=await fast.locator('.garden-map-quiz').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {prompt:size('.garden-game-hero h3'),answer:size('.map-quiz-answers button span'),instruction:size('.garden-game-hero p')}});assert.ok(quizType.prompt>=50&&quizType.answer>=42&&quizType.instruction>=38,'enlarged actual quiz text');
 
  assert.equal(await fast.locator('.garden-map-quiz .map-quiz-answers button').count(),4);
  await mapFrame.locator('.node.studying-knowledge').first().waitFor();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().click();
  await fast.locator('.garden-map-quiz .garden-feedback').waitFor();
- assert.ok(await fast.locator('.garden-map-quiz .garden-feedback p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=20),'large answer explanations');
+ assert.ok(await fast.locator('.garden-map-quiz .garden-feedback p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=40),'large answer explanations');
 
  assert.match(await fast.locator('.garden-map-quiz .garden-feedback').textContent(),/Đáp án:/);
  assert.match(await fast.locator('.garden-stats').textContent(),/1\/360/);
@@ -302,6 +302,20 @@ try{
  await fast.getByRole('button',{name:'Tab 2',exact:true}).click();
  const thought=fast.frameLocator('.law-map-frame');
  await thought.locator('body[data-map-trees="36"][data-total-nodes="500"]').waitFor();
+ await fast.locator('.garden-map-picker select').selectOption('9');await thought.locator('body[data-focus-id="map:9"]').waitFor();
+ const preview=thought.locator('#nodePreview'),branch9=thought.locator('.node[data-id="map:9.0"]');
+ const beforeHover=await thought.locator('body').getAttribute('data-camera');
+ await branch9.hover();await preview.waitFor({state:'visible'});assert.equal(await preview.getAttribute('data-node'),'map:9.0');
+ assert.match(await preview.innerText(),/1930–1941/);assert.match(await preview.innerText(),/Trở về Tổ quốc/);assert.match(await preview.innerText(),/Slide gốc 96–102/);
+ assert.equal(await branch9.locator('title').count(),0,'native tooltip removed');
+ assert.ok(await preview.locator('h2').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=28),'large popup title');
+ assert.equal(await thought.locator('body').getAttribute('data-camera'),beforeHover,'hover does not change camera');
+ await preview.getByRole('button',{name:'Ghim',exact:true}).click();assert.equal(await preview.getAttribute('data-pinned'),'true');
+ await fast.mouse.move(1,1);await fast.waitForTimeout(450);assert.equal(await preview.isVisible(),true);
+ await preview.getByRole('button',{name:'Đóng chi tiết node'}).click();await preview.waitFor({state:'hidden'});
+ await thought.locator('.node[data-id="map:9.0.0"]').hover();await preview.waitFor({state:'visible'});assert.match(await preview.innerText(),/Vượt qua thử thách/);
+ await thought.locator('.node[data-id="map:9.0.0"]').press('Escape');await preview.waitFor({state:'hidden'});
+
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/360/);
  await fast.locator('.garden-map-picker select').selectOption('36');
  await thought.locator('body[data-focus-id="map:36"]').waitFor();
