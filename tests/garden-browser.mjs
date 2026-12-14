@@ -337,9 +337,11 @@ try{
  await project.locator('.node[data-id="map:5"]').press('Enter');
  const lessonPane=fast.getByRole('article',{name:'Chi tiết cây 5',exact:true});
  await lessonPane.waitFor();
- const footerGeometry=await lessonPane.locator('.tree-lesson-footer').evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width,button:el.querySelector('.tree-lesson-close').getBoundingClientRect().width,note:getComputedStyle(el.querySelector('.tree-lesson-footer-note')).whiteSpace}));assert.ok(footerGeometry.height<=50,'notebook footer fits one compact row');assert.ok(footerGeometry.button<Math.min(200,footerGeometry.width*.8),'close button is not full width');assert.equal(footerGeometry.note,'nowrap');
+ const footerGeometry=await lessonPane.locator('.tree-lesson-footer').evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width,button:el.querySelector('.tree-lesson-close').getBoundingClientRect().width,note:getComputedStyle(el.querySelector('.tree-lesson-frame-counter')).whiteSpace}));assert.ok(footerGeometry.height<=50,'notebook footer fits one compact row');assert.ok(footerGeometry.button<Math.min(200,footerGeometry.width*.8),'close button is not full width');assert.equal(footerGeometry.note,'nowrap');
 
- await lessonPane.getByRole('img',{name:'Biểu đồ Gantt lịch sớm, hiển thị sau khi trả lời'}).waitFor();
+ assert.equal(await lessonPane.getAttribute('data-lesson-frame'),'1');assert.equal(await lessonPane.locator('.tree-lesson-card').count(),1);assert.equal(await lessonPane.getByRole('button',{name:'Khung trước'}).isDisabled(),true);
+ await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();assert.equal(await lessonPane.getAttribute('data-lesson-frame'),'2');await lessonPane.getByRole('img',{name:'Biểu đồ Gantt lịch sớm, hiển thị sau khi trả lời'}).waitFor();
+ await lessonPane.getByRole('button',{name:'Khung trước'}).click();assert.equal(await lessonPane.getAttribute('data-lesson-frame'),'1');assert.equal(await lessonPane.locator('.tree-lesson-card').count(),1);
  await lessonPane.getByRole('button',{name:'Công thức & quy tắc',exact:true}).click();
  await lessonPane.locator('.tree-lesson-formula').first().waitFor();
  const notebook=lessonPane.locator('.notebook-viewport'),notebookPage=lessonPane.locator('.notebook-page'),zoomControl=lessonPane.getByRole('button',{name:'Về kích thước vở ghi mặc định'});
@@ -355,7 +357,7 @@ try{
  assert.equal(await notebook.evaluate(el=>el.scrollTop),0);
 
  await lessonPane.getByRole('button',{name:'Bài tập mẫu',exact:true}).click();
- await lessonPane.locator('.tree-lesson-flow').waitFor();
+ await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();await lessonPane.locator('.tree-lesson-flow').waitFor();
  await lessonPane.getByRole('button',{name:'Đã hiểu – đóng',exact:true}).click();
  await lessonPane.waitFor({state:'detached'});
  assert.equal(await project.locator('body').getAttribute('data-camera'),cameraBeforeLesson,'lesson does not reset tree camera');
