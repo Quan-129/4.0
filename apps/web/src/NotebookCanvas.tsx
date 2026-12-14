@@ -26,7 +26,7 @@ export default function NotebookCanvas({children,resetKey}:{children:ReactNode;r
   v.addEventListener('wheel',wheel,{passive:false});return()=>{ro.disconnect();v.removeEventListener('wheel',wheel)};
  },[]);
  function down(e:ReactPointerEvent<HTMLDivElement>){
-  if(e.button!==0||interactive(e.target)||e.shiftKey)return;
+  if(e.button!==0)return;suppress.current=false;if(interactive(e.target)||e.shiftKey)return;
   const v=e.currentTarget;points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});suppress.current=false;
   if(points.current.size===2){const [a,b]=Array.from(points.current.values());pinch.current={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};drag.current=null;setMoving(true);suppress.current=true;v.setPointerCapture(e.pointerId);return}
   if(points.current.size>2)return;
