@@ -46,6 +46,9 @@ try{
  assert.equal(await a.locator('.pc-days button').count(),2);await a.getByRole('button',{name:'Mở YAG – Phục hồi da'}).waitFor();
  const b=await login(B,'test_owner');await b.locator('.pc-daybar').waitFor();assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile viewport overflow');
  const c=await login(C,'test_other');await c.getByText('Tài khoản không có quyền truy cập.',{exact:true}).waitFor();assert.equal(await c.locator('.pc-stats').count(),0);assert.equal(await c.getByRole('button',{name:'Mở YAG – Phục hồi da'}).count(),0);
+ const toolbar=async(p,allowed)=>{assert.equal(await p.locator('.header-right .study-ai-toggle').count(),1,'one AI launcher');assert.equal(await p.locator('.header-right .calculator-launch').count(),1,'one calculator launcher');assert.equal(await p.locator('.header-right .personal-checklist-launch').count(),allowed?1:0,'one authorized personal launcher')};
+ await toolbar(a,true);await b.getByRole('button',{name:'Mở YAG – Phục hồi da'}).waitFor();await toolbar(b,true);await toolbar(c,false);
+ for(let i=0;i<3;i++){await b.getByRole('button',{name:'Mở YAG – Phục hồi da'}).click();await b.locator('.screen-home').waitFor();await toolbar(b,true);await b.getByRole('button',{name:'Mở YAG – Phục hồi da'}).click();await b.locator('.pc-daybar').waitFor();await toolbar(b,true)}
  const first=p=>p.getByRole('button',{name:/Ngày 1, /}).click();await first(a);await first(b);
  const task=(p,id)=>p.locator('[data-task="'+id+'"]');
  await task(a,'a').getByRole('button',{name:'Đã uống đúng 1 viên',exact:true}).click();
@@ -58,8 +61,10 @@ try{
  await a.getByLabel('Test schedule confirmed').click();await until(()=>entries.get('schedule')?.value.confirmed===true,'schedule confirm');await a.waitForFunction(()=>Array.from(document.querySelectorAll('.pc-warning input')).some(e=>e.checked&&e.parentElement.textContent.includes('Test schedule confirmed')));await a.getByText('Cài đặt giờ và sao lưu',{exact:true}).click();await a.getByLabel('Giờ Synthetic A',{exact:true}).fill('09:15');await until(()=>entries.get('schedule')?.value.confirmed===false,'changed time invalidates confirm');
  const note=a.getByRole('textbox',{name:'Nhật ký hôm nay'});await note.fill('Synthetic note only');await note.blur();await until(()=>entries.get('note:0')?.value==='Synthetic note only','note upload');
  await a.evaluate(async()=>{await navigator.serviceWorker.ready});await a.waitForFunction(()=>!!navigator.serviceWorker.controller);
- await A.setOffline(true);await a.reload();await a.locator('.pc-daybar').waitFor();await first(a);assert.match(await a.locator('.pc-stats').innerText(),/1\/2/);assert.equal(await a.getByRole('textbox',{name:'Nhật ký hôm nay'}).inputValue(),'Synthetic note only');
+ await A.setOffline(true);await a.reload();await a.locator('.pc-daybar').waitFor();await a.getByRole('button',{name:'Mở YAG – Phục hồi da'}).waitFor();await toolbar(a,true);await first(a);assert.match(await a.locator('.pc-stats').innerText(),/1\/2/);assert.equal(await a.getByRole('textbox',{name:'Nhật ký hôm nay'}).inputValue(),'Synthetic note only');
  await task(a,'a').locator('.pc-task-head').click();await task(a,'a').getByRole('button',{name:'Chưa ghi nhận',exact:true}).click();await a.waitForFunction(()=>document.querySelector('.pc-stats')?.textContent.includes('0/2'));assert.equal(entries.get('outcome:0:a').value,'taken');
  await A.setOffline(false);await until(()=>entries.get('outcome:0:a')?.value==='','offline changes synced');await b.getByRole('button',{name:/Đồng bộ$/}).click();await b.waitForFunction(()=>document.querySelector('.pc-stats')?.textContent.includes('0/2'));
+ await a.getByRole('button',{name:'Mở YAG – Phục hồi da'}).waitFor();await toolbar(a,true);await toolbar(b,true);
+ console.log('PASS: unique toolbar launchers across permission changes, route switches, offline/reconnect');
  console.log('PASS: synthetic private import, 390px mobile, owner isolation, per-dose counts, conditional outcome, schedule invalidation, notes, offline/reconnect, second device');
 }finally{await browser?.close();server.kill();await new Promise(resolve=>mock.close(resolve))}
