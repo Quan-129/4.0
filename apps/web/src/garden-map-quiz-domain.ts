@@ -53,7 +53,7 @@ function mapDayPlan(events:Event[],day:string,plan:EffortPlan,mode:ReviewMode){
  const extras=complete?Math.max(0,newDone-target)+extraCorrect:0;
  const percent=goal?Math.floor((base+extras)*100/goal):100;
  const cycle=Math.max(1,Math.ceil(percent/100)),fill=percent===0?0:percent%100||100;
- return {p,days,target,newDone,review,reviewPending,newPending,reviewDone,deferred:due.length-cap,complete,percent,cycle,fill,remaining:fresh.length};
+ return {p,days,target,newDone,review,reviewPending,newPending,reviewDone,units:base+extras,goal,deferred:due.length-cap,complete,percent,cycle,fill,remaining:fresh.length};
 }
 function mapTasks(qs:MapQuestion[],phase:'new'|'review'='review'):Task[]{return qs.map(q=>({id:'map:'+q.id,kind:'game',leafId:q.id,phase}))}
 /** Finish unmet daily tasks first; after 100%, start another batch of new
