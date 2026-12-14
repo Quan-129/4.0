@@ -357,6 +357,8 @@ try{
  assert.equal(await project.locator('body').getAttribute('data-camera'),cameraBeforeLesson,'lesson does not reset tree camera');
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/320/);
  await fast.locator('.garden-map-picker select').selectOption('32');await project.locator('body[data-focus-id="map:32"]').waitFor();
+ assert.equal(await fast.locator('.header-right .study-ai-toggle').count(),1,'exactly one AI launcher after repeated garden transitions');
+ assert.equal(await fast.locator('.header-right .calculator-launch').count(),1,'exactly one calculator launcher');
  await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
  await fast.getByRole('dialog',{name:'Trợ lý AI học tập'}).waitFor();
  await fast.locator('.study-ai-context').filter({hasText:'Cây 32'}).waitFor();
