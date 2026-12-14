@@ -314,7 +314,7 @@ try{
  await fast.mouse.move(1,1);await fast.waitForTimeout(450);assert.equal(await preview.isVisible(),true);
  await preview.getByRole('button',{name:'Đóng chi tiết node'}).click();await preview.waitFor({state:'hidden'});
  await thought.locator('.node[data-id="map:9.0.0"]').hover();await preview.waitFor({state:'visible'});assert.match(await preview.innerText(),/Vượt qua thử thách/);
- await fast.keyboard.press('Escape');await preview.waitFor({state:'hidden'});
+ await thought.locator('.node[data-id="map:9.0.0"]').press('Escape');await preview.waitFor({state:'hidden'});
 
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/360/);
  await fast.locator('.garden-map-picker select').selectOption('36');
