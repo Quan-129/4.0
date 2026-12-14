@@ -4,7 +4,7 @@ const clamp=(v:number)=>Math.min(MAX,Math.max(MIN,v));
 type Point={x:number,y:number};
 type Drag={id:number,x:number,y:number,left:number,top:number,moved:boolean};
 const interactive=(target:EventTarget|null)=>target instanceof Element&&!!target.closest('button,a,input,textarea,select,summary,[role="button"],[contenteditable="true"]');
-export default function NotebookCanvas({children,resetKey}:{children:ReactNode;resetKey:string}){
+export default function NotebookCanvas({children,resetKey,keepZoomOnReset=false}:{children:ReactNode;resetKey:string;keepZoomOnReset?:boolean}){
  const viewport=useRef<HTMLDivElement>(null),page=useRef<HTMLDivElement>(null);
  const [scale,setScale]=useState(1),[width,setWidth]=useState(760),[moving,setMoving]=useState(false);
  const zoomRef=useRef(1),drag=useRef<Drag|null>(null),points=useRef(new Map<number,Point>()),pinch=useRef<{distance:number,center:Point}|null>(null),suppress=useRef(false);
@@ -18,7 +18,7 @@ export default function NotebookCanvas({children,resetKey}:{children:ReactNode;r
   const after=p.getBoundingClientRect();v.scrollLeft+=after.left+localX*next-x;v.scrollTop+=after.top+localY*next-y;
  };
  const reset=()=>{const v=viewport.current,p=page.current;zoomRef.current=1;setScale(1);if(p)p.style.zoom='1';if(v){v.scrollLeft=0;v.scrollTop=0}};
- useLayoutEffect(()=>{reset()},[resetKey]);
+ useLayoutEffect(()=>{if(keepZoomOnReset){const v=viewport.current;if(v){v.scrollLeft=0;v.scrollTop=0}}else reset()},[resetKey]);
  useEffect(()=>{const v=viewport.current;if(!v)return;
   const resize=()=>setWidth(Math.max(300,Math.min(880,v.clientWidth-24)));
   resize();const ro=new ResizeObserver(resize);ro.observe(v);

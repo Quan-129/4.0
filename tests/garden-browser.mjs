@@ -337,9 +337,11 @@ try{
  await project.locator('.node[data-id="map:5"]').press('Enter');
  const lessonPane=fast.getByRole('article',{name:'Chi tiết cây 5',exact:true});
  await lessonPane.waitFor();
- const footerGeometry=await lessonPane.locator('.tree-lesson-footer').evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width,button:el.querySelector('.tree-lesson-close').getBoundingClientRect().width,note:getComputedStyle(el.querySelector('.tree-lesson-footer-note')).whiteSpace}));assert.ok(footerGeometry.height<=50,'notebook footer fits one compact row');assert.ok(footerGeometry.button<Math.min(200,footerGeometry.width*.8),'close button is not full width');assert.equal(footerGeometry.note,'nowrap');
+ const footerGeometry=await lessonPane.locator('.tree-lesson-footer').evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width,button:el.querySelector('.tree-lesson-close').getBoundingClientRect().width,note:getComputedStyle(el.querySelector('.tree-lesson-frame-counter')).whiteSpace}));assert.ok(footerGeometry.height<=50,'notebook footer fits one compact row');assert.ok(footerGeometry.button<Math.min(200,footerGeometry.width*.8),'close button is not full width');assert.equal(footerGeometry.note,'nowrap');
 
- await lessonPane.getByRole('img',{name:'Biểu đồ Gantt lịch sớm, hiển thị sau khi trả lời'}).waitFor();
+ assert.equal(await lessonPane.getAttribute('data-lesson-frame'),'1');assert.equal(await lessonPane.locator('.tree-lesson-card').count(),1);assert.equal(await lessonPane.getByRole('button',{name:'Khung trước'}).isDisabled(),true);
+ await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();assert.equal(await lessonPane.getAttribute('data-lesson-frame'),'2');await lessonPane.getByRole('img',{name:'Biểu đồ Gantt lịch sớm, hiển thị sau khi trả lời'}).waitFor();
+ await lessonPane.getByRole('button',{name:'Khung trước'}).click();assert.equal(await lessonPane.getAttribute('data-lesson-frame'),'1');assert.equal(await lessonPane.locator('.tree-lesson-card').count(),1);
  await lessonPane.getByRole('button',{name:'Công thức & quy tắc',exact:true}).click();
  await lessonPane.locator('.tree-lesson-formula').first().waitFor();
  const notebook=lessonPane.locator('.notebook-viewport'),notebookPage=lessonPane.locator('.notebook-page'),zoomControl=lessonPane.getByRole('button',{name:'Về kích thước vở ghi mặc định'});
@@ -348,14 +350,18 @@ try{
  const viewportBox=await notebook.boundingBox();await fast.mouse.move(viewportBox.x+viewportBox.width*.5,viewportBox.y+viewportBox.height*.5);await fast.mouse.wheel(0,-140);
  await fast.waitForFunction(()=>Number(document.querySelector('[data-notebook-zoom]').dataset.notebookZoom)>100);
  assert.ok((await notebookPage.boundingBox()).width>initialPage.width,'wheel enlarges the notebook itself');
- const scrollBefore=await notebook.evaluate(el=>el.scrollTop);
+ await notebook.evaluate(el=>{el.scrollTop=0});await fast.mouse.move(viewportBox.x+viewportBox.width*.5,viewportBox.y+viewportBox.height*.5);await fast.mouse.wheel(0,-180);await fast.waitForFunction(()=>Number(document.querySelector('[data-notebook-zoom]').dataset.notebookZoom)>180);const scrollBefore=await notebook.evaluate(el=>{el.scrollTop=0;return el.scrollTop});
  await fast.mouse.move(viewportBox.x+viewportBox.width*.55,viewportBox.y+viewportBox.height*.65);await fast.mouse.down();await fast.mouse.move(viewportBox.x+viewportBox.width*.55,viewportBox.y+viewportBox.height*.3,{steps:8});await fast.mouse.up();
  assert.ok(await notebook.evaluate(el=>el.scrollTop)>scrollBefore,'drag pans notebook');
  await zoomControl.click();assert.equal(await zoomControl.getAttribute('data-notebook-zoom'),'100');
  assert.equal(await notebook.evaluate(el=>el.scrollTop),0);
 
+ const beforeFrame=Number(await lessonPane.getAttribute('data-lesson-frame'));await lessonPane.getByRole('button',{name:'Phóng to vở ghi',exact:true}).click();const savedZoom=await zoomControl.getAttribute('data-notebook-zoom');await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();assert.equal(Number(await lessonPane.getAttribute('data-lesson-frame')),beforeFrame+1);assert.equal(await zoomControl.getAttribute('data-notebook-zoom'),savedZoom,'keep zoom between frames');await zoomControl.click();
  await lessonPane.getByRole('button',{name:'Bài tập mẫu',exact:true}).click();
- await lessonPane.locator('.tree-lesson-flow').waitFor();
+ await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();await lessonPane.locator('.project-solution-frame').waitFor();assert.equal(await lessonPane.locator('[data-solution-step]').getAttribute('data-solution-step'),'1');assert.ok(await lessonPane.locator('td[data-input=true]').count()>0);assert.match(await lessonPane.locator('.solution-substitution').innerText(),/EF_A = 0 \+ 4 = 4/);
+ for(let i=0;i<4;i++)await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();
+ assert.match(await lessonPane.locator('.solution-substitution').innerText(),/max\(4, 6\) = 6/);assert.equal(await lessonPane.locator('td[data-result-input=true]').count(),2);assert.equal(await lessonPane.locator('.solution-gantt rect').count(),5);assert.match(await lessonPane.locator('.solution-meaning').innerText(),/kết thúc tại 10/);
+ await lessonPane.getByRole('button',{name:'Khung trước'}).click();assert.equal(await lessonPane.locator('.solution-gantt rect').count(),4);
  await lessonPane.getByRole('button',{name:'Đã hiểu – đóng',exact:true}).click();
  await lessonPane.waitFor({state:'detached'});
  assert.equal(await project.locator('body').getAttribute('data-camera'),cameraBeforeLesson,'lesson does not reset tree camera');
