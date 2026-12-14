@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectMapQuizDomain as d} from '../apps/web/src/im1025-map-domain.ts';
+import {makeEffortPlan} from '../apps/web/src/garden-effort-domain.ts';
+import type {Event} from '../apps/web/src/garden-domain.ts';
+test('IM1025 10 maps, 100 tasks, separate IDs, valid numeric and leaf mappings',()=>{assert.equal(d.mapTopics.length,10);assert.equal(d.mapQuestionCount,100);assert.equal(d.mapKnowledgeNodes.length,137);assert.equal(d.mapQuestions.filter(q=>q.numeric).length,38);const ids=new Set(d.mapKnowledgeNodes.map(n=>n.id)),parents=new Set(d.mapKnowledgeNodes.map(n=>n.parent));assert.equal(new Set(d.mapQuestions.map(q=>q.id)).size,100);for(const q of d.mapQuestions){assert.match(q.id,/^IM1025:900\d{3}:0$/);assert.equal(new Set(q.options).size,4);assert.ok(d.mapQuestionNodes[q.id].every(id=>ids.has(id)&&!parents.has(id)));if(q.numeric)assert.ok(Number.isFinite(Number(q.options[q.answer])))} });
+test('IM1025 mastery and extra daily work',()=>{const day='2026-12-14',plan=makeEffortPlan(day,5,100,0,'quick');const rows:Event[]=d.mapQuestions.slice(0,40).map(q=>({user_id:'test',event_id:q.id,leaf_id:q.id,day,kind:'correct',created_at:day+'T12:00:00Z'}));assert.equal(d.mapDayPlan([],day,plan,'quick').target,20);const p=d.mapProgress(rows,day);assert.equal(p.complete,4);assert.equal(d.mapNodeProgress(p.h,day).find(n=>n.id==='map:4')?.complete,true);assert.equal(d.mapDayPlan(rows,day,plan,'quick').percent,200);assert.equal(d.mapDayPlan(rows,'2026-12-15',plan,'quick').target,15)});
