@@ -36,5 +36,21 @@
         "period": 60
       }
     }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TUTOR_QUOTA",
+        "class_name": "TutorQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "tutor-quota-v1",
+      "new_sqlite_classes": [
+        "TutorQuota"
+      ]
+    }
   ]
 }
