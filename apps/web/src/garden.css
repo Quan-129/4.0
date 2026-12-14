@@ -298,3 +298,54 @@ html:has(.garden-layout){scrollbar-gutter:stable}
 
 /* Course picker: independent Tab 2 tree mastery + today's rolling care cycle. */
 .garden-shell.garden-course-picker{max-width:860px}.garden-picker-legend{font-size:12px;color:#aecbb7;margin:5px 0 0;line-height:1.35}.garden-shell .garden-course-row{gap:6px;padding:13px 16px}.garden-picker-trees{display:flex;gap:2px;width:100%;height:13px;overflow:hidden;border-radius:4px}.garden-picker-tree{position:relative;flex:1 1 0;min-width:0;background:#34483b;border-radius:2px;overflow:hidden}.garden-picker-tree i{height:100%;display:block;background:#80b991}.garden-picker-tree[data-complete=true] i{background:#a1e5b1}.garden-picker-tree[data-state=due]{box-shadow:inset 0 -2px #b49d60}.garden-picker-tree[data-state=due] i{opacity:.85}.garden-picker-coverage,.garden-picker-daily-label{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#b8d5c0;font-size:11px;line-height:1.4}.garden-picker-coverage>span{font-size:15px;line-height:1}.garden-picker-daily-label b{font-size:12px;color:#b8e8c5;font-variant-numeric:tabular-nums;white-space:nowrap}.garden-picker-daily-track{display:block;height:5px;border-radius:4px;background:var(--picker-effort-base);overflow:hidden}.garden-picker-daily-track i{display:block;height:100%;width:var(--picker-effort-fill);background:var(--picker-effort-color);border-radius:4px}.garden-shell .garden-course-row:disabled{gap:8px}@media(max-width:600px){.garden-shell .garden-course-row{padding:10px 11px;gap:5px}.garden-picker-trees{height:11px;gap:1px}.garden-picker-heading{margin-bottom:12px}.garden-picker-legend{font-size:11px}.garden-course-line strong{font-size:15px}.garden-course-line>span{font-size:11px}}
+
+/* Tab 2 dashboard: readable at the actual split-pane width, not just desktop viewport. */
+.garden-panel .map-quiz-home{font-size:16px;line-height:1.4;gap:10px;padding:clamp(2px,1cqw,8px);min-width:0}
+.garden-panel .map-quiz-home .garden-home-head{font-size:20px;gap:4px 10px}
+.garden-panel .map-quiz-home .garden-home-head>small{font-size:15px;font-weight:600;color:#c3dcca;font-variant-numeric:tabular-nums}
+.garden-panel .map-quiz-home .garden-scope-note summary{font-size:18px;line-height:1.4;cursor:pointer}
+.garden-panel .map-quiz-home .garden-scope-note>small{font-size:14px;line-height:1.5}
+.garden-panel .map-quiz-home .garden-home-metrics{font-size:14px;gap:6px 12px;line-height:1.5}
+.garden-panel .map-quiz-home .garden-home-metrics b{font-size:16px;font-variant-numeric:tabular-nums}
+.garden-panel .map-quiz-home .garden-home-track{height:6px}
+.garden-panel .map-quiz-home .garden-effort-settings{gap:9px;padding:12px;margin:5px 0}
+.garden-panel .map-quiz-home .garden-effort-heading>strong{font-size:20px}
+.garden-panel .map-quiz-home .garden-effort-heading>b{font-size:18px;white-space:normal;text-align:right}
+.garden-panel .map-quiz-home .garden-effort-settings input[type=range]{height:24px;margin:0;min-width:0}
+.garden-panel .map-quiz-home .garden-effort-labels,.garden-panel .map-quiz-home .garden-effort-settings>small{font-size:14px;line-height:1.4}
+.garden-panel .map-quiz-home .garden-effort-labels{gap:6px}
+.garden-panel .map-quiz-home .garden-review-intensity button{font-size:15px;min-height:40px;padding:6px 3px;line-height:1.25}
+.garden-panel .map-quiz-home .garden-effort-targets{gap:8px}
+.garden-panel .map-quiz-home .garden-effort-targets span{font-size:14px;line-height:1.35;padding:9px 10px;min-width:0}
+.garden-panel .map-quiz-home .garden-effort-targets b{font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+.garden-panel .map-quiz-home .garden-mode-options{gap:10px}
+.garden-panel .map-quiz-home .garden-mode-card{padding:10px 12px;gap:7px;grid-template-rows:auto auto}
+.garden-panel .map-quiz-home .garden-mode-top{grid-template-columns:32px minmax(0,1fr) 18px;gap:9px;min-height:48px}
+.garden-panel .map-quiz-home .garden-mode-symbol{width:32px;font-size:29px}
+.garden-panel .map-quiz-home .garden-mode-copy{gap:3px}
+.garden-panel .map-quiz-home .garden-mode-copy strong{font-size:21px;line-height:1.25}
+.garden-panel .map-quiz-home .garden-mode-copy small{font-size:14px;line-height:1.4;color:#cce4d2}
+.garden-panel .map-quiz-home .garden-mode-foot{font-size:14px;line-height:1.3;min-height:29px;padding-top:7px;gap:8px;flex-wrap:wrap}
+.garden-panel .map-quiz-home .garden-mode-foot strong{font-size:24px;line-height:1.15}
+.garden-panel .map-quiz-home .garden-forecast-launcher{margin-top:0}
+.garden-panel .map-quiz-home .garden-forecast-launch{padding:10px 12px;gap:9px;min-height:60px}
+.garden-panel .map-quiz-home .garden-forecast-launch strong{font-size:18px;line-height:1.3}
+.garden-panel .map-quiz-home .garden-forecast-launch small{font-size:14px;line-height:1.3}
+@container (max-width:380px){
+ .garden-panel .map-quiz-home{gap:9px;padding:2px}
+ .garden-panel .map-quiz-home .garden-home-head{font-size:18px}
+ .garden-panel .map-quiz-home .garden-home-head>small{font-size:14px}
+ .garden-panel .map-quiz-home .garden-effort-settings{padding:10px;gap:8px}
+ .garden-panel .map-quiz-home .garden-effort-heading>strong{font-size:18px}
+ .garden-panel .map-quiz-home .garden-effort-heading>b{font-size:16px}
+ .garden-panel .map-quiz-home .garden-review-intensity button{font-size:14px;min-height:42px}
+ .garden-panel .map-quiz-home .garden-effort-targets span{padding:8px;font-size:13px}
+ .garden-panel .map-quiz-home .garden-effort-targets b{font-size:22px}
+ .garden-panel .map-quiz-home .garden-mode-card{padding:9px;gap:6px}
+ .garden-panel .map-quiz-home .garden-mode-top{grid-template-columns:28px minmax(0,1fr) 14px;gap:7px}
+ .garden-panel .map-quiz-home .garden-mode-symbol{width:28px;font-size:26px}
+ .garden-panel .map-quiz-home .garden-mode-copy strong{font-size:19px}
+ .garden-panel .map-quiz-home .garden-mode-copy small,.garden-panel .map-quiz-home .garden-mode-foot{font-size:14px}
+ .garden-panel .map-quiz-home .garden-mode-foot strong{font-size:23px}
+}
+@media(pointer:coarse){.garden-panel .map-quiz-home .garden-review-intensity button{min-height:44px}}
