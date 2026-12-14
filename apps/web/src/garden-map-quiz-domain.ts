@@ -70,7 +70,7 @@ function mapDailyTasks(d:ReturnType<typeof mapDayPlan>,pace:number):Task[]{
  });
  return mapTasks(seen.slice(0,limit));
 }
-function mapOptionOrder(q:MapQuestion,seed:number){let a=[0,1,2,3],x=(seed+Number(q.id.split(':')[1]))>>>0;for(let i=3;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function mapOptionOrder(q:MapQuestion,seed:number){let a=[0,1,2,3],x=(seed+(q.id.startsWith('N2KANJI:')?Array.from(q.id).reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0),0):Number(q.id.split(':')[1])))>>>0;for(let i=3;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /** Forecast on a copy, assuming completion of each future day's assigned questions. */
 function mapForecast(events:Event[],day:string,plan:EffortPlan,mode:ReviewMode){
