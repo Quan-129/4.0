@@ -4,6 +4,7 @@ import type {MindNode} from './mindmap-domain';
 import type {GardenCurriculum,GardenCourseCode,GardenPart as Part} from './garden-domain';
 import {useGarden,type GardenStore,type Mode,type Session} from './garden-store';
 import GardenMapQuiz from './GardenMapQuiz';
+import {usePublishTutorContext} from './tutor-context';
 import {GardenTabSwitch,GardenEffortSettings,GardenModeCard,GardenHomeProgress} from './GardenStudyUI';
 import {lawMapQuizDomain} from './garden-map-quiz-domain';
 import {thoughtMapQuizDomain} from './sp1037-map-domain';
@@ -200,6 +201,9 @@ return function GardenView({store,shadow,exit}:GardenProps){
  useEffect(()=>{if(mapMode)pushStudyMap()},[mapMode,mapStudyQuestion?.id]);
  const studyChapter=panelOpen&&task&&leaf?'ch:'+leaf.chapter:null;
  const game=useMemo(()=>task?.kind==='game'&&leaf?gameFor(leaf,task.variant??0):null,[task?.id,task?.variant,leaf?.id]);
+ const tutorLeaf=panelOpen&&task?leaf:byId.get(selected);
+ const tutorGame=panelOpen&&task?.kind==='game'?game:null;
+ usePublishTutorContext(mapMode?null:{key:code+':leaf:'+(tutorLeaf?.id??selected)+':'+(panelOpen&&task?task.id:'view'),course:code,title:tutorLeaf?'Chương '+tutorLeaf.chapter+' · '+tutorLeaf.part.title:title,source:tutorLeaf?.part.sourceLabel,knowledge:tutorLeaf?tutorLeaf.typing:leaves.slice(0,12).map(l=>l.part.title).join(' · '),question:tutorGame?.prompt,options:tutorGame?.options,explanation:tutorGame?.explanation,answered:!!tutorGame&&feedback!==null});
  useEffect(()=>{if(studyChapter)setFocus(studyChapter)},[studyChapter]);
  const count=leaves.filter(l=>get(l).grown).length,need=leaves.filter(l=>{const h=get(l);return h.grown&&(h.due===null||h.due<=today)}).length;
  const stored=store.effortPlan??makeEffortPlan(today,5,leaves.length-count,0);
