@@ -341,6 +341,18 @@ try{
  await project.locator('.node[data-id="map:4.1.0"][data-learned="true"]').waitFor();
  assert.match(await fast.locator('.garden-stats').textContent(),/5\/200/);
  await fast.reload();await fast.locator('.map-quiz-home').waitFor();assert.match(await fast.locator('.garden-stats').textContent(),/5\/200/);
+ await fast.locator('.garden-map-picker select').selectOption('14');await project.locator('body[data-focus-id="map:14"]').waitFor();
+ await fast.getByRole('button',{name:'Luyện cây đang chọn',exact:true}).click();
+ await fast.locator('.map-quiz-answers button').filter({hasText:'Z = (Ts − TE)/σ'}).filter({hasNotText:'σ²'}).click();
+ await fast.getByRole('button',{name:'Đã hiểu – tiếp tục'}).click();
+ await fast.locator('.map-quiz-answers button').filter({hasText:'Âm'}).click();
+ await fast.getByRole('button',{name:'Đã hiểu – tiếp tục'}).click();
+ await fast.getByRole('button',{name:'Đánh dấu nút B',exact:true}).click();
+ assert.equal(await fast.getByRole('button',{name:'Đánh dấu nút B',exact:true}).getAttribute('aria-pressed'),'true');
+ await fast.getByRole('textbox',{name:'Kết quả tính toán'}).fill('-0,44');await fast.getByRole('button',{name:'Kiểm tra',exact:true}).click();
+ await project.locator('.node[data-id="map:14.0.2"][data-learned="true"]').waitFor();
+ assert.match(await fast.locator('.garden-stats').textContent(),/8\/200/);
+
  await fastContext.close();
  console.log('PASS Garden Quick Play, session percent, understood shortcut, progress, feedback reload, offline, mobile and original shadowing isolation');
 }finally{await browser?.close();server.kill()}
