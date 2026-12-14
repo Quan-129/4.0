@@ -1,20 +1,33 @@
-import {gardenCurricula,health,dayKey,type GardenCourseCode} from './garden-domain';
-import {projectTopics,projectQuestions} from './im1025-map-data';
-import {marketingTopics,marketingQuestions} from './im1019-map-data';
-import type {GardenStore} from './garden-store';
-import type {GardenShadow} from './Garden';
+import {useEffect,useMemo,useState,type CSSProperties} from 'react';
+import {gardenCurricula,dayKey} from './garden-domain';
+import {useGarden,type GardenStore} from './garden-store';
+import {lawMapQuizDomain,type MapQuizDomain} from './garden-map-quiz-domain';
+import {thoughtMapQuizDomain} from './sp1037-map-domain';
+import {marketingMapQuizDomain} from './im1019-map-domain';
+import {projectMapQuizDomain} from './im1025-map-domain';
+import {useKanjiGardenBank} from './kanji-garden-bank';
+import {makeEffortPlan} from './garden-effort-domain';
 import type {Course} from './domain';
-type Supported=Record<GardenCourseCode,{store:GardenStore,shadow:GardenShadow}>;
-export default function GardenCoursePicker({catalog,stores,open,exit}:{catalog:Course[],stores:Supported,open:(code:string)=>void,exit:()=>void}){
- const today=dayKey();
- const courses=[{code:'SP1037',title:gardenCurricula.SP1037.title},{code:'SP1007',title:gardenCurricula.SP1007.title},{code:'IM1019',title:'Marketing'},{code:'IM1025',title:'Quản lý dự án'},{code:'N2KANJI',title:'Hán tự N2'},...catalog.filter(c=>c.code!=='SP1037'&&c.code!=='SP1007'&&c.code!=='IM1019'&&c.code!=='IM1025'&&c.code!=='N2KANJI').map(c=>({code:c.code,title:c.title}))];
+const green=(k:number)=>'hsl(139, '+Math.min(62,30+k*6)+'%, '+Math.min(43,20+18*(1-Math.exp(-k/4)))+'%)';
+function CourseRow({code,title,store,domain,today,open}:{code:string;title:string;store?:GardenStore;domain?:MapQuizDomain;today:string;open:(code:string)=>void}){
+ const d=useMemo(()=>{if(!store?.ready||!domain)return null;const plan=store.effortPlan??makeEffortPlan(today,5,domain.mapQuestionCount,0,'quick');return domain.mapDayPlan(store.events,today,plan,plan.reviewMode??'quick')},[store?.ready,store?.events,store?.effortPlan,domain,today]);
+ const available=!!store,topics=domain?.mapTopics??[],progress=d?.p.topics??[],count=topics.length,complete=d?.p.complete??0;
+ const percent=d?.percent??0,cycle=d?.cycle??1,fill=d?.fill??0,style={'--picker-effort-base':cycle===1?'#34483b':green(cycle-1),'--picker-effort-color':green(cycle),'--picker-effort-fill':fill+'%'} as CSSProperties;
+ return <button className="garden-course-row" data-course={code} disabled={!available} onClick={()=>open(code)}>
+ <span className="garden-course-line"><strong>{title}</strong><span>{d?complete+'/'+count+' cây sáng':available?domain?'Đang tải tiến độ…':'16 bài · đang tải học liệu':'Chưa có cây'}</span></span>
+ {available?<><span className="garden-picker-trees" role="progressbar" aria-label={'Tiến độ cây Tab 2 '+title} aria-valuemin={0} aria-valuemax={count||16} aria-valuenow={complete} aria-valuetext={d?complete+'/'+count+' cây sáng, '+d.p.correct+'/'+domain!.mapQuestionCount+' câu đúng':'Chưa tải tiến độ'}>{Array.from({length:count||16},(_,i)=>{const t=topics[i],p=progress[i],ratio=p?.total?p.correct/p.total:0;return <span key={i} className="garden-picker-tree" data-tree={t?.n??i+1} data-complete={!!p&&p.total>0&&p.correct===p.total} data-state={p?.state??'new'} title={(t?.title??'Bài '+(60+i))+' · '+(p?p.correct+'/'+p.total+' câu đúng':'Chưa tải')}><i style={{width:ratio*100+'%'}}/></span>})}</span>
+ <span className="garden-picker-coverage">{d?d.p.correct+'/'+domain!.mapQuestionCount+' câu đúng · '+Math.round(d.p.correct/Math.max(1,domain!.mapQuestionCount)*100)+'%':'Tiến độ Tab 2 chưa tải'}<span aria-hidden="true">→</span></span>
+ <span className="garden-picker-daily-label"><span>Chăm sóc hôm nay{d?' · '+d.units+'/'+d.goal+' câu':''}</span><b data-picker-effort={d?percent:undefined}>{d?'x'+cycle+' · '+percent+'%':'—'}</b></span>
+ <span className="garden-picker-daily-track" style={style} role="progressbar" aria-label={'Chăm sóc hôm nay '+title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={fill} aria-valuetext={d?percent+'%, vòng '+cycle+', '+d.units+'/'+d.goal+' câu':'Chưa tải tiến độ'}><i/></span></>:<span className="garden-course-track unavailable" aria-hidden="true"/>}
+ </button>
+}
+export default function GardenCoursePicker({catalog,account,open,exit}:{catalog:Course[],account:string,open:(code:string)=>void,exit:()=>void}){
+ const thought=useGarden(account,'SP1037','maps'),law=useGarden(account,'SP1007','maps'),marketing=useGarden(account,'IM1019','maps'),project=useGarden(account,'IM1025','maps'),kanji=useGarden(account,'N2KANJI','maps');
+ const {bank}=useKanjiGardenBank(account),[today,setToday]=useState(dayKey);
+ useEffect(()=>{const refresh=()=>setToday(dayKey());const id=window.setInterval(refresh,1000);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{clearInterval(id);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}},[]);
+ const courses=[{code:'SP1037',title:gardenCurricula.SP1037.title,store:thought,domain:thoughtMapQuizDomain},{code:'SP1007',title:gardenCurricula.SP1007.title,store:law,domain:lawMapQuizDomain},{code:'IM1019',title:'Marketing',store:marketing,domain:marketingMapQuizDomain},{code:'IM1025',title:'Quản lý dự án',store:project,domain:projectMapQuizDomain},{code:'N2KANJI',title:'Hán tự N2',store:kanji,domain:bank?.domain}];
+ const other=catalog.filter(c=>!courses.some(x=>x.code===c.code));
  return <section className="garden-shell garden-course-picker" aria-label="Chọn môn Vườn tri thức">
- <header className="garden-picker-heading"><div><small>KNOWLEDGE GARDEN</small><h1>Chọn môn học</h1></div><button onClick={exit}>← Học tập</button></header>
- <div className="garden-course-list">{courses.map(c=>{const active=c.code==='SP1037'||c.code==='SP1007',curriculum=active?gardenCurricula[c.code as GardenCourseCode]:null,s=active?stores[c.code as GardenCourseCode]:null,available=!!s&&s.store.ready&&s.shadow.ready,total=curriculum?.leaves.length??0;
- const done=available?curriculum!.leaves.filter(l=>{const x=s!.shadow.state(l.cluster.id);return health(s!.store.events,l.id,today,x.selfReported||x.done.has(l.index)).grown}).length:0;
- return <button key={c.code} className="garden-course-row" data-course={c.code} disabled={!available&&c.code!=='IM1019'&&c.code!=='IM1025'&&c.code!=='N2KANJI'} onClick={()=>open(c.code)}>
- <span className="garden-course-line"><strong>{c.title}</strong><span>{available?done+'/'+total+' lá':active?'Đang tải…':c.code==='IM1019'?marketingTopics.length+' cây · '+marketingQuestions.length+' câu':c.code==='IM1025'?projectTopics.length+' cây · '+projectQuestions.length+' nhiệm vụ':c.code==='N2KANJI'?'16 bài · 239 mục · 956 nhiệm vụ':'Chưa có cây'}</span></span>
- {available?<span className="garden-course-track" role="progressbar" aria-label={'Tiến độ '+c.title} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><i style={{width:done/Math.max(1,total)*100+'%'}}/></span>:<span className="garden-course-track unavailable" aria-hidden="true"/>}
- {available&&<span className="garden-course-bottom"><span>{Math.round(done/Math.max(1,total)*100)}% đã học{c.code==='SP1007'?' · 6 chương · Ngày '+curriculum!.range:''}</span><span aria-hidden="true">→</span></span>}
- </button>})}</div></section>
+ <header className="garden-picker-heading"><div><small>KNOWLEDGE GARDEN · TAB 2</small><h1>Chọn môn học</h1><p className="garden-picker-legend">Mỗi đoạn là một cây, từ trái sang phải theo thứ tự bài học.</p></div><button onClick={exit}>← Học tập</button></header>
+ <div className="garden-course-list">{courses.map(c=><CourseRow key={c.code} {...c} today={today} open={open}/>)}{other.map(c=><CourseRow key={c.code} code={c.code} title={c.title} today={today} open={open}/>)}</div></section>
 }
