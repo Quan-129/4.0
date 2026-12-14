@@ -26,7 +26,9 @@ export function validatePlan(raw:unknown):Plan{
 export const blankJournal=():Journal=>({rows:{},pending:{}});
 export const taskFor=(p:Plan,d:number,t:string)=>p.days[d]?.tasks.includes(t)?p.tasks.find(x=>x.id===t):undefined;
 export const dayTasks=(p:Plan,d:number)=>p.days[d].tasks.map(t=>p.tasks.find(x=>x.id===t)!);
-export const todayIndex=(p:Plan,now=new Date())=>{const day=new Intl.DateTimeFormat('sv-SE',{timeZone:p.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);return Math.max(0,Math.min(p.days.length-1,Math.round((Date.parse(day)-Date.parse(p.days[0].date))/86400000)))};
+export function calendarDate(p:Plan,now=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:p.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);const part=(type:string)=>parts.find(x=>x.type===type)!.value;return part('year')+'-'+part('month')+'-'+part('day')}
+export function calendarStatus(p:Plan,now=new Date()){const date=calendarDate(p,now),offset=Math.round((Date.parse(date)-Date.parse(p.days[0].date))/86400000);return {date,index:Math.max(0,Math.min(p.days.length-1,offset)),phase:offset<0?'before' as const:offset>=p.days.length?'after' as const:'active' as const}}
+export const todayIndex=(p:Plan,now=new Date())=>calendarStatus(p,now).index;
 export const outcomeOptions=(t:Task)=>t.kind==='med'?['','taken','skipped']:t.kind==='epi'?['','applied','paused']:t.kind==='care'?['','done','skipped']:[];
 export const scheduleDefault=()=>({times:{} as Record<string,string>,confirmed:false});
 export function validValue(p:Plan,key:string,value:unknown):value is Value{
