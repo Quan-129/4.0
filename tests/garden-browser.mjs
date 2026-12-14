@@ -350,12 +350,13 @@ try{
  const viewportBox=await notebook.boundingBox();await fast.mouse.move(viewportBox.x+viewportBox.width*.5,viewportBox.y+viewportBox.height*.5);await fast.mouse.wheel(0,-140);
  await fast.waitForFunction(()=>Number(document.querySelector('[data-notebook-zoom]').dataset.notebookZoom)>100);
  assert.ok((await notebookPage.boundingBox()).width>initialPage.width,'wheel enlarges the notebook itself');
- const scrollBefore=await notebook.evaluate(el=>el.scrollTop);
+ await notebook.evaluate(el=>{el.scrollTop=0});await fast.mouse.move(viewportBox.x+viewportBox.width*.5,viewportBox.y+viewportBox.height*.5);await fast.mouse.wheel(0,-180);await fast.waitForFunction(()=>Number(document.querySelector('[data-notebook-zoom]').dataset.notebookZoom)>180);const scrollBefore=await notebook.evaluate(el=>{el.scrollTop=0;return el.scrollTop});
  await fast.mouse.move(viewportBox.x+viewportBox.width*.55,viewportBox.y+viewportBox.height*.65);await fast.mouse.down();await fast.mouse.move(viewportBox.x+viewportBox.width*.55,viewportBox.y+viewportBox.height*.3,{steps:8});await fast.mouse.up();
  assert.ok(await notebook.evaluate(el=>el.scrollTop)>scrollBefore,'drag pans notebook');
  await zoomControl.click();assert.equal(await zoomControl.getAttribute('data-notebook-zoom'),'100');
  assert.equal(await notebook.evaluate(el=>el.scrollTop),0);
 
+ const beforeFrame=Number(await lessonPane.getAttribute('data-lesson-frame'));await lessonPane.getByRole('button',{name:'Phóng to vở ghi',exact:true}).click();const savedZoom=await zoomControl.getAttribute('data-notebook-zoom');await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();assert.equal(Number(await lessonPane.getAttribute('data-lesson-frame')),beforeFrame+1);assert.equal(await zoomControl.getAttribute('data-notebook-zoom'),savedZoom,'keep zoom between frames');await zoomControl.click();
  await lessonPane.getByRole('button',{name:'Bài tập mẫu',exact:true}).click();
  await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();await lessonPane.locator('.tree-lesson-flow').waitFor();
  await lessonPane.getByRole('button',{name:'Đã hiểu – đóng',exact:true}).click();
