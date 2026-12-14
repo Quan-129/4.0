@@ -331,7 +331,12 @@ try{
  const project=fast.frameLocator('.law-map-frame');await project.locator('body[data-map-trees="32"][data-total-nodes="436"]').waitFor();
  assert.match(await fast.locator('.garden-stats').textContent(),/0\/320/);
  await fast.locator('.garden-map-picker select').selectOption('32');await project.locator('body[data-focus-id="map:32"]').waitFor();
+ await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
+ await fast.getByRole('dialog',{name:'Trợ lý AI học tập'}).waitFor();
+ await fast.locator('.study-ai-context').filter({hasText:'Cây 32'}).waitFor();
  await fast.locator('.garden-map-picker select').selectOption('4');await project.locator('body[data-focus-id="map:4"]').waitFor();
+ await fast.locator('.study-ai-context').filter({hasText:'Cây 4'}).waitFor();
+ await fast.getByRole('button',{name:'Đóng trợ lý AI'}).click();
  await fast.getByRole('button',{name:'Luyện cây đang chọn',exact:true}).click();
  for(const label of ['Kết thúc A → bắt đầu B','Bắt đầu A → bắt đầu B','Kết thúc A → kết thúc B','Bắt đầu A → kết thúc B']){
   await fast.locator('.map-quiz-answers button').filter({hasText:label}).click();
@@ -349,6 +354,10 @@ try{
  await fast.getByRole('button',{name:'Đã hiểu – tiếp tục'}).click();
  await fast.getByRole('button',{name:'Đánh dấu nút B',exact:true}).click();
  assert.equal(await fast.getByRole('button',{name:'Đánh dấu nút B',exact:true}).getAttribute('aria-pressed'),'true');
+ await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
+ await fast.locator('.study-ai-context').filter({hasText:'Cây 14'}).waitFor();
+ await fast.locator('.study-ai-context').filter({hasText:'Quiz 10'}).waitFor();
+ await fast.getByRole('button',{name:'Đóng trợ lý AI'}).click();
  await fast.getByRole('textbox',{name:'Kết quả tính toán'}).fill('-0,44');await fast.getByRole('button',{name:'Kiểm tra',exact:true}).click();
  await project.locator('.node[data-id="map:14.0.2"][data-learned="true"]').waitFor();
  assert.match(await fast.locator('.garden-stats').textContent(),/8\/320/);
