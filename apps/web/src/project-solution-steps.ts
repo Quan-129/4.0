@@ -1,12 +1,12 @@
 import type {MapQuestion} from './sp1007-map-questions.ts';
 export type CaseTable=NonNullable<MapQuestion['caseTable']>;
 export type Ref={row:number;col:number;label:string};
-export type SolutionStep={title:string;formula:string;substitution:string;meaning:string;refs:Ref[];headers:string[];rows:string[][];active:number;bars?:{id:string;es:number;ef:number}[]};
+export type SolutionStep={title:string;formula:string;substitution:string;meaning:string;refs:Ref[];headers:string[];rows:string[][];active:number;resultRefs?:{row:number;col:number}[];bars?:{id:string;es:number;ef:number}[]};
 const fmt=(n:number)=>Number.isFinite(n)?String(Math.round(n*10000)/10000):'—';
 const ref=(t:CaseTable,r:number,c:number,label?:string):Ref=>({row:r,col:c,label:label??t.rows[r][0]+' · '+t.headers[c]});
 function builder(headers:string[],rows:string[][]){
  const steps:SolutionStep[]=[];
- const add=(title:string,formula:string,substitution:string,meaning:string,refs:Ref[],active=-1,bars?:SolutionStep['bars'])=>steps.push({title,formula,substitution,meaning,refs,headers:[...headers],rows:rows.map(r=>[...r]),active,bars:bars?.map(b=>({...b}))});
+ const add=(title:string,formula:string,substitution:string,meaning:string,refs:Ref[],active=-1,bars?:SolutionStep['bars'],resultRefs?:SolutionStep['resultRefs'])=>steps.push({title,formula,substitution,meaning,refs,headers:[...headers],rows:rows.map(r=>[...r]),active,resultRefs,bars:bars?.map(b=>({...b}))});
  return {steps,add};
 }
 const sum=(a:number[])=>a.reduce((s,v)=>s+v,0);
@@ -15,11 +15,11 @@ function network(q:MapQuestion,t:CaseTable){
  const es:Record<string,number>={},ef:Record<string,number>={},ls:Record<string,number>={},lf:Record<string,number>={};
  const rows=ids.map((id,i)=>[id,fmt(dur[i]),'—','—','—','—','—']);const b=builder(['Công tác','t','ES','EF','LS','LF','SL'],rows);
  for(let i=0;i<ids.length;i++){const id=ids[i],p=pred[i],values=p.map(x=>ef[x]);if(values.some(v=>!Number.isFinite(v)))return [];es[id]=values.length?Math.max(...values):0;ef[id]=es[id]+dur[i];rows[i][2]=fmt(es[id]);rows[i][3]=fmt(ef[id]);const inputs=[ref(t,i,1),ref(t,i,2)];
- b.add('Lượt đi · công tác '+id,'ES = max(EF tiền nhiệm); EF = ES + t',(p.length?'ES_'+id+' = max('+values.join(', ')+') = '+es[id]:'ES_'+id+' = 0 (không có tiền nhiệm)')+'\nEF_'+id+' = '+es[id]+' + '+dur[i]+' = '+ef[id],(p.length?p.map(x=>'EF_'+x+' = '+ef[x]+' lấy từ bảng kết quả bước trước').join('; ')+'. ':'Không cần chờ công tác trước. ')+'Công tác '+id+' bắt đầu tại '+es[id]+', kết thúc tại '+ef[id]+'.',inputs,i,ids.filter(x=>x in ef).map(x=>({id:x,es:es[x],ef:ef[x]})));
+ b.add('Lượt đi · công tác '+id,'ES = max(EF tiền nhiệm); EF = ES + t',(p.length?'ES_'+id+' = max('+values.join(', ')+') = '+es[id]:'ES_'+id+' = 0 (không có tiền nhiệm)')+'\nEF_'+id+' = '+es[id]+' + '+dur[i]+' = '+ef[id],(p.length?p.map(x=>'EF_'+x+' = '+ef[x]+' lấy từ bảng kết quả bước trước').join('; ')+'. ':'Không cần chờ công tác trước. ')+'Công tác '+id+' bắt đầu tại '+es[id]+', kết thúc tại '+ef[id]+'.',inputs,i,ids.filter(x=>x in ef).map(x=>({id:x,es:es[x],ef:ef[x]})),p.map(x=>({row:ids.indexOf(x),col:3})));
  }
  const end=Math.max(...Object.values(ef)),bars=ids.map(id=>({id,es:es[id],ef:ef[id]}));
  for(let i=ids.length-1;i>=0;i--){const id=ids[i],next=ids.filter((_,j)=>pred[j].includes(id)),values=next.map(x=>ls[x]);lf[id]=values.length?Math.min(...values):end;ls[id]=lf[id]-dur[i];rows[i][4]=fmt(ls[id]);rows[i][5]=fmt(lf[id]);rows[i][6]=fmt(ls[id]-es[id]);
- b.add('Lượt về · công tác '+id,'LF = min(LS kế nhiệm); LS = LF − t; SL = LS − ES',(next.length?'LF_'+id+' = min('+values.join(', ')+') = '+lf[id]:'LF_'+id+' = '+end+' (kết thúc dự án)')+'\nLS_'+id+' = '+lf[id]+' − '+dur[i]+' = '+ls[id]+'\nSL_'+id+' = '+ls[id]+' − '+es[id]+' = '+(ls[id]-es[id]),(next.length?next.map(x=>'LS_'+x+' = '+ls[x]+' từ bước trước').join('; ')+'. ':'Lấy thời điểm kết thúc lớn nhất từ lượt đi. ')+'Dự trữ '+(ls[id]-es[id])+'; '+(ls[id]===es[id]?'đây là công tác găng.':'có thể trì hoãn trong giới hạn dự trữ toàn phần.'),[ref(t,i,2),...next.map(x=>ref(t,ids.indexOf(x),1))],i,bars);
+ b.add('Lượt về · công tác '+id,'LF = min(LS kế nhiệm); LS = LF − t; SL = LS − ES',(next.length?'LF_'+id+' = min('+values.join(', ')+') = '+lf[id]:'LF_'+id+' = '+end+' (kết thúc dự án)')+'\nLS_'+id+' = '+lf[id]+' − '+dur[i]+' = '+ls[id]+'\nSL_'+id+' = '+ls[id]+' − '+es[id]+' = '+(ls[id]-es[id]),(next.length?next.map(x=>'LS_'+x+' = '+ls[x]+' từ bước trước').join('; ')+'. ':'Lấy thời điểm kết thúc lớn nhất từ lượt đi. ')+'Dự trữ '+(ls[id]-es[id])+'; '+(ls[id]===es[id]?'đây là công tác găng.':'có thể trì hoãn trong giới hạn dự trữ toàn phần.'),[ref(t,i,2),...next.map(x=>ref(t,ids.indexOf(x),1))],i,bars,[...next.map(x=>({row:ids.indexOf(x),col:4})),{row:i,col:2}]);
  }
  const critical=ids.filter(id=>ls[id]===es[id]);
  b.add('Kết luận lịch dự án','T = max(EF); SL = 0 ⇒ công tác găng','T = max('+Object.values(ef).join(', ')+') = '+end,'Các công tác găng: '+critical.join(', ')+'. Các mốc ES/EF/LS/LF đã hoàn tất trong bảng.',[], -1,bars);
@@ -66,6 +66,16 @@ function crash(q:MapQuestion,t:CaseTable){
  if(q.map===18){for(let i=0;i<ids.length;i++)b.add('Giới hạn rút · '+ids[i],'t tối thiểu = t bình thường − rút tối đa',d[i]+' − '+limit[i]+' = '+(d[i]-limit[i]),'Thời gian tối thiểu của '+ids[i]+' là '+(d[i]-limit[i])+' tuần; không được rút vượt giới hạn.',[ref(t,i,2),ref(t,i,4)],i)}
  return b.steps;
 }
+function simple(q:MapQuestion,t:CaseTable){
+ if(t.headers[1]==='Cung'){
+ const arcs=t.rows.flatMap(([id,raw,d])=>raw.split(', ').map(c=>({id,from:c.split('→')[0],to:c.split('→')[1],d:Number(d)}))),nodes=Array.from(new Set(arcs.flatMap(a=>[a.from,a.to]))).sort((a,b)=>Number(a)-Number(b)),early:Record<string,number>={},late:Record<string,number>={},rows=nodes.map(n=>[n,'—','—']);const b=builder(['Sự kiện','Sớm','Muộn'],rows);
+ for(let i=0;i<nodes.length;i++){const n=nodes[i],a=arcs.filter(a=>a.to===n),v=a.map(a=>early[a.from]+a.d);early[n]=v.length?Math.max(...v):0;rows[i][1]=fmt(early[n]);b.add('AOA · sự kiện '+n,'E(j) = max(E(i) + tᵢⱼ)',a.length?'max('+a.map(x=>early[x.from]+' + '+x.d).join(', ')+') = '+early[n]:'E('+n+') = 0','Thời điểm sớm của sự kiện '+n+'. '+a.map(x=>'Cung '+x.from+'→'+x.to+': E('+x.from+') từ bước trước; thời lượng '+x.d+' từ đề.').join(' '),a.map(x=>ref(t,t.rows.findIndex(r=>r[0]===x.id),2)),i,undefined,a.map(x=>({row:nodes.indexOf(x.from),col:1})))}
+ const T=Math.max(...Object.values(early));for(let i=nodes.length-1;i>=0;i--){const n=nodes[i],a=arcs.filter(a=>a.from===n);late[n]=a.length?Math.min(...a.map(x=>late[x.to]-x.d)):T;rows[i][2]=fmt(late[n]);b.add('AOA · lượt về '+n,'L(i) = min(L(j) − tᵢⱼ)',a.length?'min('+a.map(x=>late[x.to]+' − '+x.d).join(', ')+') = '+late[n]:'L('+n+') = '+T,'Lấy thời điểm muộn của sự kiện kế tiếp và trừ thời lượng cung. '+(late[n]===early[n]?'Sự kiện không có độ dự trữ.':''),a.map(x=>ref(t,t.rows.findIndex(r=>r[0]===x.id),2)),i,undefined,a.map(x=>({row:nodes.indexOf(x.to),col:2})))}return b.steps
+ }
+ if(t.headers.includes('Lũy kế cuối tuần 2')){const rows=t.headers.slice(1).map(h=>[h,'—']);const b=builder(['Khoảng','Thực tế − kế hoạch'],rows);for(let c=1;c<t.headers.length;c++){const p=Number(t.rows[0][c]),a=Number(t.rows[1][c]);rows[c-1][1]=fmt(a-p);b.add('So sánh chi phí · '+t.headers[c],'Chênh lệch = thực tế − kế hoạch',a+' − '+p+' = '+(a-p),'Lấy hai ô cùng cột. Dương nghĩa là thực chi cao hơn kế hoạch; chưa phản ánh giá trị công việc hoàn thành.',[ref(t,0,c),ref(t,1,c)],c-1)}return b.steps}
+ if(t.headers.length===2&&t.headers[1].includes('CPGT')){const rows=t.rows.map(r=>[...r,'—']);const b=builder([...t.headers,'Giảm so với hàng trước'],rows);for(let i=0;i<t.rows.length;i++){const cur=Number(t.rows[i][1]),prev=i?Number(t.rows[i-1][1]):cur;rows[i][2]=i?fmt(prev-cur):'—';b.add('Tra CPGT · '+t.rows[i][0]+' tuần',i?'Mức giảm = CPGT trước − CPGT sau':'CPGT lấy trực tiếp từ bảng',i?prev+' − '+cur+' = '+(prev-cur):fmt(cur),'Chi phí gián tiếp theo thời gian dự án. '+(i?'So sánh hai hàng thời lượng liên tiếp.':'Mốc ban đầu theo bảng.'),i?[ref(t,i-1,1),ref(t,i,1)]:[ref(t,i,1)],i)}return b.steps}
+ return [];
+}
 export function solutionSteps(q:MapQuestion):SolutionStep[]{
  const t=q.caseTable;if(!t)return [];const h=t.headers;
  if(h.includes('% thực hiện'))return evm(q,t);
@@ -73,5 +83,5 @@ export function solutionSteps(q:MapQuestion):SolutionStep[]{
  if(h.includes('a')&&h.includes('m')&&h.includes('b'))return threePoint(t);
  if(h.includes('CPTT')&&h.includes('CPGT'))return cost(t);
  if(h[1]==='Trước'&&t.rows.every(r=>Number.isFinite(Number(r[2]))))return network(q,t);
- return [];
+ return simple(q,t);
 }
