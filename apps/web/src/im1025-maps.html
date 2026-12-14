@@ -112,7 +112,7 @@ function detail(n,open=true){
  $('detailPanel').hidden=!open;
  world.querySelectorAll('.node.selected').forEach(g=>g.classList.remove('selected'));world.querySelector('[data-id="'+n.id+'"]')?.classList.add('selected');menu();
 }
-function pick(n){detail(n)}
+function pick(n){if(document.body.classList.contains('embedded')&&/^map:\d+$/.test(n.id)){detail(n,false);parent.postMessage({type:'sp1007-map-lesson',n:Number(n.id.split(':')[1])},'*');return}detail(n)}
 function load(i){const m=maps[i];if(!m)return;const n=nodes.find(n=>n.id==='map:'+m.n);if(n){detail(n,false);focus(n.id);save()}}
 function all(){selected='root';index=-1;if(document.body.classList.contains('embedded'))parent.postMessage({type:'sp1007-map-selected',n:0},'*');document.body.dataset.mapNumber='';$('title').textContent='Toàn cảnh · 32 cây tư duy';$('detailPanel').hidden=true;world.querySelectorAll('.node.selected').forEach(g=>g.classList.remove('selected'));menu();focus('root')}
 function menu(){
