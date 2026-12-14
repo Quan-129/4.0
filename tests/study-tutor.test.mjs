@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {parseTutorAnswer,normalizeTutorVisual,normalizeTutorFormat} from '../apps/web/src/tutor-blocks.mjs';
 import worker,{normalizePayload,TutorQuota} from '../workers/study-tutor.mjs';
 const context={key:'IM1025:map:14',course:'IM1025',title:'Cây 14 · PERT',source:'Quiz 10',knowledge:'TE=28',question:'Tính Z',answer:'-0.44',explanation:'(26−28)/√21',answered:false,table:{headers:['a'],rows:[['4']]}};
 const payload={context,question:'Giải thích giúp tôi',history:[]};
@@ -17,3 +18,5 @@ assert.equal(await (await worker.fetch(new Request('https://example.test/'),env)
 }finally{globalThis.fetch=old}});
 
 test('Durable quota allows 80 reservations and blocks the 81st',async()=>{let daily;const tx={get:async()=>daily,put:async(k,v)=>{daily=v}};const quota=new TutorQuota({storage:{transaction:async fn=>fn(tx)}});const reserve=()=>quota.fetch(new Request('https://quota.internal/reserve',{method:'POST'}));for(let i=0;i<80;i++)assert.equal((await reserve()).status,200);assert.equal((await reserve()).status,429);daily.day='2000-01-01';assert.equal((await reserve()).status,200);assert.equal(daily.count,1)});
+
+test('visual answers allowlist blocks, preserve safe fallback and chart numbers',()=>{const v={summary:'EVM',blocks:[{type:'tree',title:'Cây',root:'EVM',branches:[{label:'Chi phí',leaves:['CV','CPI']}]},{type:'table',title:'So sánh',headers:['PV','EV'],rows:[[320,240]]},{type:'steps',items:[{label:'Tính EV',detail:'BAC × %'}]},{type:'chart',kind:'bar',unit:'USD',points:[{label:'CV',value:-50},{label:'SV',value:-80},{label:'bad',value:'NaN'}]},{type:'formula',expression:'CV = EV − AC',symbols:[{label:'EV',detail:'Giá trị làm ra'}]},{type:'html',html:'<script>bad</script>'}]};const a=parseTutorAnswer('```json\n'+JSON.stringify(v)+'\n```');assert.equal(a.visual.blocks.length,5);assert.equal(a.visual.blocks[3].points[0].value,-50);assert.equal(a.visual.blocks[3].points.length,2);assert.match(a.answer,/320/);assert.equal(parseTutorAnswer('Văn bản thông thường.').answer,'Văn bản thông thường.');assert.equal(parseTutorAnswer('{"summary":"Công thức PERT","blocks":[').answer,'Công thức PERT');assert.equal(normalizeTutorVisual({blocks:[{type:'html',html:'bad'}]}),null);assert.equal(normalizeTutorFormat('custom'),'auto');assert.match(normalizePayload({...payload,format:'chart'})[0].content,/Ưu tiên biểu đồ/);});
