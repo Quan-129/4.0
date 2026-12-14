@@ -16,3 +16,11 @@ test('four fields light one leaf; review and daily effort remain separate',()=>{
  assert.equal(d.mapDayPlan([],day,plan,'quick').target,192);assert.equal(d.mapProgress(events,'2026-12-15').due,4);
  const fail={...events[3],event_id:'late',kind:'wrong' as const,created_at:day+'T13:00:00Z'};assert.equal(d.mapNodeProgress(d.mapProgress([...events,fail],day).h,day).find(n=>n.id===leaf)?.complete,false);
 });
+
+import {startGuided,advanceGuided,guidedPercent} from '../apps/web/src/kanji-guided-flow.ts';
+test('guided lesson automatically visits all five stages, retries mistakes without inflating progress',()=>{
+ let s=startGuided(3);assert.deepEqual(s.queue,[0,1,2]);assert.equal(s.step,1);assert.equal(guidedPercent(s),0);
+ s=advanceGuided(s,false);assert.deepEqual(s.queue,[1,2,0]);assert.equal(guidedPercent(s),0);
+ for(let j=0;j<3;j++)s=advanceGuided(s);assert.equal(s.step,2);assert.deepEqual(s.queue,[0,1,2]);assert.equal(guidedPercent(s),20);
+ for(let j=0;j<12;j++)s=advanceGuided(s);assert.equal(s.step,6);assert.equal(guidedPercent(s),100);assert.deepEqual(s.queue,[]);assert.deepEqual(advanceGuided(s),s)
+});
