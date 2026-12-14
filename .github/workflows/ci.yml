@@ -152,3 +152,22 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx vite build --config apps/web/vite.config.ts && node scripts/prepare-sw.mjs
       - run: node tests/garden-browser.mjs
+
+  personal-checklist-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:cloud
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:4188
+          VITE_SUPABASE_PUBLISHABLE_KEY: synthetic-test-key
+      - run: node tests/personal-checklist-browser.mjs
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:4188
