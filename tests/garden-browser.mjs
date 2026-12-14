@@ -216,7 +216,7 @@ try{
  assert.equal(await fast.locator('.law-map-shell .garden-tree-controls').count(),1);
  assert.equal(await fast.locator('.map-quiz-home .garden-mode-card').count(),3);
  assert.equal(await fast.locator('.map-quiz-home .garden-effort-settings').count(),1);
- const dashboard=await fast.locator('.map-quiz-home').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {title:size('.garden-home-head'),modeTitle:size('.garden-mode-copy strong'),modeDescription:size('.garden-mode-copy small'),target:size('.garden-effort-targets b'),intensity:size('.garden-review-intensity button'),width:el.clientWidth,scrollWidth:el.scrollWidth}});assert.ok(dashboard.title>=18&&dashboard.modeTitle>=19&&dashboard.modeDescription>=14&&dashboard.target>=22&&dashboard.intensity>=14,'Tab 2 dashboard readable type');assert.ok(dashboard.scrollWidth<=dashboard.width+2,'Tab 2 dashboard fits split pane');
+ const dashboard=await fast.locator('.map-quiz-home').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {title:size('.garden-home-head'),modeTitle:size('.garden-mode-copy strong'),modeDescription:size('.garden-mode-copy small'),target:size('.garden-effort-targets b'),intensity:size('.garden-review-intensity button'),width:el.clientWidth,scrollWidth:el.scrollWidth}});assert.ok(dashboard.title>=18&&dashboard.modeTitle>=19&&dashboard.modeDescription>=15&&dashboard.target>=22&&dashboard.intensity>=15,'Tab 2 dashboard readable type');assert.ok(dashboard.scrollWidth<=dashboard.width+2,'Tab 2 dashboard fits split pane');
 
  await fast.getByRole('button',{name:'Mở lịch học sắp tới',exact:true}).click();
  await fast.locator('.garden-forecast-dialog[open]').waitFor();
@@ -225,10 +225,14 @@ try{
  assert.match(await fast.locator('.map-quiz-home .garden-effort-targets').textContent(),/0\/72 câu/);
  await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().waitFor();
+ const quizType=await fast.locator('.garden-map-quiz').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {prompt:size('.garden-game-hero h3'),answer:size('.map-quiz-answers button span'),instruction:size('.garden-game-hero p')}});assert.ok(quizType.prompt>=25&&quizType.answer>=21&&quizType.instruction>=19,'enlarged actual quiz text');
+
  assert.equal(await fast.locator('.garden-map-quiz .map-quiz-answers button').count(),4);
  await mapFrame.locator('.node.studying-knowledge').first().waitFor();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().click();
  await fast.locator('.garden-map-quiz .garden-feedback').waitFor();
+ assert.ok(await fast.locator('.garden-map-quiz .garden-feedback p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=20),'large answer explanations');
+
  assert.match(await fast.locator('.garden-map-quiz .garden-feedback').textContent(),/Đáp án:/);
  assert.match(await fast.locator('.garden-stats').textContent(),/1\/360/);
  await fast.getByRole('button',{name:'Đã hiểu – tiếp tục',exact:true}).click();

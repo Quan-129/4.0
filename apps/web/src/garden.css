@@ -349,3 +349,44 @@ html:has(.garden-layout){scrollbar-gutter:stable}
  .garden-panel .map-quiz-home .garden-mode-foot strong{font-size:23px}
 }
 @media(pointer:coarse){.garden-panel .map-quiz-home .garden-review-intensity button{min-height:44px}}
+
+/* Tab 2: enlarge reading content, not just the surrounding cards. */
+.garden-panel .map-quiz-home .garden-effort-labels,.garden-panel .map-quiz-home .garden-effort-settings>small,.garden-panel .map-quiz-home .garden-mode-copy small,.garden-panel .map-quiz-home .garden-mode-foot,.garden-panel .map-quiz-home .garden-forecast-launch small,.garden-panel .map-quiz-home .garden-scope-note>small{font-size:17px;line-height:1.45}
+.garden-panel .map-quiz-home .garden-home-metrics,.garden-panel .map-quiz-home .garden-effort-targets span{font-size:17px;line-height:1.4}
+.garden-panel .map-quiz-home .garden-home-metrics b{font-size:19px}
+.garden-panel .map-quiz-home .garden-review-intensity button{font-size:17px}
+.garden-panel .garden-map-quiz{font-size:22px;line-height:1.55}
+.garden-panel .garden-map-quiz .garden-step{font-size:18px;line-height:1.4}
+.garden-panel .garden-map-quiz .garden-lesson-meta small{font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+.garden-panel .garden-map-quiz .garden-game{gap:12px;min-width:0;padding:12px}
+.garden-panel .garden-map-quiz .garden-game-hero{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:9px;align-items:start}
+.garden-panel .garden-map-quiz .garden-game-icon{width:32px;height:32px;font-size:22px}
+.garden-panel .garden-map-quiz .garden-game-hero h3{font-size:clamp(26px,6.3cqw,34px);line-height:1.35;margin:6px 0 8px;overflow-wrap:anywhere}
+.garden-panel .garden-map-quiz .garden-game-hero small{font-size:16px;line-height:1.4;letter-spacing:.03em}
+.garden-panel .garden-map-quiz .garden-game-hero p{font-size:19px;line-height:1.45}
+.garden-panel .garden-map-quiz .garden-game-count{font-size:17px}
+.garden-shell .garden-panel .garden-map-quiz .map-quiz-answers .garden-game-card{font-size:23px;line-height:1.45;padding:12px 10px;gap:10px;min-height:64px}
+.garden-panel .garden-map-quiz .map-quiz-answers .garden-game-card span{font-size:inherit;line-height:inherit}
+.garden-panel .garden-map-quiz .map-quiz-answers .garden-game-card b{font-size:17px;flex:0 0 30px;min-height:30px}
+.garden-panel .garden-map-quiz .map-quiz-answers .garden-game-card em{font-size:20px}
+.garden-panel .garden-map-quiz .garden-feedback{font-size:22px;line-height:1.5;overflow-wrap:anywhere}
+.garden-panel .garden-map-quiz .garden-feedback>strong{font-size:24px;line-height:1.35}
+.garden-panel .garden-map-quiz .garden-feedback p{font-size:22px;line-height:1.6}
+.garden-panel .garden-map-quiz .garden-feedback small{font-size:17px;line-height:1.45}
+.garden-panel .garden-map-quiz .garden-primary{font-size:21px;min-height:48px;padding:10px 12px}
+.garden-panel .garden-map-quiz .garden-quiz-case-table{max-width:100%;min-width:0;overflow-x:auto;margin:6px 0}
+.garden-panel .garden-map-quiz .garden-quiz-case-table table{width:100%;border-collapse:collapse;font-size:19px;line-height:1.45}
+.garden-panel .garden-map-quiz .garden-quiz-case-table th,.garden-panel .garden-map-quiz .garden-quiz-case-table td{padding:8px;text-align:left}
+.garden-panel .garden-map-quiz .garden-quiz-case-table th{border-bottom:1px solid currentColor}
+.garden-panel .garden-map-quiz .garden-quiz-case-table td{border-bottom:1px solid #64748b44}
+.garden-panel .garden-map-quiz .garden-game-deck input{font-size:24px;width:100%;min-width:0;box-sizing:border-box;padding:12px}
+@container(max-width:380px){
+ .garden-panel .map-quiz-home .garden-effort-labels,.garden-panel .map-quiz-home .garden-effort-settings>small,.garden-panel .map-quiz-home .garden-mode-copy small,.garden-panel .map-quiz-home .garden-mode-foot,.garden-panel .map-quiz-home .garden-forecast-launch small,.garden-panel .map-quiz-home .garden-scope-note>small,.garden-panel .map-quiz-home .garden-home-metrics,.garden-panel .map-quiz-home .garden-effort-targets span{font-size:15px}
+ .garden-panel .map-quiz-home .garden-review-intensity button{font-size:15px}
+ .garden-panel .garden-map-quiz .garden-game-hero{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .garden-panel .garden-map-quiz .garden-game-icon{display:none}
+ .garden-panel .garden-map-quiz .garden-game-hero h3{font-size:25px}
+ .garden-shell .garden-panel .garden-map-quiz .map-quiz-answers .garden-game-card{font-size:21px;padding:10px 8px}
+ .garden-panel .garden-map-quiz .garden-feedback p{font-size:20px}
+ .garden-panel .garden-map-quiz .garden-quiz-case-table table{font-size:17px}
+}
