@@ -7,3 +7,7 @@
 - Offline: học bình thường; AI báo cần mạng. Các câu trả lời có thể sai, ưu tiên dữ liệu và lời giải gốc. Không dùng làm nguồn duy nhất.
 
 Kiểm thử: node --test tests/study-tutor.test.mjs; npm run typecheck; CI Garden browser. 
+
+## Trả lời trực quan
+
+AI trả JSON gồm summary và blocks. Các block hợp lệ: tree, table, steps, chart (bar/line), formula, mistakes, remember. Người học có thể chọn Tự động, Sơ đồ, Bảng, Từng bước, Biểu đồ, Công thức, Dễ hiểu. Chọn kiểu chỉ thay đổi yêu cầu cho lần gửi tiếp theo; không tự gọi API. Worker và client dùng chung bộ kiểm tra giới hạn dữ liệu, React render an toàn không dùng HTML do model cung cấp. Biểu đồ có trục 0, hỗ trợ số âm, không chấp nhận giá trị không hữu hạn; prompt yêu cầu không bịa số liệu. Nếu thiếu dữ liệu model phải nói rõ; nếu model trả văn bản thường thì hiển thị văn bản, nếu JSON bị cắt thì giữ các phần hoàn chỉnh nếu có. Giữ nguyên 650 output tokens và giới hạn 80 lượt/ngày, không gọi lại tự động. Cần kiểm tra thực tế trên Workers AI sau deploy.
