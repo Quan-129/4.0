@@ -346,6 +346,8 @@ try{
  await fast.waitForFunction(()=>document.querySelector('.study-ai-popup').getBoundingClientRect().x>700);
  const aiPopup=fast.getByRole('dialog',{name:'Trợ lý AI học tập'});
  const initialAI=await aiPopup.boundingBox();
+ const initialFont=await aiPopup.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+ const initialContextFont=await aiPopup.locator('.study-ai-context small').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
  const aiDrag=await fast.getByRole('button',{name:'Di chuyển cửa sổ AI',exact:true}).boundingBox();
  await fast.mouse.move(aiDrag.x+20,aiDrag.y+aiDrag.height/2);await fast.mouse.down();await fast.mouse.move(aiDrag.x-160,aiDrag.y+aiDrag.height/2+20,{steps:8});await fast.mouse.up();
  const movedAI=await aiPopup.boundingBox();
@@ -353,11 +355,16 @@ try{
  const aiResize=await fast.getByRole('button',{name:'Đổi kích thước cửa sổ AI',exact:true}).boundingBox();
  await fast.mouse.move(aiResize.x+aiResize.width/2,aiResize.y+aiResize.height/2);await fast.mouse.down();await fast.mouse.move(aiResize.x+aiResize.width/2+100,aiResize.y+aiResize.height/2-70,{steps:8});await fast.mouse.up();
  const resizedAI=await aiPopup.boundingBox();
+ const resizedFont=await aiPopup.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+ const resizedContextFont=await aiPopup.locator('.study-ai-context small').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+ assert.ok(resizedFont>initialFont&&resizedContextFont>initialContextFont,'AI text scales with window width');
+ assert.ok(Math.abs(resizedFont/initialFont-resizedAI.width/initialAI.width)<0.02,'AI text uses proportional scale');
  assert.ok(Math.abs(resizedAI.width-movedAI.width-100)<3&&Math.abs(resizedAI.height-movedAI.height+70)<3,'AI popup resize');
  await fast.getByRole('button',{name:'Đóng trợ lý AI'}).click();
  await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
  const reopenedAI=await aiPopup.boundingBox();
  assert.deepEqual(reopenedAI,resizedAI,'AI popup preserves position and size');
+ assert.equal(await aiPopup.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)),resizedFont,'AI preserves content scale on reopening');
  await fast.setViewportSize({width:390,height:844});
  await fast.waitForFunction(()=>{const b=document.querySelector('.study-ai-popup').getBoundingClientRect();return b.x>=0&&b.right<=innerWidth&&b.y>=0&&b.bottom<=innerHeight});
  await fast.getByRole('button',{name:'Khôi phục vị trí và kích thước AI'}).click();
