@@ -334,6 +334,28 @@ try{
  await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
  await fast.getByRole('dialog',{name:'Trợ lý AI học tập'}).waitFor();
  await fast.locator('.study-ai-context').filter({hasText:'Cây 32'}).waitFor();
+ // Floating AI window: drag and resize without changing study context, preserve geometry on reopen.
+ await fast.setViewportSize({width:1440,height:900});
+ await fast.waitForFunction(()=>document.querySelector('.study-ai-popup').getBoundingClientRect().x>700);
+ const aiPopup=fast.getByRole('dialog',{name:'Trợ lý AI học tập'});
+ const initialAI=await aiPopup.boundingBox();
+ const aiDrag=await fast.getByRole('button',{name:'Di chuyển cửa sổ AI',exact:true}).boundingBox();
+ await fast.mouse.move(aiDrag.x+20,aiDrag.y+aiDrag.height/2);await fast.mouse.down();await fast.mouse.move(aiDrag.x-160,aiDrag.y+aiDrag.height/2+20,{steps:8});await fast.mouse.up();
+ const movedAI=await aiPopup.boundingBox();
+ assert.ok(Math.abs(movedAI.x-initialAI.x+180)<3&&Math.abs(movedAI.y-initialAI.y-20)<3,'AI popup drag');
+ const aiResize=await fast.getByRole('button',{name:'Đổi kích thước cửa sổ AI',exact:true}).boundingBox();
+ await fast.mouse.move(aiResize.x+aiResize.width/2,aiResize.y+aiResize.height/2);await fast.mouse.down();await fast.mouse.move(aiResize.x+aiResize.width/2+100,aiResize.y+aiResize.height/2-70,{steps:8});await fast.mouse.up();
+ const resizedAI=await aiPopup.boundingBox();
+ assert.ok(Math.abs(resizedAI.width-movedAI.width-100)<3&&Math.abs(resizedAI.height-movedAI.height+70)<3,'AI popup resize');
+ await fast.getByRole('button',{name:'Đóng trợ lý AI'}).click();
+ await fast.getByRole('button',{name:'Mở trợ lý AI'}).click();
+ const reopenedAI=await aiPopup.boundingBox();
+ assert.deepEqual(reopenedAI,resizedAI,'AI popup preserves position and size');
+ await fast.setViewportSize({width:390,height:844});
+ await fast.waitForFunction(()=>{const b=document.querySelector('.study-ai-popup').getBoundingClientRect();return b.x>=0&&b.right<=innerWidth&&b.y>=0&&b.bottom<=innerHeight});
+ await fast.getByRole('button',{name:'Khôi phục vị trí và kích thước AI'}).click();
+ await fast.locator('.study-ai-context').filter({hasText:'Cây 32'}).waitFor();
+
  await fast.locator('.garden-map-picker select').selectOption('4');await project.locator('body[data-focus-id="map:4"]').waitFor();
  await fast.locator('.study-ai-context').filter({hasText:'Cây 4'}).waitFor();
  await fast.getByRole('button',{name:'Đóng trợ lý AI'}).click();
