@@ -353,6 +353,19 @@ try{
  await project.locator('.node[data-id="map:14.0.2"][data-learned="true"]').waitFor();
  assert.match(await fast.locator('.garden-stats').textContent(),/8\/320/);
 
+ await fast.getByRole('button',{name:'Đã hiểu – tiếp tục'}).click();
+ await fast.getByRole('button',{name:'Về chế độ học Tab 2'}).click();
+ await fast.locator('.garden-map-picker select').selectOption('25');await project.locator('body[data-focus-id="map:25"]').waitFor();
+ await fast.getByRole('button',{name:'Luyện cây đang chọn',exact:true}).click();
+ for(const label of ['Ngân sách khi hoàn thành dự án','Giá trị công việc theo kế hoạch tại thời điểm đánh giá','Chi phí theo dự toán của công việc đã hoàn thành','Chi phí thực tế của công việc đã thực hiện']){
+  await fast.locator('.map-quiz-answers button').filter({hasText:label}).click();
+  await fast.getByRole('button',{name:'Đã hiểu – tiếp tục'}).click();
+ }
+ await fast.getByRole('textbox',{name:'Kết quả tính toán'}).fill('600');
+ await fast.getByRole('button',{name:'Kiểm tra',exact:true}).click();
+ await fast.getByRole('img',{name:'Biểu đồ so sánh PV EV AC'}).waitFor();
+ await project.locator('.node[data-id="map:25.1.0"][data-learned="true"]').waitFor();
+ assert.match(await fast.locator('.garden-stats').textContent(),/13\/320/);
  await fastContext.close();
  console.log('PASS Garden Quick Play, session percent, understood shortcut, progress, feedback reload, offline, mobile and original shadowing isolation');
 }finally{await browser?.close();server.kill()}
