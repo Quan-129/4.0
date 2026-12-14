@@ -358,7 +358,10 @@ try{
 
  const beforeFrame=Number(await lessonPane.getAttribute('data-lesson-frame'));await lessonPane.getByRole('button',{name:'Phóng to vở ghi',exact:true}).click();const savedZoom=await zoomControl.getAttribute('data-notebook-zoom');await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();assert.equal(Number(await lessonPane.getAttribute('data-lesson-frame')),beforeFrame+1);assert.equal(await zoomControl.getAttribute('data-notebook-zoom'),savedZoom,'keep zoom between frames');await zoomControl.click();
  await lessonPane.getByRole('button',{name:'Bài tập mẫu',exact:true}).click();
- await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();await lessonPane.locator('.tree-lesson-flow').waitFor();
+ await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();await lessonPane.locator('.project-solution-frame').waitFor();assert.equal(await lessonPane.locator('[data-solution-step]').getAttribute('data-solution-step'),'1');assert.ok(await lessonPane.locator('td[data-input=true]').count()>0);assert.match(await lessonPane.locator('.solution-substitution').innerText(),/EF_A = 0 \+ 4 = 4/);
+ for(let i=0;i<4;i++)await lessonPane.getByRole('button',{name:'Đã hiểu →',exact:true}).click();
+ assert.match(await lessonPane.locator('.solution-substitution').innerText(),/max\(4, 6\) = 6/);assert.equal(await lessonPane.locator('td[data-result-input=true]').count(),2);assert.equal(await lessonPane.locator('.solution-gantt rect').count(),5);assert.match(await lessonPane.locator('.solution-meaning').innerText(),/kết thúc tại 10/);
+ await lessonPane.getByRole('button',{name:'Khung trước'}).click();assert.equal(await lessonPane.locator('.solution-gantt rect').count(),4);
  await lessonPane.getByRole('button',{name:'Đã hiểu – đóng',exact:true}).click();
  await lessonPane.waitFor({state:'detached'});
  assert.equal(await project.locator('body').getAttribute('data-camera'),cameraBeforeLesson,'lesson does not reset tree camera');
