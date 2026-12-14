@@ -337,6 +337,8 @@ try{
  await project.locator('.node[data-id="map:5"]').press('Enter');
  const lessonPane=fast.getByRole('article',{name:'Chi tiết cây 5',exact:true});
  await lessonPane.waitFor();
+ const footerGeometry=await lessonPane.locator('.tree-lesson-footer').evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width,button:el.querySelector('.tree-lesson-close').getBoundingClientRect().width,note:getComputedStyle(el.querySelector('.tree-lesson-footer-note')).whiteSpace}));assert.ok(footerGeometry.height<=50,'notebook footer fits one compact row');assert.ok(footerGeometry.button<Math.min(200,footerGeometry.width*.8),'close button is not full width');assert.equal(footerGeometry.note,'nowrap');
+
  await lessonPane.getByRole('img',{name:'Biểu đồ Gantt lịch sớm, hiển thị sau khi trả lời'}).waitFor();
  await lessonPane.getByRole('button',{name:'Công thức & quy tắc',exact:true}).click();
  await lessonPane.locator('.tree-lesson-formula').first().waitFor();
