@@ -338,12 +338,12 @@ try{
  await lessonPane.getByRole('img',{name:'Biểu đồ Gantt lịch sớm, hiển thị sau khi trả lời'}).waitFor();
  await lessonPane.getByRole('button',{name:'Công thức & quy tắc',exact:true}).click();
  await lessonPane.locator('.tree-lesson-formula').first().waitFor();
- const notebook=lessonPane.locator('.notebook-viewport'),page=lessonPane.locator('.notebook-page'),zoomControl=lessonPane.getByRole('button',{name:'Về kích thước vở ghi mặc định'});
- const pageFont=await page.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));assert.ok(pageFont>=20,'notebook uses large text');
- const initialPage=await page.boundingBox();
+ const notebook=lessonPane.locator('.notebook-viewport'),notebookPage=lessonPane.locator('.notebook-page'),zoomControl=lessonPane.getByRole('button',{name:'Về kích thước vở ghi mặc định'});
+ const pageFont=await notebookPage.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));assert.ok(pageFont>=20,'notebook uses large text');
+ const initialPage=await notebookPage.boundingBox();
  const viewportBox=await notebook.boundingBox();await fast.mouse.move(viewportBox.x+viewportBox.width*.5,viewportBox.y+viewportBox.height*.5);await fast.mouse.wheel(0,-140);
  await fast.waitForFunction(()=>Number(document.querySelector('[data-notebook-zoom]').dataset.notebookZoom)>100);
- assert.ok((await page.boundingBox()).width>initialPage.width,'wheel enlarges the notebook itself');
+ assert.ok((await notebookPage.boundingBox()).width>initialPage.width,'wheel enlarges the notebook itself');
  const scrollBefore=await notebook.evaluate(el=>el.scrollTop);
  await fast.mouse.move(viewportBox.x+viewportBox.width*.55,viewportBox.y+viewportBox.height*.65);await fast.mouse.down();await fast.mouse.move(viewportBox.x+viewportBox.width*.55,viewportBox.y+viewportBox.height*.3,{steps:8});await fast.mouse.up();
  assert.ok(await notebook.evaluate(el=>el.scrollTop)>scrollBefore,'drag pans notebook');
