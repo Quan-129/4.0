@@ -216,7 +216,7 @@ try{
  assert.equal(await fast.locator('.law-map-shell .garden-tree-controls').count(),1);
  assert.equal(await fast.locator('.map-quiz-home .garden-mode-card').count(),3);
  assert.equal(await fast.locator('.map-quiz-home .garden-effort-settings').count(),1);
- const dashboard=await fast.locator('.map-quiz-home').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {title:size('.garden-home-head'),modeTitle:size('.garden-mode-copy strong'),modeDescription:size('.garden-mode-copy small'),target:size('.garden-effort-targets b'),intensity:size('.garden-review-intensity button'),width:el.clientWidth,scrollWidth:el.scrollWidth}});assert.ok(dashboard.title>=27&&dashboard.title<=30&&dashboard.modeTitle>=28.5&&dashboard.modeTitle<=31.5&&dashboard.modeDescription>=22.5&&dashboard.modeDescription<=25.5&&dashboard.target>=33&&dashboard.target<=36&&dashboard.intensity>=22.5&&dashboard.intensity<=25.5,'Tab 2 dashboard readable type');assert.ok(dashboard.scrollWidth<=dashboard.width+2,'Tab 2 dashboard fits split pane');
+ const dashboard=await fast.locator('.map-quiz-home').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {title:size('.garden-home-head'),modeTitle:size('.garden-mode-copy strong'),modeDescription:size('.garden-mode-copy small'),target:size('.garden-effort-targets b'),intensity:size('.garden-review-intensity button'),width:el.clientWidth,scrollWidth:el.scrollWidth}});assert.ok(dashboard.title>=24.29&&dashboard.title<=27.01&&dashboard.modeTitle>=25.64&&dashboard.modeTitle<=28.36&&dashboard.modeDescription>=20.24&&dashboard.modeDescription<=22.96&&dashboard.target>=29.69&&dashboard.target<=32.41&&dashboard.intensity>=20.24&&dashboard.intensity<=22.96,'Tab 2 dashboard readable type');assert.ok(dashboard.scrollWidth<=dashboard.width+2,'Tab 2 dashboard fits split pane');
 
  await fast.getByRole('button',{name:'Mở lịch học sắp tới',exact:true}).click();
  await fast.locator('.garden-forecast-dialog[open]').waitFor();
@@ -225,13 +225,13 @@ try{
  assert.match(await fast.locator('.map-quiz-home .garden-effort-targets').textContent(),/0\/72 câu/);
  await fast.getByRole('button',{name:/Luyện cây đang chọn/}).click();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().waitFor();
- const quizType=await fast.locator('.garden-map-quiz').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {prompt:size('.garden-game-hero h3'),answer:size('.map-quiz-answers button span'),instruction:size('.garden-game-hero p')}});assert.ok(quizType.prompt>=37.5&&quizType.prompt<=51&&quizType.answer>=31.5&&quizType.answer<=34.5&&quizType.instruction===28.5,'enlarged actual quiz text');
+ const quizType=await fast.locator('.garden-map-quiz').evaluate(el=>{const size=s=>parseFloat(getComputedStyle(el.querySelector(s)).fontSize);return {prompt:size('.garden-game-hero h3'),answer:size('.map-quiz-answers button span'),instruction:size('.garden-game-hero p')}});assert.ok(quizType.prompt>=33.74&&quizType.prompt<=45.91&&quizType.answer>=28.34&&quizType.answer<=31.06&&Math.abs(quizType.instruction-25.65)<.02,'enlarged actual quiz text');
 
  assert.equal(await fast.locator('.garden-map-quiz .map-quiz-answers button').count(),4);
  await mapFrame.locator('.node.studying-knowledge').first().waitFor();
  await fast.locator('.garden-map-quiz .map-quiz-answers button').first().click();
  await fast.locator('.garden-map-quiz .garden-feedback').waitFor();
- assert.ok(await fast.locator('.garden-map-quiz .garden-feedback p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=30&&parseFloat(getComputedStyle(el).fontSize)<=33),'large answer explanations');
+ assert.ok(await fast.locator('.garden-map-quiz .garden-feedback p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=26.99&&parseFloat(getComputedStyle(el).fontSize)<=29.71),'large answer explanations');
 
  assert.match(await fast.locator('.garden-map-quiz .garden-feedback').textContent(),/Đáp án:/);
  assert.match(await fast.locator('.garden-stats').textContent(),/1\/360/);
