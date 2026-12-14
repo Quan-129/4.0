@@ -92,3 +92,5 @@ test('every question links to real map nodes; a node lights only after all linke
  assert.equal(again.find(n=>n.id==='map:1')?.complete,false);
  assert.equal(again.find(n=>n.id===id)?.state,'weak');
 });
+
+test('picker daily counters expose same uncapped effort as map quiz',()=>{for(const n of [0,36,72,108,144,216]){const d=mapDayPlan(Array.from({length:n},(_,i)=>event(i,'correct')),day,plan,'quick');assert.equal(d.goal,72);assert.equal(d.units,n);assert.equal(d.percent,Math.floor(n*100/72));assert.equal(d.cycle,Math.max(1,Math.ceil(n/72)));assert.equal(d.fill,n===0?0:d.percent%100||100)}});
