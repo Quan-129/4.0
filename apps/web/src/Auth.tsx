@@ -3,6 +3,7 @@ import {useEffect,useState,type ReactNode,type FormEvent} from 'react';
 import type {User} from '@supabase/supabase-js';
 import {cloud} from './cloud';
 import {authStorage} from './auth-storage';
+import {pendingPrivateChecklist,clearPrivateChecklist} from './personal-checklist-store';
 import {syncPreferences,preferencePendingCount} from './preferences-store';
 import {useAccount,clearAccount,pendingCount,syncNow} from './db';
 export type Identity={id:string,username:string};
@@ -91,8 +92,9 @@ export default function Auth({children}:{children:(user:Identity|null,logout:()=
    try{if(navigator.onLine)await syncNow();}catch{}
    try{if(navigator.onLine)await syncPreferences(uid);}catch{}
    if((await pendingCount(uid)>0||await preferencePendingCount(uid)>0)&&!confirm('Còn dữ liệu chưa đồng bộ. Đăng xuất sẽ xóa dữ liệu học local chưa gửi. Tiếp tục?'))return;
+   try{if(await pendingPrivateChecklist(uid)>0&&!confirm('Nhật ký cá nhân còn thay đổi chưa đồng bộ. Chỉ tiếp tục nếu đã xuất sao lưu hoặc chấp nhận mất các thay đổi trên thiết bị.'))return;}catch{setNote('Không kiểm tra được nhật ký cá nhân. Hãy sao lưu trước khi đăng xuất.');return;}
    if(!confirm('Đăng xuất và xóa học liệu đã tải trên thiết bị?'))return;
-   try{const r=await cloud.auth.signOut({scope:'local'});if(r.error)throw r.error;await clearAccount(uid);lock();}catch{setNote('Không đăng xuất an toàn được. Thử lại khi có mạng.');}
+   try{const r=await cloud.auth.signOut({scope:'local'});if(r.error)throw r.error;await clearPrivateChecklist(uid);await clearAccount(uid);lock();}catch{setNote('Không đăng xuất an toàn được. Thử lại khi có mạng.');}
  }
  if(!cloud)return children(null,async()=>{});
  if(checking)return <main><p role="status">Đang kiểm tra tài khoản…</p></main>;
